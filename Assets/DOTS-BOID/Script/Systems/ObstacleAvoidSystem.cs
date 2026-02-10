@@ -4,24 +4,30 @@ using Unity.Transforms;
 using Unity.Collections;
 using Unity.Jobs;
 using Unity.Physics;
-using Unity.Physics.Systems; // เพิ่มเพื่อใช้ PhysicsWorldSingleton
+using Unity.Physics.Systems;
 using Collider = Unity.Physics.Collider;
 using SphereCollider = Unity.Physics.SphereCollider;
 using Unity.Burst;
+using Unity.Collections.LowLevel.Unsafe;
 using UnityEngine;
+
+// Struct สำหรับห่อ Pointer เพื่อหลบ Safety Check
+public unsafe struct UnsafeColliderWrapper
+{
+    [NativeDisableUnsafePtrRestriction]
+    public Collider* Ptr;
+}
 
 [UpdateAfter(typeof(QuadrantSystem))]
 [UpdateBefore(typeof(MovementSystem))]
+[BurstCompile]
 public unsafe partial class ObstacleAvoidSystem : SystemBase
 {
-    [BurstCompile]
-    protected override void OnUpdate()
+    private BlobAssetReference<Collider> _colliderBlob;
+    private bool _isColliderCreated;
+
+    protected override void OnCreate()
     {
-        // เช็คว่ามี Physics World ไหม
-        if (!SystemAPI.HasSingleton<PhysicsWorldSingleton>()) return;
-
-        PhysicsWorld world = SystemAPI.GetSingleton<PhysicsWorldSingleton>().PhysicsWorld;
-
         var filter = new CollisionFilter()
         {
             BelongsTo = (1 << 0),
@@ -29,55 +35,73 @@ public unsafe partial class ObstacleAvoidSystem : SystemBase
             GroupIndex = 1
         };
         
-        BlobAssetReference<Collider> colliderBlob = CreateSphereCollider(new float3(0, 0, -0.2f), 0.5f, filter);
+        _colliderBlob = SphereCollider.Create(new SphereGeometry
+        {
+            Center = new float3(0, 0, -0.2f),
+            Radius = 0.5f
+        }, filter);
+
+        _isColliderCreated = true;
+    }
+
+    protected override void OnDestroy()
+    {
+        if (_isColliderCreated && _colliderBlob.IsCreated)
+        {
+            _colliderBlob.Dispose();
+        }
+    }
+
+    [BurstCompile]
+    protected override void OnUpdate()
+    {
+        if (!SystemAPI.HasSingleton<PhysicsWorldSingleton>()) return;
+
+        PhysicsWorld world = SystemAPI.GetSingleton<PhysicsWorldSingleton>().PhysicsWorld;
+
+        // *** ห่อ Pointer ใส่ Struct ***
+        var colliderWrapper = new UnsafeColliderWrapper 
+        { 
+            Ptr = (Collider*)_colliderBlob.GetUnsafePtr() 
+        };
 
         var entityCount = GetEntityQuery(typeof(BoidData)).CalculateEntityCount();
         NativeArray<ColliderCastInput> ccInputs = new NativeArray<ColliderCastInput>(entityCount, Allocator.TempJob);
         NativeArray<ColliderCastHit> ccHits = new NativeArray<ColliderCastHit>(entityCount, Allocator.TempJob);
 
-        // Prepare Inputs
         Entities.ForEach((ref accelerationObstacles obs, in LocalTransform transform, in int entityInQueryIndex) =>
         {
             obs.acceleration = float3.zero;
             ccInputs[entityInQueryIndex] = new ColliderCastInput
             {
-                Collider = (Collider*)colliderBlob.GetUnsafePtr(),
+                Collider = colliderWrapper.Ptr, // แกะ Pointer ออกมาใช้
                 Orientation = transform.Rotation,
                 Start = transform.Position,
                 End = transform.Position + (math.forward(transform.Rotation) * 10f)
             };
-        }).ScheduleParallel(); // ScheduleParallel ตรงนี้จะรันก่อน Dependency ถัดไปอัตโนมัติ
+        }).ScheduleParallel(); 
 
-        // Cast Colliders
         Dependency = ScheduleBatchColliderCast(world, ccInputs, ref ccHits, Dependency);
 
-        // Process Results
-        var random = new Unity.Mathematics.Random((uint)UnityEngine.Random.Range(1, 100000)); // หมายเหตุ: การใช้ UnityEngine.Random ใน OnUpdate อาจมีปัญหาใน Build ถ้าไม่ใช้ Main Thread แต่ตรงนี้เป็นการสร้าง Seed ชั่วคราว
-        float3 randOffset = random.NextFloat3Direction() * 0.2f;
+        var randomSeed = (uint)System.Diagnostics.Stopwatch.GetTimestamp();
 
         Entities.WithReadOnly(ccHits).ForEach((ref accelerationObstacles accel, in int entityInQueryIndex, in BoidData bData, in moveData mData, in LocalTransform transform) =>
         {
             if (ccHits[entityInQueryIndex].Entity != Entity.Null)
             {
+                var random = new Unity.Mathematics.Random(randomSeed + (uint)entityInQueryIndex);
+                float3 randOffset = random.NextFloat3Direction() * 0.2f;
+
                 float3 normal = ccHits[entityInQueryIndex].SurfaceNormal;
                 float3 direction = math.forward(transform.Rotation);
                 float3 reflection = direction - 2 * (math.dot(direction, normal)) * normal;
+                
                 accel.acceleration += math.clamp(math.normalizesafe(reflection + randOffset) * bData.maxSpeed - mData.velocity, -bData.maxTurnSpeed, bData.maxTurnSpeed) * 15f;
             }
         }).ScheduleParallel();
 
-        // Dispose
         ccInputs.Dispose(Dependency);
         ccHits.Dispose(Dependency);
-    }
-
-    private BlobAssetReference<Collider> CreateSphereCollider(in float3 center, in float radius, in CollisionFilter filter)
-    {
-        return SphereCollider.Create(new SphereGeometry
-        {
-            Center = center,
-            Radius = radius
-        }, filter);
     }
 
     [BurstCompile]
@@ -95,20 +119,18 @@ public unsafe partial class ObstacleAvoidSystem : SystemBase
             }
             else
             {
-                results[index] = default; // Clear previous result
+                results[index] = default;
             }
         }
     }
 
     public static JobHandle ScheduleBatchColliderCast(in PhysicsWorld world, in NativeArray<ColliderCastInput> inputs, ref NativeArray<ColliderCastHit> results, JobHandle inputDeps)
     {
-        JobHandle ccj = new ColliderCastJob
+        return new ColliderCastJob
         {
             inputs = inputs,
             World = world,
             results = results
         }.Schedule(inputs.Length, 64, inputDeps);
-
-        return ccj;
     }
 }

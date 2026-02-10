@@ -40,6 +40,8 @@ public partial class QuadrantSystem : SystemBase
     [BurstCompile]
     protected override void OnUpdate()
     {
+        Dependency.Complete();
+        
         EntityQuery entityQuery = GetEntityQuery(typeof(BoidData));
 
         quadrantMultiHashMap.Clear();
@@ -48,17 +50,20 @@ public partial class QuadrantSystem : SystemBase
             quadrantMultiHashMap.Capacity = entityQuery.CalculateEntityCount();
         }
 
-        // เปลี่ยน Translation/Rotation เป็น LocalTransform
+        // *** จุดสำคัญที่แก้: สร้าง Writer สำหรับ Parallel ***
+        var hashMapWriter = quadrantMultiHashMap.AsParallelWriter();
+
         Entities.ForEach((in Entity entity, in LocalTransform transform, in BoidData bData) =>
         {
             float3 entityPosKey = GetPositionHMKey(transform.Position);
             
-            quadrantMultiHashMap.Add(entityPosKey, new QuadData
+            // ใช้ Writer แทนตัวแปรหลัก
+            hashMapWriter.Add(entityPosKey, new QuadData
             {
                 entity = entity,
                 rot = transform.Rotation,
                 position = transform.Position
             });
-        }).ScheduleParallel(); // ใช้ ScheduleParallel ได้เลยเพราะเป็น ParallelHashMap
+        }).ScheduleParallel(); 
     }
 }

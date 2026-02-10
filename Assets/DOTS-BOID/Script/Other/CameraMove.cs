@@ -1,41 +1,44 @@
-﻿using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
+﻿using UnityEngine;
+using UnityEngine.InputSystem; // ต้องมีบรรทัดนี้
 
 public class CameraMove : MonoBehaviour
 {
-
     public float speed = 10.0f;
     public Color skyboxColor;
     public Color fogColor;
+
     private float translation;
     private float straffe;
     private float vert;
 
-    // Start is called before the first frame update
-    void Start()
-    {
-
-    }
-
-    // Update is called once per frame
     void Update()
     {
-        // Input.GetAxis() is used to get the user's input
-        // You can furthor set it on Unity. (Edit, Project Settings, Input)
-        translation = Input.GetAxis("Vertical") * speed * Time.deltaTime;
-        straffe = Input.GetAxis("Horizontal") * speed * Time.deltaTime;
+        // เช็คว่ามี Keyboard เชื่อมต่อไหม
+        if (Keyboard.current == null) return;
 
-        float up = Input.GetKey(KeyCode.Space) ? 1 : 0;
-        float down = Input.GetKey(KeyCode.LeftShift) ? -1 : 0;
-        vert = (up + down) * speed * Time.deltaTime;
+        // รับค่า W/S
+        float moveForward = 0f;
+        if (Keyboard.current.wKey.isPressed) moveForward += 1f;
+        if (Keyboard.current.sKey.isPressed) moveForward -= 1f;
+        translation = moveForward * speed * Time.deltaTime;
+
+        // รับค่า A/D
+        float moveSide = 0f;
+        if (Keyboard.current.dKey.isPressed) moveSide += 1f;
+        if (Keyboard.current.aKey.isPressed) moveSide -= 1f;
+        straffe = moveSide * speed * Time.deltaTime;
+
+        // รับค่า Space/Shift
+        float moveUp = 0f;
+        if (Keyboard.current.spaceKey.isPressed) moveUp += 1f;
+        if (Keyboard.current.leftShiftKey.isPressed) moveUp -= 1f;
+        vert = moveUp * speed * Time.deltaTime;
 
         transform.Translate(straffe, vert, translation);
     }
 
     private void OnTriggerEnter(Collider other)
     {
-        //Debug.Log("entered");
         if (other.gameObject.layer.Equals(0))
         {
             RenderSettings.fog = true;
@@ -45,7 +48,6 @@ public class CameraMove : MonoBehaviour
 
     private void OnTriggerExit(Collider other)
     {
-        //Debug.Log("exited");
         if (other.gameObject.layer.Equals(0))
         {
             Camera.main.backgroundColor = skyboxColor;

@@ -69,19 +69,26 @@ public partial struct SpawnerSystem : ISystem
 
             foreach (var instance in instances)
             {
-                // สุ่มตำแหน่งในวงกลม
+                // สุ่มตำแหน่ง
                 float3 randomDir = random.NextFloat3Direction();
                 float3 spawnPos = centerPos + (randomDir * random.NextFloat(0, spawnerData.SpawnRadius));
 
-                // หันหน้าเข้าหาจุดศูนย์กลาง (Spawner)
+                // คำนวณการหมุน
                 float3 dirToCenter = centerPos - spawnPos;
-                if (math.lengthsq(dirToCenter) < 0.001f) dirToCenter = math.forward(); // กัน Error ถ้าตำแหน่งทับกัน
+                if (math.lengthsq(dirToCenter) < 0.001f) dirToCenter = math.forward();
                 quaternion rotation = quaternion.LookRotationSafe(dirToCenter, math.up());
 
-                // ตั้งค่าตำแหน่งและหมุน (ใช้ LocalTransform ตัวเดียวจบ)
-                state.EntityManager.SetComponentData(instance, LocalTransform.FromPositionRotation(spawnPos, rotation));
-            }
+                // *** จุดที่แก้ (สำคัญ) ***
+                // 1. ดึง LocalTransform ตัวปัจจุบันออกมา (ซึ่งมี Scale ที่ถูกต้องจาก Prefab)
+                var transform = state.EntityManager.GetComponentData<LocalTransform>(instance);
+                
+                // 2. แก้แค่ Position กับ Rotation (ไม่แตะ Scale)
+                transform.Position = spawnPos;
+                transform.Rotation = rotation;
 
+                // 3. ยัดกลับเข้าไป
+                state.EntityManager.SetComponentData(instance, transform);
+            }
             instances.Dispose();
 
             // ลบ Component SpawnerData ทิ้ง เพื่อให้มันทำงานแค่ครั้งเดียว (เหมือน Start)
