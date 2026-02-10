@@ -1,3 +1,5 @@
+using Authoring;
+using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
@@ -7,32 +9,22 @@ class DotsNavAgentAuthoring : MonoBehaviour
     // Movement
     public float MaxSpeed;
     public float StoppingDistance;
-    
-    [HideInInspector] public float3 Velocity;
-    [HideInInspector] public float Acceleration;
-
-    // Target and navigation
-    [HideInInspector] public float3 TargetPosition;
-    [HideInInspector] public bool HasTarget;
 
     // Navmesh querying
     public float NavmeshCheckDistance;
-    [HideInInspector] public float LastQueryTime;
-    [HideInInspector] public float QueryInterval;
-    [HideInInspector] public float3 LastValidPosition;
-    [HideInInspector] public bool IsOnNavmesh;
     
     class DotsNavAgentBaker : Baker<DotsNavAgentAuthoring>
     {
         public override void Bake(DotsNavAgentAuthoring authoring)
         {
-            Entity entity = GetEntity();
+            Entity entity = GetEntity(TransformUsageFlags.Dynamic);
             AddComponent(entity, new DotsNavAgent()
             {
                 MaxSpeed = authoring.MaxSpeed,
                 StoppingDistance = authoring.StoppingDistance,
                 NavmeshCheckDistance = authoring.NavmeshCheckDistance,
             });
+            AddBuffer<WaypointData>(entity);
         }
     }
 }
@@ -56,4 +48,9 @@ public struct DotsNavAgent : IComponentData
     public float QueryInterval;
     public float3 LastValidPosition;
     public bool IsOnNavmesh;
+}
+
+public struct WaypointData : IBufferElementData
+{
+    public float3 Position;
 }

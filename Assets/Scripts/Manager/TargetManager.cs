@@ -1,4 +1,4 @@
-using System;
+using Authoring;
 using Unity.Collections;
 using Unity.Entities;
 using UnityEngine;
@@ -22,7 +22,7 @@ public class TargetManager : MonoBehaviour
 
     private void Start()
     {
-        UpdateAgentTargetPositions();
+        UpdateAgentTargetPositionAndEnablePathfinding();
     }
 
     private void SetTargetPosition(InputAction.CallbackContext context)
@@ -34,22 +34,25 @@ public class TargetManager : MonoBehaviour
         // Place the target a little higher off the ground
         targetGO.transform.position = new Vector3(hit.point.x, 1f, hit.point.z);
 
-        UpdateAgentTargetPositions();
+        UpdateAgentTargetPositionAndEnablePathfinding();
     }
 
-    private void UpdateAgentTargetPositions()
+    private void UpdateAgentTargetPositionAndEnablePathfinding()
     {
         EntityManager entityManager = World.DefaultGameObjectInjectionWorld.EntityManager;
         EntityQuery entityQuery = new EntityQueryBuilder(Allocator.Temp).WithAll<DotsNavAgent>().Build(entityManager);
 
-        NativeArray<Entity> entities = entityQuery.ToEntityArray(Allocator.Temp); 
+        NativeArray<Entity> entities = entityQuery.ToEntityArray(Allocator.Temp);
         NativeArray<DotsNavAgent> navAgents = entityQuery.ToComponentDataArray<DotsNavAgent>(Allocator.Temp);
+
         for (int i = 0; i < navAgents.Length; i++)
         {
             DotsNavAgent navAgent = navAgents[i];
             navAgent.TargetPosition = targetGO.transform.position;
-            navAgent.HasTarget = true;
-            entityManager.SetComponentData(entities[i], navAgent);
+            
+            navAgents[i] = navAgent;
+            entityManager.SetComponentEnabled<Pathfinder>(entities[i], true);
         }
+        entityQuery.CopyFromComponentDataArray(navAgents);
     }
 }
