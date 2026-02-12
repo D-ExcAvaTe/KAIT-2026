@@ -55,7 +55,7 @@ partial struct DotsNavPathfindingSystem : ISystem
         }
         else
         {
-            Debug.LogError($"NavMesh Error: {navMeshPath.corners.Length}");
+            // Debug.LogError($"NavMesh Error: {navMeshPath.corners.Length}");
         }
     }
 }
