@@ -2,13 +2,14 @@ using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 class GridDataSingleton : MonoBehaviour
 {
     // Grid Settings
     public float2 Size;
     public int TileSize;
-    public float SectorFactor;
+    public float ClusterFactor;
     public int ObstacleLayer;
 }
 
@@ -24,14 +25,8 @@ class GridDataSingletonBaker : Baker<GridDataSingleton>
         {
             Size = authoring.Size,
             TileSize = authoring.TileSize,
-            SectorFactor = authoring.SectorFactor,
+            ClusterFactor = authoring.ClusterFactor,
             ObstacleLayer = authoring.ObstacleLayer,
-        });
-        
-        AddComponent(e, new GridData()
-        {
-            Clusters = new NativeArray<Cluster>(),
-            Nodes = new NativeParallelHashMap<GridTile, Node>()
         });
     }
 }
@@ -43,14 +38,8 @@ public struct GridSettings : IComponentData
 {
     public float2 Size;
     public int TileSize;
-    public float SectorFactor;
+    public float ClusterFactor;
     public int ObstacleLayer;
-}
-
-public struct GridData : IComponentData
-{
-    public NativeParallelHashMap<GridTile, Node> Nodes;
-    public NativeArray<Cluster> Clusters;
 }
 
 
