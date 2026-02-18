@@ -48,6 +48,6 @@ MonoBehaviour:
     x: 100
     y: 100
   TileSize: 1
-  ClusterFactor: 10
+  ClusterFactor: 20
   ObstacleLayer: 6
   ShowGrid: 1
