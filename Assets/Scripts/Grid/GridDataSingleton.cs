@@ -2,15 +2,15 @@ using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 class GridDataSingleton : MonoBehaviour
 {
     // Grid Settings
-    public float2 Size;
+    public int2 Size;
     public int TileSize;
     public float ClusterFactor;
     public int ObstacleLayer;
+    public bool ShowGrid;
 }
 
 class GridDataSingletonBaker : Baker<GridDataSingleton>
@@ -19,7 +19,10 @@ class GridDataSingletonBaker : Baker<GridDataSingleton>
     {
         Entity e = GetEntity(TransformUsageFlags.Renderable);
 
-        AddComponent(e, new GridEntity());
+        AddComponent(e, new GridEntity()
+        {
+            IsGenerated = false
+        });
         
         AddComponent(e, new GridSettings()
         {
@@ -27,19 +30,24 @@ class GridDataSingletonBaker : Baker<GridDataSingleton>
             TileSize = authoring.TileSize,
             ClusterFactor = authoring.ClusterFactor,
             ObstacleLayer = authoring.ObstacleLayer,
+            ShowGrid = authoring.ShowGrid,
         });
     }
 }
 
-// Tag component
-public struct GridEntity : IComponentData {}
+public struct GridEntity : IComponentData
+{
+    public bool IsGenerated;
+}
 
 public struct GridSettings : IComponentData
 {
-    public float2 Size;
+    public int2 Size;
     public int TileSize;
     public float ClusterFactor;
     public int ObstacleLayer;
+    public bool ShowGrid;
 }
+
 
 

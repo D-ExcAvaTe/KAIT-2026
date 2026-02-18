@@ -1,9 +1,10 @@
 using Unity.Collections;
+using Unity.Mathematics;
 
 public struct Node
 {
     public int ID;
-    public GridTile Pos;
+    public int2 GridPos;
     public NativeArray<Link> Links;
     public int ChildNodeID;
 }
