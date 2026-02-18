@@ -10,6 +10,7 @@ partial struct GridSystem : ISystem
 {
     [ReadOnly] public NativeHashMap<GridTile, Node> Nodes;
     [ReadOnly] public NativeArray<GridTile> Tiles;
+    [ReadOnly] public NativeArray<Cluster> Clusters;
 
     [BurstCompile]
     public void OnCreate(ref SystemState state)
@@ -29,6 +30,7 @@ partial struct GridSystem : ISystem
         var settings = SystemAPI.GetSingleton<GridSettings>();
         
         Nodes = CreateNodes(settings);
+        Clusters = CreateClusters(settings);
 
         #if UNITY_EDITOR
         if (settings.ShowGrid) ShowGrid(Nodes, settings);
@@ -42,6 +44,49 @@ partial struct GridSystem : ISystem
     {
         Nodes.Dispose();
         Tiles.Dispose();
+
+        foreach (var c in Clusters)
+        {
+            c.Dispose();
+        }
+        Clusters.Dispose();
+    }
+
+    private NativeArray<Cluster> CreateClusters(GridSettings settings)
+    {
+        int clusterWidth = (int)math.ceil(settings.Size.x / (float)settings.ClusterFactor);
+        int clusterHeight = (int)math.ceil(settings.Size.y / (float)settings.ClusterFactor);
+        NativeArray<Cluster> clusters = new NativeArray<Cluster>(clusterWidth * clusterHeight, Allocator.Persistent);
+        
+        for (int y = 0; y < clusterHeight; y++)
+        {
+            for (int x = 0; x < clusterWidth; x++)
+            {
+                int index = x + y * clusterWidth;
+                Boundaries bounds = new Boundaries()
+                {
+                    BottomLeftTile = new int2(x * settings.ClusterFactor, y * settings.ClusterFactor),
+                    TopRightTile = new int2((x + 1) * settings.ClusterFactor - 1, (y + 1) * settings.ClusterFactor - 1),
+                };
+                
+                var cluster = new Cluster(index, settings.ClusterArea, bounds);
+                clusters[index] = cluster;
+            }
+        }
+
+        for (int c = 0; c < clusters.Length; c++)
+        {
+            for (int y = clusters[c].Bounds.BottomLeftTile.y; y <= clusters[c].Bounds.TopRightTile.y; y++)
+            {
+                for (int x = clusters[c].Bounds.BottomLeftTile.x; x <= clusters[c].Bounds.TopRightTile.x; x++)
+                {
+                    GridTile tile = new GridTile(x, y);
+                    clusters[c].Nodes.Add(tile, Nodes[tile]);
+                }
+            }
+        }
+
+        return clusters;
     }
 
     private NativeHashMap<GridTile, Node> CreateNodes(GridSettings settings)
@@ -58,13 +103,13 @@ partial struct GridSystem : ISystem
                 int cost = IsObstructed(tile, settings) ? 255 : 1;
                 int index = w * y + x;
                 
-                tile.Cost = (byte)cost;
                 tile.GridPos = new int2(x, y);
                 
                 nodes[tile] = new Node()
                 {
                     ID = index,
-                    GridPos = tile.GridPos
+                    GridPos = tile.GridPos,
+                    Cost = (byte)cost
                 };
             }
         }
@@ -78,7 +123,7 @@ partial struct GridSystem : ISystem
         int tileSize = settings.TileSize;
 
         bool isObstructed = collWorld.BoxCast(
-            center: GridToWorld(tile, settings),
+            center: GridToWorld(tile.GridPos, settings),
             orientation: quaternion.identity,
             halfExtents: new float3(tileSize / 2f, tileSize / 2f, tileSize / 2f),
             direction: new float3(0, 0, 0),
@@ -92,12 +137,12 @@ partial struct GridSystem : ISystem
         return isObstructed;
     }
 
-    private float3 GridToWorld(GridTile tile, GridSettings settings)
+    private float3 GridToWorld(int2 gridPos, GridSettings settings)
     {
         float3 worldPos = new float3(
-            tile.GridPos.x * settings.TileSize,
+            gridPos.x * settings.TileSize - (settings.Size.x / 2f),
             1,
-            tile.GridPos.y * settings.TileSize
+            gridPos.y * settings.TileSize - (settings.Size.y / 2f)
         );
         return worldPos;
     }
@@ -108,16 +153,18 @@ partial struct GridSystem : ISystem
         GridVisualizer gv = GridVisualizer.Instance;
         if (!gv) return;
 
+        gv.gridToWorldPos = GridToWorld;
         gv.gridPos = new NativeArray<float3>(nodes.Count, Allocator.Persistent);
         gv.obstacle = new NativeArray<bool>(nodes.Count, Allocator.Persistent);
-        gv.tileSize = settings.TileSize;
+        gv.clusters = Clusters;
+        gv.settings = settings;
 
         var tiles = nodes.GetKeyArray(Allocator.Temp);
         
         for (int i = 0; i < nodes.Count; ++i)
         {
-            gv.gridPos[i] = GridToWorld(tiles[i], settings);
-            gv.obstacle[i] = tiles[i].Cost == 255;
+            gv.gridPos[i] = GridToWorld(tiles[i].GridPos, settings);
+            gv.obstacle[i] = Nodes[tiles[i]].Cost == 255;
         }
 
         gv.Draw();
