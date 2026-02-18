@@ -29,8 +29,11 @@ partial struct GridSystem : ISystem
         var settings = SystemAPI.GetSingleton<GridSettings>();
         
         Nodes = CreateNodes(settings);
-        if (settings.ShowGrid) ShowGrid(Nodes, settings);
 
+        #if UNITY_EDITOR
+        if (settings.ShowGrid) ShowGrid(Nodes, settings);
+        #endif
+        
         grid.ValueRW.IsGenerated = true;
     }
 
@@ -99,6 +102,7 @@ partial struct GridSystem : ISystem
         return worldPos;
     }
 
+    #if UNITY_EDITOR
     private void ShowGrid(NativeHashMap<GridTile, Node> nodes, GridSettings settings)
     {
         GridVisualizer gv = GridVisualizer.Instance;
@@ -118,5 +122,6 @@ partial struct GridSystem : ISystem
 
         gv.Draw();
     }
+    #endif
 
 }
