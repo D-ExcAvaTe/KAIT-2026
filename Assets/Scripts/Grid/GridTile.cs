@@ -4,11 +4,20 @@ using Unity.Mathematics;
 public struct GridTile : IEquatable<GridTile>
 {
     public int2 GridPos;
-    public byte Cost;
+
+    public GridTile(int2 gridPos)
+    {
+        GridPos = gridPos;
+    }
+
+    public GridTile(int x, int y)
+    {
+        GridPos = new int2(x, y);
+    }
 
     public bool Equals(GridTile other)
     {
-        return GridPos.Equals(other.GridPos) && Cost == other.Cost;
+        return GridPos.Equals(other.GridPos);
     }
 
     public override bool Equals(object obj)
@@ -18,6 +27,6 @@ public struct GridTile : IEquatable<GridTile>
 
     public override int GetHashCode()
     {
-        return HashCode.Combine(GridPos, Cost);
+        return HashCode.Combine(GridPos);
     }
 }
