@@ -20,6 +20,7 @@ partial struct SpatialHashSystem : ISystem
         state.EntityManager.AddComponentData(gridEntity, new SpatialHashData
         {
             hashMap = new NativeParallelMultiHashMap<int, BoidGridData>(0, Allocator.Persistent),
+            obstacleMap = new NativeParallelMultiHashMap<int, ObstacleGridData>(0, Allocator.Persistent),
             cellSize = 2
         });
     }
@@ -28,6 +29,7 @@ partial struct SpatialHashSystem : ISystem
     {
         var hashData = SystemAPI.GetSingleton<SpatialHashData>();
         hashData.hashMap.Dispose();
+        hashData.obstacleMap.Dispose();
     }
 
 
@@ -39,12 +41,21 @@ partial struct SpatialHashSystem : ISystem
         int entityCount = SystemAPI.QueryBuilder().WithAll<BoidData>().Build().CalculateEntityCount();
         hashData.hashMap.Clear();
 
-        if (hashData.hashMap.Capacity < entityCount)
-            hashData.hashMap.Capacity = entityCount;
+        if (hashData.hashMap.Capacity < entityCount) hashData.hashMap.Capacity = entityCount;
 
         new HashBoidsJob
         {
             hashMapWriter = hashData.hashMap.AsParallelWriter(),
+            cellSize = hashData.cellSize
+        }.ScheduleParallel();
+
+        int obsCount = SystemAPI.QueryBuilder().WithAll<ObstacleData>().Build().CalculateEntityCount();
+        hashData.obstacleMap.Clear();
+        if (hashData.obstacleMap.Capacity < obsCount) hashData.obstacleMap.Capacity = obsCount;
+
+        new HashObstacleJob
+        {
+            obstacleWriter = hashData.obstacleMap.AsParallelWriter(),
             cellSize = hashData.cellSize
         }.ScheduleParallel();
     }
@@ -69,6 +80,28 @@ public partial struct HashBoidsJob : IJobEntity
             entity = entity,
             position = transform.Position,
             velocity = boid.velocity
+        });
+    }
+}
+
+
+[BurstCompile]
+public partial struct HashObstacleJob : IJobEntity
+{
+    public NativeParallelMultiHashMap<int, ObstacleGridData>.ParallelWriter obstacleWriter;
+    public float cellSize;
+
+    public void Execute(LocalTransform transform, in ObstacleData obstacle)
+    {
+        int cellX = (int)math.floor(transform.Position.x / cellSize);
+        int cellZ = (int)math.floor(transform.Position.z / cellSize);
+
+        int hashID = (cellX * 73856093) ^ (cellZ * 83492791);
+
+        obstacleWriter.Add(hashID, new ObstacleGridData
+        {
+            position = transform.Position,
+            radius = obstacle.radius
         });
     }
 }
