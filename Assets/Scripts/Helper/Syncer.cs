@@ -1,0 +1,28 @@
+using Unity.Collections;
+using Unity.Entities;
+using UnityEngine;
+
+public abstract class Syncer<T> : MonoBehaviour where T : unmanaged, IComponentData
+{
+    protected abstract T CreateComponentData();
+    
+    protected void Sync()
+    {
+        EntityManager em = World.DefaultGameObjectInjectionWorld.EntityManager;
+        var query = em.CreateEntityQuery(typeof(T));
+
+        if (query.CalculateEntityCount() == 0)
+        {
+            Entity entity = em.CreateEntity();
+            em.AddComponentData(entity, new T());
+            return;
+        }
+
+        NativeArray<T> components = query.ToComponentDataArray<T>(Allocator.Temp);
+        for (int i = 0; i < components.Length; i++)
+        {
+            components[i] = CreateComponentData();
+        }
+    }
+    
+}

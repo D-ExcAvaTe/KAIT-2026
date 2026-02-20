@@ -19,11 +19,11 @@ public struct GridTile : IEquatable<GridTile>
     {
         return GridPos.Equals(other.GridPos);
     }
-
-    public override bool Equals(object obj)
-    {
-        return obj is GridTile other && Equals(other);
-    }
+    
+    // public override bool Equals(object obj)
+    // {
+    //     return obj is GridTile other && Equals(other);
+    // }
 
     public override int GetHashCode()
     {

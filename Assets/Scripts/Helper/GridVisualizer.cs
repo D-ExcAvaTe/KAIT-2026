@@ -3,7 +3,7 @@ using Unity.Collections;
 using Unity.Mathematics;
 using UnityEngine;
 
-public delegate float3 GridToWorldConversion(int2 gridPos, GridSettings settings);
+public delegate float3 GridToWorldConversion(int2 gridPos);
 
 public class GridVisualizer : MonoBehaviour
 {
@@ -56,7 +56,7 @@ public class GridVisualizer : MonoBehaviour
                     if (x != clusters[i].Bounds.TopRightTile.x && y != clusters[i].Bounds.TopRightTile.y
                     && x != clusters[i].Bounds.BottomLeftTile.x && y != clusters[i].Bounds.BottomLeftTile.y) continue;
                     
-                    Vector3 pos = gridToWorldPos(new int2(x, y), settings);
+                    Vector3 pos = gridToWorldPos(new int2(x, y));
                     Gizmos.DrawWireCube(pos, Vector3.one * settings.TileSize);
                 }
             }
