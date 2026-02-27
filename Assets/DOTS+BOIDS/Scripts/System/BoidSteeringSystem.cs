@@ -32,11 +32,19 @@ public partial struct BoidMoveJob : IJobEntity
     [Unity.Collections.ReadOnly] public NativeParallelMultiHashMap<int, ObstacleGridData> obstacleMap;
     public float cellSize;
 
-    public void Execute(Entity entity, ref LocalTransform localTransform, in BoidData boidData)
+    public void Execute(Entity entity, ref LocalTransform localTransform, ref BoidData boidData)
     {
         float3 myPos = localTransform.Position;
         float3 separationForce = float3.zero;
         int neighborCount = 0;
+
+        float mySpeedLimit = boidData.moveSpeed;
+
+        float3 myForward = float3.zero;
+        if (math.lengthsq(boidData.velocity) > 0.001f)
+            myForward = math.normalize(boidData.velocity);
+        else
+            myForward = math.forward(localTransform.Rotation);
 
         int cellX = (int)math.floor(myPos.x / cellSize);
         int cellY = (int)math.floor(myPos.z / cellSize);
@@ -46,6 +54,7 @@ public partial struct BoidMoveJob : IJobEntity
             for (int j = -1; j <= 1; j++)
             {
                 int hashID = ((cellX + i) * 73856093) ^ ((cellY + j) * 83492791);
+
                 //Separation rules
                 if (hashMap.TryGetFirstValue(hashID, out BoidGridData otherBoid, out var iterator))
                 {
@@ -53,16 +62,25 @@ public partial struct BoidMoveJob : IJobEntity
                     {
                         if (otherBoid.entity != entity)
                         {
-                            float3 offset = myPos - otherBoid.position;
-                            offset.y = 0;
+                            float3 toNeighbor = myPos - otherBoid.position;
+                            toNeighbor.y = 0;
 
-                            float distanceSq = math.lengthsq(offset);
+                            float distanceSq = math.lengthsq(toNeighbor);
 
                             if (distanceSq < (boidData.perceptionRadius * boidData.perceptionRadius) && distanceSq > 0)
                             {
                                 float distance = math.sqrt(distanceSq);
-                                separationForce += (offset / distance) / distance;
+                                float3 toNeighborNorm = toNeighbor / distance;
+                                separationForce += (toNeighbor / distance) / distance;
                                 neighborCount++;
+
+                                float forwardDot = math.dot(myForward, toNeighborNorm);
+                                if (forwardDot > 0.5f)
+                                {
+                                    float neighborSpeed = math.length(otherBoid.velocity);
+
+                                    if (neighborSpeed < mySpeedLimit) mySpeedLimit = neighborSpeed;
+                                }
                             }
                         }
 
