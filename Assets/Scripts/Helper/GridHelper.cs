@@ -1,4 +1,5 @@
 using Unity.Mathematics;
+using UnityEngine;
 
 public static class GridHelper
 {
@@ -15,9 +16,13 @@ public static class GridHelper
     public static int2 WorldToGrid(float3 worldPos, int tileSize, int2 gridSize)
     {
         float3 bottomLeft = GridToWorld(new int2(0, 0), tileSize, gridSize);
+        float3 topRight = GridToWorld(new int2(gridSize.x, gridSize.y), tileSize, gridSize);
         
-        float percentX = math.abs(worldPos.x - bottomLeft.x);
-        float percentY = math.abs(worldPos.y - bottomLeft.y);
+        float spanX = topRight.x - bottomLeft.x;
+        float spanY = topRight.y - bottomLeft.y;
+        
+        float percentX = math.abs(worldPos.x - bottomLeft.x) / spanX;
+        float percentY = math.abs(worldPos.y - bottomLeft.y) / spanY;
         
         return new int2((int)(percentX * gridSize.x), (int)(percentY * gridSize.y));
     }
