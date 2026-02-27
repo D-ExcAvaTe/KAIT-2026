@@ -2,23 +2,29 @@ using UnityEngine;
 
 public static class EventFlags
 {
-    public static Flag TargetUpdated = new Flag();
+    public static IFlag TargetUpdated = new Flag();
 
-    public class Flag
+    public interface IFlag
     {
-        public bool Value => m_value;
-        private bool m_value;
+        public bool IsRaised { get; }
+        public void RaiseOneFrame();
+    }
+
+    private class Flag : IFlag
+    {
+        public bool IsRaised => m_isRaised;
+        private bool m_isRaised;
 
         public Flag()
         {
-            m_value = false;
+            m_isRaised = false;
         }
 
         public async void RaiseOneFrame()
         {
-            m_value = true;
+            m_isRaised = true;
             await Awaitable.EndOfFrameAsync();
-            m_value = false;
+            m_isRaised = false;
         }
     }
 }
