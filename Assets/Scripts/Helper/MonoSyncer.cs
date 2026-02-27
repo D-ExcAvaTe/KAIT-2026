@@ -2,7 +2,7 @@ using Unity.Collections;
 using Unity.Entities;
 using UnityEngine;
 
-public abstract class Syncer<T> : MonoBehaviour where T : unmanaged, IComponentData
+public abstract class MonoSyncer<T> : MonoBehaviour where T : unmanaged, IComponentData
 {
     protected abstract T CreateComponentData();
     

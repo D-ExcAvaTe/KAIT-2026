@@ -6,7 +6,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Serialization;
 
-public class TargetManager : Syncer<TargetData>
+public class TargetManager : MonoSyncer<TargetData>
 {
     [FormerlySerializedAs("targetGO")] [SerializeField] private GameObject m_targetGO;
 

@@ -316,7 +316,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 55c22a0019e6b1b48b51f9ebd39dfa7c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  targetGO: {fileID: 429930512}
+  m_targetGO: {fileID: 429930512}
 --- !u!1 &947027494
 GameObject:
   m_ObjectHideFlags: 0
@@ -456,13 +456,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1511101227}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.50627077, y: -0.49367237, z: 0.5044691, w: 0.49546793}
+  m_LocalRotation: {x: 0.7146983, y: 0.00054267986, z: -0.00053108827, w: 0.69943243}
   m_LocalPosition: {x: -0.24, y: 45.8926, z: -1.42}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 91.237, y: 0, z: -0.087005615}
 --- !u!114 &1511101231
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -657,7 +657,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 35eac5333b9e5d54ea75abb0a909e830, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  tileSize: 0
 --- !u!4 &1920164801
 Transform:
   m_ObjectHideFlags: 0
