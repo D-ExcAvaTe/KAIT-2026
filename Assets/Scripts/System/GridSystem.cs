@@ -15,6 +15,14 @@ partial struct GridSystem : ISystem
         state.RequireForUpdate<GridSettings>();
         state.RequireForUpdate<PhysicsWorldSingleton>();
         state.RequireForUpdate<GridData>();
+        
+        GridData gridData = new GridData()
+        {
+            Tiles = new NativeArray<GridTile>(),
+            Clusters = new NativeArray<Cluster>(),
+            Nodes = new NativeHashMap<GridTile, Node>()
+        };
+        state.EntityManager.CreateSingleton(gridData);
     }
 
     [BurstCompile]
@@ -25,27 +33,13 @@ partial struct GridSystem : ISystem
         if (grid.ValueRO.IsGenerated) return;
 
         m_settings = SystemAPI.GetSingleton<GridSettings>();
+        RefRW<GridData> gridData = SystemAPI.GetSingletonRW<GridData>();
         
-        GridData gridData = new GridData()
-        {
-            Tiles = new NativeArray<GridTile>(),
-            Clusters = new NativeArray<Cluster>(),
-            Nodes = new NativeHashMap<GridTile, Node>()
-        };
+        gridData.ValueRW.Nodes = CreateNodes();
+        gridData.ValueRW.Clusters = CreateClusters(gridData.ValueRO);
         
-        gridData.Nodes = CreateNodes();
-        gridData.Clusters = CreateClusters(gridData);
-        
-        if (!SystemAPI.HasSingleton<GridData>())
-            state.EntityManager.CreateSingleton(gridData);
-        else
-        {
-            var singleton = SystemAPI.GetSingletonRW<GridData>();
-            singleton.ValueRW = gridData;
-        }
-
         #if UNITY_EDITOR
-        if (m_settings.ShowGrid) ShowGrid(gridData);
+        if (m_settings.ShowGrid) ShowGrid(gridData.ValueRO);
         #endif
         
         grid.ValueRW.IsGenerated = true;
@@ -54,6 +48,8 @@ partial struct GridSystem : ISystem
     [BurstCompile]
     public void OnDestroy(ref SystemState state)
     {
+        if (!SystemAPI.HasSingleton<GridData>()) return;
+        
         GridData gridData = SystemAPI.GetSingleton<GridData>();
 
         foreach (var c in gridData.Clusters)
