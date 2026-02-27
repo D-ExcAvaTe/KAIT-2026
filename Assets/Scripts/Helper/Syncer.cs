@@ -14,7 +14,7 @@ public abstract class Syncer<T> : MonoBehaviour where T : unmanaged, IComponentD
         if (query.CalculateEntityCount() == 0)
         {
             Entity entity = em.CreateEntity();
-            em.AddComponentData(entity, new T());
+            em.AddComponentData(entity, CreateComponentData());
             return;
         }
 
@@ -22,6 +22,21 @@ public abstract class Syncer<T> : MonoBehaviour where T : unmanaged, IComponentD
         for (int i = 0; i < components.Length; i++)
         {
             components[i] = CreateComponentData();
+        }
+    }
+
+    protected void SyncSingleton()
+    {
+        EntityManager em = World.DefaultGameObjectInjectionWorld.EntityManager;
+        var query = em.CreateEntityQuery(typeof(T));
+        if (query.HasSingleton<T>())
+        {
+            query.SetSingleton(CreateComponentData());
+        }
+        else
+        {
+            T data = CreateComponentData();
+            em.CreateSingleton(data);
         }
     }
     

@@ -14,6 +14,7 @@ partial struct GridSystem : ISystem
         state.RequireForUpdate<GridEntity>();
         state.RequireForUpdate<GridSettings>();
         state.RequireForUpdate<PhysicsWorldSingleton>();
+        state.RequireForUpdate<GridData>();
     }
 
     [BurstCompile]
@@ -34,9 +35,14 @@ partial struct GridSystem : ISystem
         
         gridData.Nodes = CreateNodes();
         gridData.Clusters = CreateClusters(gridData);
-
-        Entity entity = state.EntityManager.CreateEntity();
-        state.EntityManager.AddComponentData(entity, gridData);
+        
+        if (!SystemAPI.HasSingleton<GridData>())
+            state.EntityManager.CreateSingleton(gridData);
+        else
+        {
+            var singleton = SystemAPI.GetSingletonRW<GridData>();
+            singleton.ValueRW = gridData;
+        }
 
         #if UNITY_EDITOR
         if (m_settings.ShowGrid) ShowGrid(gridData);
@@ -130,7 +136,7 @@ partial struct GridSystem : ISystem
         int tileSize = m_settings.TileSize;
 
         bool isObstructed = collWorld.BoxCast(
-            center: GridHelper.GridToWorld(tile.GridPos, tileSize, m_settings.Size),
+            center: GridHelper.GridToWorld(tile.GridPos, m_settings),
             orientation: quaternion.identity,
             halfExtents: new float3(tileSize / 2f, tileSize / 2f, tileSize / 2f),
             direction: new float3(0, 0, 0),
@@ -182,7 +188,7 @@ partial struct GridSystem : ISystem
         for (int i = 0; i < nodes.Count; ++i)
         {
             // gv.gridPos[i] = GridToWorld(tiles[i].GridPos);
-            gv.gridPos[i] = GridHelper.GridToWorld(tiles[i].GridPos, m_settings.TileSize, m_settings.Size);
+            gv.gridPos[i] = GridHelper.GridToWorld(tiles[i].GridPos, m_settings);
             gv.obstacle[i] = gridData.Nodes[tiles[i]].Cost == 255;
         }
 
