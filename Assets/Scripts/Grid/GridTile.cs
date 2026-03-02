@@ -4,15 +4,18 @@ using Unity.Mathematics;
 public struct GridTile : IEquatable<GridTile>
 {
     public int2 GridPos;
+    public bool IsValid;
 
     public GridTile(int2 gridPos)
     {
         GridPos = gridPos;
+        IsValid = true;
     }
 
     public GridTile(int x, int y)
     {
         GridPos = new int2(x, y);
+        IsValid = true;
     }
 
     public bool Equals(GridTile other)

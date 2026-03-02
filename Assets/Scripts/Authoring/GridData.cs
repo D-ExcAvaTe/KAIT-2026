@@ -4,14 +4,15 @@ using Unity.Entities;
 
 public struct GridData : IComponentData, IDisposable
 {
-    public NativeHashMap<GridTile, Node> Nodes;
     public NativeArray<GridTile> Tiles;
+    public NativeHashMap<GridTile, Node> TileToNode;
     public NativeArray<Cluster> Clusters;
+    public NativeArray<Node> Nodes => TileToNode.GetValueArray(Allocator.Temp);
     
     public void Dispose()
     {
-        Nodes.Dispose();
         Tiles.Dispose();
+        TileToNode.Dispose();
         Clusters.Dispose();
     }
 }

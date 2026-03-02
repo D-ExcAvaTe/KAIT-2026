@@ -1,3 +1,4 @@
+using Unity.Collections;
 using Unity.Mathematics;
 
 
@@ -36,5 +37,34 @@ public static class GridHelper
         gridPos = new int2((int)(percentX * gridSize.x), (int)(percentY * gridSize.y)); 
         return true;
     }
-    
+
+    public static bool IsInsideGrid(int2 gridPos, GridSettings gridSettings)
+    {
+        return gridPos.x >= 0 && gridPos.x <= gridSettings.Size.x &&
+               gridPos.y >= 0 && gridPos.y <= gridSettings.Size.y;
+    }
+
+    public static NativeArray<GridTile> GetAllNeighbors(GridTile tile, GridSettings gridSettings)
+    {
+        int index = 0;
+        NativeArray<GridTile> neighbors = new NativeArray<GridTile>(8, Allocator.Persistent);
+        for (int y = -1; y <= 1; y++)
+        {
+            for (int x = -1; x <= 1; x++)
+            {
+                if (x == 0 && y == 0) continue;
+                int2 gridPos = new int2(x + tile.GridPos.x, y + tile.GridPos.y);
+
+                if (!IsInsideGrid(gridPos, gridSettings))
+                {
+                    index++;
+                    continue;
+                }
+                neighbors[index] = new GridTile(gridPos);
+                index++;
+            }
+        }
+
+        return neighbors;
+    }
 }
