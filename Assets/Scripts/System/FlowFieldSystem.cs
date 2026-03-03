@@ -46,6 +46,8 @@ partial struct FlowFieldSystem : ISystem
                 
                 CreateCostField(ctx);
                 CreateIntegrationField(ctx);
+                
+                EventFlags.FlowFieldCreated.RaiseOneFrame();
             }
         }
     }
@@ -95,7 +97,8 @@ partial struct FlowFieldSystem : ISystem
         while (m_openQueue.Count > 0)
         {
             GridTile targetTile = m_openQueue.Dequeue();
-            NativeArray<GridTile> neighbors = GridHelper.GetAllNeighbors(targetTile, ctx.GridSettings);
+            // NativeArray<GridTile> neighbors = GridHelper.GetAllNeighbors(targetTile, ctx.GridSettings);
+            NativeArray<GridTile> neighbors = GridHelper.GetCardinalNeighbors(targetTile, ctx.GridSettings);
             Node targetNode = ctx.GridData.TileToNode[targetTile];
             
             for (int i = 0; i < neighbors.Length; i++)
@@ -103,6 +106,8 @@ partial struct FlowFieldSystem : ISystem
                 if (!neighbors[i].IsValid) return;
                 
                 Node currNode = ctx.GridData.TileToNode[neighbors[i]];
+                if (currNode.Cost >= byte.MaxValue) continue;
+                    
                 int bestCost = targetNode.BestCost + currNode.Cost;
 
                 if (bestCost < currNode.BestCost)
@@ -110,7 +115,6 @@ partial struct FlowFieldSystem : ISystem
                     currNode.BestCost = (Int16)bestCost;
                     ctx.GridDataRef.ValueRW.TileToNode[neighbors[i]] = currNode;
                     m_openQueue.Enqueue(neighbors[i]);
-                    Debug.Log($"BestCost: {ctx.GridDataRef.ValueRO.TileToNode[neighbors[i]].BestCost}");
                 }
             }
 

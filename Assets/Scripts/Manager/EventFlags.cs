@@ -2,7 +2,8 @@ using UnityEngine;
 
 public static class EventFlags
 {
-    public static IFlag TargetUpdated = new Flag();
+    public static readonly IFlag TargetUpdated = new Flag();
+    public static readonly IFlag FlowFieldCreated = new Flag();
 
     public interface IFlag
     {

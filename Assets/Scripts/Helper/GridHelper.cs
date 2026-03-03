@@ -4,6 +4,24 @@ using Unity.Mathematics;
 
 public static class GridHelper
 {
+    private static readonly int2 North = new int2(0, 1);
+    private static readonly int2 East = new int2(1, 0);
+    private static readonly int2 South = new int2(0, -1);
+    private static readonly int2 West = new int2(-1, 0);
+
+    private static readonly NativeList<int2> CARDINALS = new NativeList<int2>(4, Allocator.Persistent)
+    {
+        new int2(0, 1),
+        new int2(1, 0),
+        new int2(0, -1),
+        new int2(-1, 0),
+    };
+
+    public static void Dispose()
+    {
+        CARDINALS.Dispose();
+    }
+    
     public static float3 GridToWorld(int2 gridPos, GridSettings gridSettings)
     {
         int tileSize = gridSettings.TileSize;
@@ -38,10 +56,27 @@ public static class GridHelper
         return true;
     }
 
-    public static bool IsInsideGrid(int2 gridPos, GridSettings gridSettings)
+    private static bool IsInsideGrid(int2 gridPos, GridSettings gridSettings)
     {
         return gridPos.x >= 0 && gridPos.x <= gridSettings.Size.x &&
                gridPos.y >= 0 && gridPos.y <= gridSettings.Size.y;
+    }
+    
+    public static NativeArray<GridTile> GetCardinalNeighbors(GridTile tile, GridSettings gridSettings)
+    {
+        NativeArray<GridTile> neighbors = new NativeArray<GridTile>(4, Allocator.Persistent);
+
+        for (int i = 0; i < CARDINALS.Length; i++)
+        {
+            int2 gridPos = tile.GridPos + CARDINALS[i];
+            if (IsInsideGrid(gridPos, gridSettings))
+            {
+                neighbors[i] = new GridTile(gridPos);
+            }
+        }
+        
+        return neighbors;
+        
     }
 
     public static NativeArray<GridTile> GetAllNeighbors(GridTile tile, GridSettings gridSettings)

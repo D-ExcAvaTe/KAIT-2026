@@ -49,6 +49,7 @@ partial struct GridSystem : ISystem
         
         GridData gridData = SystemAPI.GetSingleton<GridData>();
         gridData.Dispose();
+        GridHelper.Dispose();
     }
 
     // private NativeArray<Cluster> CreateClusters(GridData gridData)
