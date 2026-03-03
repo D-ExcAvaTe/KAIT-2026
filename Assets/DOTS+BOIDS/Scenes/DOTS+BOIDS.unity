@@ -767,12 +767,23 @@ MonoBehaviour:
   m_GameObject: {fileID: 840750639}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 73d0a9c17c4384f4f9c28f07e2d2ff8d, type: 3}
+  m_Script: {fileID: 11500000, guid: 72b9954471d3d4dc39d0c89578eb7e79, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   gridDrawRadius: 15
-  gridColor: {r: 0, g: 1, b: 0, a: 0.15}
-  gridHeightOffset: 0.1
+  showEmptyCells: 0
+  showBoidCells: 1
+  showObstacleCells: 1
+  showBoidDots: 1
+  showObstacleBoxes: 1
+  boidCellColor: {r: 0, g: 1, b: 0, a: 0.25}
+  obstacleCellColor: {r: 1, g: 0, b: 0, a: 0.35}
+  bothCellColor: {r: 1, g: 1, b: 0, a: 0.4}
+  emptyCellColor: {r: 1, g: 1, b: 1, a: 0.05}
+  boidDotColor: {r: 0, g: 1, b: 1, a: 1}
+  obstacleBoxColor: {r: 1, g: 0.3, b: 0, a: 1}
+  boidDotRadius: 0.15
+  cellLabelYOffset: 0.2
 --- !u!1 &857521066
 GameObject:
   m_ObjectHideFlags: 0
@@ -1934,7 +1945,7 @@ Camera:
   far clip plane: 1000
   field of view: 60
   orthographic: 1
-  orthographic size: 5
+  orthographic size: 25
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -2112,8 +2123,8 @@ Transform:
   m_GameObject: {fileID: 2032843392}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
-  m_LocalPosition: {x: 1.37, y: 0, z: 0.46}
-  m_LocalScale: {x: 4, y: 1, z: 1.7}
+  m_LocalPosition: {x: 10.1, y: 0, z: 5.6}
+  m_LocalScale: {x: 21.8548, y: 5.4637, z: 9.28829}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 545375062}

@@ -8,22 +8,19 @@ using Unity.Mathematics;
 [BurstCompile]
 partial struct SpatialHashSystem : ISystem
 {
-    //[BurstCompile]
     public void OnCreate(ref SystemState state)
     {
-        state.RequireForUpdate<SpatialHashData>();
-
         Entity gridEntity = state.EntityManager.CreateEntity();
-
-        state.EntityManager.SetName(gridEntity, "SpatialHash_Singleton");
-
         state.EntityManager.AddComponentData(gridEntity, new SpatialHashData
         {
-            hashMap = new NativeParallelMultiHashMap<int, BoidGridData>(0, Allocator.Persistent),
-            obstacleMap = new NativeParallelMultiHashMap<int, ObstacleGridData>(0, Allocator.Persistent),
-            cellSize = 2
+            hashMap     = new NativeParallelMultiHashMap<long, BoidGridData>(128, Allocator.Persistent),
+            obstacleMap = new NativeParallelMultiHashMap<long, ObstacleGridData>(32,  Allocator.Persistent),
+            // cellSize must be >= largest perception radius in BoidSettings (flockingRadius = 5f)
+            cellSize    = 5f
         });
+        state.RequireForUpdate<SpatialHashData>();
     }
+
     [BurstCompile]
     public void OnDestroy(ref SystemState state)
     {
@@ -32,76 +29,68 @@ partial struct SpatialHashSystem : ISystem
         hashData.obstacleMap.Dispose();
     }
 
-
     [BurstCompile]
     public void OnUpdate(ref SystemState state)
     {
         ref var hashData = ref SystemAPI.GetSingletonRW<SpatialHashData>().ValueRW;
 
-        int entityCount = SystemAPI.QueryBuilder().WithAll<BoidData>().Build().CalculateEntityCount();
+        int boidCount = SystemAPI.QueryBuilder().WithAll<BoidData>().Build().CalculateEntityCount();
         hashData.hashMap.Clear();
+        if (hashData.hashMap.Capacity < boidCount)
+            hashData.hashMap.Capacity = boidCount;
 
-        if (hashData.hashMap.Capacity < entityCount) hashData.hashMap.Capacity = entityCount;
-
-        new HashBoidsJob
+        state.Dependency = new HashBoidsJob
         {
             hashMapWriter = hashData.hashMap.AsParallelWriter(),
-            cellSize = hashData.cellSize
-        }.ScheduleParallel();
+            cellSize      = hashData.cellSize
+        }.ScheduleParallel(state.Dependency);
 
         int obsCount = SystemAPI.QueryBuilder().WithAll<ObstacleData>().Build().CalculateEntityCount();
         hashData.obstacleMap.Clear();
-        if (hashData.obstacleMap.Capacity < obsCount) hashData.obstacleMap.Capacity = obsCount;
+        if (hashData.obstacleMap.Capacity < obsCount)
+            hashData.obstacleMap.Capacity = obsCount;
 
-        new HashObstacleJob
+        state.Dependency = new HashObstacleJob
         {
             obstacleWriter = hashData.obstacleMap.AsParallelWriter(),
-            cellSize = hashData.cellSize
-        }.ScheduleParallel();
-    }
+            cellSize       = hashData.cellSize
+        }.ScheduleParallel(state.Dependency);
 
+        state.Dependency.Complete();
+    }
 }
 
 [BurstCompile]
 public partial struct HashBoidsJob : IJobEntity
 {
-    public NativeParallelMultiHashMap<int, BoidGridData>.ParallelWriter hashMapWriter;
+    public NativeParallelMultiHashMap<long, BoidGridData>.ParallelWriter hashMapWriter;
     public float cellSize;
 
     public void Execute(Entity entity, in LocalTransform transform, in BoidData boid)
     {
-        int cellX = (int)math.floor(transform.Position.x / cellSize);
-        int cellZ = (int)math.floor(transform.Position.z / cellSize);
-
-        int hashID = (cellX * 73856093) ^ (cellZ * 83492791);
-
-        hashMapWriter.Add(hashID, new BoidGridData
+        long key = SpatialHash.Key(transform.Position.x, transform.Position.z, cellSize);
+        hashMapWriter.Add(key, new BoidGridData
         {
-            entity = entity,
+            entity   = entity,
             position = transform.Position,
             velocity = boid.velocity
         });
     }
 }
 
-
 [BurstCompile]
 public partial struct HashObstacleJob : IJobEntity
 {
-    public NativeParallelMultiHashMap<int, ObstacleGridData>.ParallelWriter obstacleWriter;
+    public NativeParallelMultiHashMap<long, ObstacleGridData>.ParallelWriter obstacleWriter;
     public float cellSize;
 
-    public void Execute(LocalTransform transform, in ObstacleData obstacle)
+    public void Execute(in LocalTransform transform, in ObstacleData obstacle)
     {
-        int cellX = (int)math.floor(transform.Position.x / cellSize);
-        int cellZ = (int)math.floor(transform.Position.z / cellSize);
-
-        int hashID = (cellX * 73856093) ^ (cellZ * 83492791);
-
-        obstacleWriter.Add(hashID, new ObstacleGridData
+        long key = SpatialHash.Key(transform.Position.x, transform.Position.z, cellSize);
+        obstacleWriter.Add(key, new ObstacleGridData
         {
-            position = transform.Position,
-            radius = obstacle.radius
+            position    = transform.Position,
+            halfExtents = obstacle.halfExtents
         });
     }
 }

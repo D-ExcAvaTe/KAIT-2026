@@ -1,59 +1,40 @@
 using Unity.Entities;
+using Unity.Mathematics;
 using UnityEngine;
 
 public class BoidSpawnerAuthoring : MonoBehaviour
 {
     public GameObject boidPrefab;
-
     public BoidSpawnerSettings settings;
 
     public class Baker : Baker<BoidSpawnerAuthoring>
     {
-
         public override void Bake(BoidSpawnerAuthoring authoring)
         {
-            if (authoring == null) return;
-            
+            if (authoring.boidPrefab == null || authoring.settings == null) return;
+
             Entity entity = GetEntity(TransformUsageFlags.Dynamic);
-            
             AddComponent(entity, new BoidSpawner
             {
-                prefab = GetEntity(authoring.boidPrefab, TransformUsageFlags.Dynamic),
-
-                timerMax = authoring.settings.spawnInterval,
-                timer = authoring.settings.spawnInterval,
-
+                prefab      = GetEntity(authoring.boidPrefab, TransformUsageFlags.Dynamic),
+                spawnCount  = authoring.settings.spawnCount,
                 spawnRadius = authoring.settings.spawnRadius,
-                spawnCountMin = authoring.settings.spawnCountMin,
-                spawnCountMax = authoring.settings.spawnCountMax,
-
-                randomYaw = authoring.settings.randomYaw,
-                fixedYawAngle = authoring.settings.fixedYawAngle,
-                randomYawMin = authoring.settings.randomYawMin,
-                randomYawMax = authoring.settings.randomYawMax
+                fixedYaw    = authoring.settings.fixedYaw,
+                yawMin      = authoring.settings.yawMin,
+                yawMax      = authoring.settings.yawMax,
+                hasSpawned  = false
             });
-
         }
     }
-
 }
-
 
 public struct BoidSpawner : IComponentData
 {
     public Entity prefab;
-
-    public float timer;
-    public float timerMax;
-
-    public float spawnRadius;
-    public int spawnCountMin;
-    public int spawnCountMax;
-
-    public bool randomYaw;
-    public float fixedYawAngle;
-    public float randomYawMin;
-    public float randomYawMax;
-    
-    
+    public int    spawnCount;
+    public float  spawnRadius; // 0 = all spawn at exact spawner position
+    public bool   fixedYaw;
+    public float  yawMin;
+    public float  yawMax;
+    public bool   hasSpawned;  // flips to true after first frame, never spawns again
 }

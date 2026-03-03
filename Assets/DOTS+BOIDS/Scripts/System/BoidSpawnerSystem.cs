@@ -3,69 +3,54 @@ using Unity.Entities;
 using Unity.Transforms;
 using Unity.Mathematics;
 
+// Runs once per spawner: spawns all boids in one frame then never runs again.
 [BurstCompile]
 partial struct BoidSpawnerSystem : ISystem
 {
-    private Unity.Mathematics.Random _random;
+    private Random _random;
 
     [BurstCompile]
     public void OnCreate(ref SystemState state)
     {
-        _random = Unity.Mathematics.Random.CreateFromIndex(1);
+        _random = Random.CreateFromIndex(12345u);
+        state.RequireForUpdate<BoidSpawner>();
     }
 
     [BurstCompile]
     public void OnUpdate(ref SystemState state)
     {
-        float deltaTime = SystemAPI.Time.DeltaTime;
-
         foreach (var (spawner, transform)
-                 in SystemAPI.Query<RefRW<BoidSpawner>, RefRO<LocalTransform>>())
+            in SystemAPI.Query<RefRW<BoidSpawner>, RefRO<LocalTransform>>())
         {
-            spawner.ValueRW.timer -= deltaTime;
+            // One-shot: skip if already spawned
+            if (spawner.ValueRO.hasSpawned) continue;
+            spawner.ValueRW.hasSpawned = true;
 
-            if (spawner.ValueRO.timer <= 0f)
+            float3 origin = transform.ValueRO.Position;
+
+            for (int i = 0; i < spawner.ValueRO.spawnCount; i++)
             {
-                spawner.ValueRW.timer = spawner.ValueRO.timerMax;
-
-                int spawnCount = _random.NextInt(
-                    spawner.ValueRO.spawnCountMin,
-                    spawner.ValueRO.spawnCountMax + 1);
-
-                for (int i = 0; i < spawnCount; i++)
+                // Random position within circle of spawnRadius.
+                // If spawnRadius == 0, all boids spawn at origin.
+                float3 spawnPos = origin;
+                if (spawner.ValueRO.spawnRadius > 0f)
                 {
-                    float2 circle = _random.NextFloat2Direction() *
-                                    _random.NextFloat(0f, spawner.ValueRO.spawnRadius);
-
-                    float3 spawnPos = transform.ValueRO.Position +
-                                      new float3(circle.x, 0f, circle.y);
-
-                    Entity newBoid = state.EntityManager.Instantiate(spawner.ValueRO.prefab);
-
-                    ref var boidTransform =
-                        ref SystemAPI.GetComponentRW<LocalTransform>(newBoid).ValueRW;
-
-                    boidTransform.Position = spawnPos;
-
-                    float yaw;
-
-                    if (spawner.ValueRO.randomYaw)
-                    {
-                        yaw = _random.NextFloat(
-                            spawner.ValueRO.randomYawMin,
-                            spawner.ValueRO.randomYawMax);
-                    }
-                    else
-                    {
-                        yaw = spawner.ValueRO.fixedYawAngle;
-                    }
-
-                    boidTransform.Rotation =
-                        quaternion.Euler(0f, math.radians(yaw), 0f);
-
+                    float2 circle = _random.NextFloat2Direction()
+                                  * _random.NextFloat(0f, spawner.ValueRO.spawnRadius);
+                    spawnPos += new float3(circle.x, 0f, circle.y);
                 }
+
+                // Facing direction
+                float yaw = spawner.ValueRO.fixedYaw
+                    ? spawner.ValueRO.yawMin  // yawMin doubles as the fixed angle
+                    : _random.NextFloat(spawner.ValueRO.yawMin, spawner.ValueRO.yawMax);
+
+                Entity boid = state.EntityManager.Instantiate(spawner.ValueRO.prefab);
+                SystemAPI.GetComponentRW<LocalTransform>(boid).ValueRW = LocalTransform.FromPositionRotation(
+                    spawnPos,
+                    quaternion.RotateY(math.radians(yaw))
+                );
             }
         }
     }
 }
-

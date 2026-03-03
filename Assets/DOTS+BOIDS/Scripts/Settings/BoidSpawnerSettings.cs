@@ -3,19 +3,17 @@ using UnityEngine;
 [CreateAssetMenu(menuName = "Boids/Spawner Settings")]
 public class BoidSpawnerSettings : ScriptableObject
 {
-    [Header("Spawn Area")]
-    public float spawnRadius = 5f;
+    [Header("Count")]
+    [Tooltip("Exact number of boids to spawn. Spawns once at start, never again.")]
+    public int spawnCount = 20;
 
-    [Header("Spawn Count")]
-    public int spawnCountMin = 1;
-    public int spawnCountMax = 5;
+    [Header("Radius")]
+    [Tooltip("How far from the spawner position boids can appear. Set to 0 to spawn all at the exact same spot.")]
+    public float spawnRadius = 3f;
 
-    [Header("Timing")]
-    public float spawnInterval = 0.5f;
-
-    [Header("Spawn Rotation")]
-    public bool randomYaw = true;
-    public float fixedYawAngle = 0f;      
-    public float randomYawMin = 0f;      
-    public float randomYawMax = 360f;
+    [Header("Facing Direction")]
+    [Tooltip("If true, all boids face the same fixed yaw angle. If false, each gets a random yaw between yawMin and yawMax.")]
+    public bool  fixedYaw = false;
+    public float yawMin   = 0f;
+    public float yawMax   = 360f;
 }
