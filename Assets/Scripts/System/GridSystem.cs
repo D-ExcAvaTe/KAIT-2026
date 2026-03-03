@@ -36,7 +36,7 @@ partial struct GridSystem : ISystem
         // gridData.ValueRW.Clusters = CreateClusters(gridData.ValueRO);
         
         #if UNITY_EDITOR
-        if (m_settings.ShowGrid) ShowGrid(gridData.ValueRO);
+        // if (m_settings.ShowGrid) ShowGrid(gridData.ValueRO);
         #endif
         
         grid.ValueRW.IsGenerated = true;
@@ -49,7 +49,6 @@ partial struct GridSystem : ISystem
         
         GridData gridData = SystemAPI.GetSingleton<GridData>();
         gridData.Dispose();
-        GridHelper.Dispose();
     }
 
     // private NativeArray<Cluster> CreateClusters(GridData gridData)
@@ -133,27 +132,27 @@ partial struct GridSystem : ISystem
     //     return new int2((int)(percentX * m_settings.Size.x), (int)(percentY * m_settings.Size.y));
     // }
 
-    #if UNITY_EDITOR
-    private void ShowGrid(GridData gridData)
-    {
-        GridVisualizer gv = GridVisualizer.Instance;
-        if (!gv) return;
-
-        var tiles = gridData.Tiles;
-
-        gv.gridPos = new NativeArray<float3>(tiles.Length, Allocator.Persistent);
-        gv.obstacle = new NativeArray<bool>(tiles.Length, Allocator.Persistent);
-        gv.clusters = gridData.Clusters;
-        gv.settings = m_settings;
-        
-        for (int i = 0; i < tiles.Length; ++i)
-        {
-            gv.gridPos[i] = GridHelper.GridToWorld(tiles[i].GridPos, m_settings);
-            // gv.obstacle[i] = gridData.Nodes[tiles[i]].Cost == 255;
-        }
-
-        gv.Draw();
-    }
-    #endif
+    // #if UNITY_EDITOR
+    // private void ShowGrid(GridData gridData)
+    // {
+    //     GridVisualizer gv = GridVisualizer.Instance;
+    //     if (!gv) return;
+    //
+    //     var tiles = gridData.Tiles;
+    //
+    //     gv.gridPos = new NativeArray<float3>(tiles.Length, Allocator.Persistent);
+    //     gv.obstacle = new NativeArray<bool>(tiles.Length, Allocator.Persistent);
+    //     gv.clusters = gridData.Clusters;
+    //     gv.settings = m_settings;
+    //     
+    //     for (int i = 0; i < tiles.Length; ++i)
+    //     {
+    //         gv.gridPos[i] = GridHelper.GridToWorld(tiles[i].GridPos, m_settings);
+    //         // gv.obstacle[i] = gridData.Nodes[tiles[i]].Cost == 255;
+    //     }
+    //
+    //     gv.Draw();
+    // }
+    // #endif
 
 }

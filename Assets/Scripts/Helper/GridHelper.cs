@@ -9,18 +9,13 @@ public static class GridHelper
     private static readonly int2 South = new int2(0, -1);
     private static readonly int2 West = new int2(-1, 0);
 
-    private static readonly NativeList<int2> CARDINALS = new NativeList<int2>(4, Allocator.Persistent)
+    private static readonly int2[] CARDINALS_DIR = new int2[]
     {
         new int2(0, 1),
         new int2(1, 0),
         new int2(0, -1),
         new int2(-1, 0),
     };
-
-    public static void Dispose()
-    {
-        CARDINALS.Dispose();
-    }
     
     public static float3 GridToWorld(int2 gridPos, GridSettings gridSettings)
     {
@@ -66,9 +61,9 @@ public static class GridHelper
     {
         NativeArray<GridTile> neighbors = new NativeArray<GridTile>(4, Allocator.Persistent);
 
-        for (int i = 0; i < CARDINALS.Length; i++)
+        for (int i = 0; i < CARDINALS_DIR.Length; i++)
         {
-            int2 gridPos = tile.GridPos + CARDINALS[i];
+            int2 gridPos = tile.GridPos + CARDINALS_DIR[i];
             if (IsInsideGrid(gridPos, gridSettings))
             {
                 neighbors[i] = new GridTile(gridPos);
