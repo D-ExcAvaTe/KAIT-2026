@@ -21,6 +21,8 @@ partial struct FlowFieldSystem : ISystem
         state.RequireForUpdate<TargetData>();
         state.RequireForUpdate<PhysicsWorldSingleton>();
         
+        state.EntityManager.CreateSingletonBuffer<FlowFieldBuffer>();
+        
         m_openQueue = new NativeQueue<GridTile>(Allocator.Persistent);
         m_flowField = new NativeList<float3>(Allocator.Persistent);
     }
@@ -43,9 +45,12 @@ partial struct FlowFieldSystem : ISystem
                     GridSettings = gridSettings,
                     TargetTile = new GridTile(gridPos)
                 };
+
+                DynamicBuffer<FlowFieldBuffer> buffer = SystemAPI.GetSingletonBuffer<FlowFieldBuffer>();
                 
                 CreateCostField(ctx);
                 CreateIntegrationField(ctx);
+                CreateFlowField(ctx, ref buffer);
                 
                 EventFlags.FlowFieldCreated.RaiseOneFrame();
             }
@@ -104,6 +109,7 @@ partial struct FlowFieldSystem : ISystem
             for (int i = 0; i < neighbors.Length; i++)
             {
                 if (!neighbors[i].IsValid) return;
+                if (!ctx.GridData.TileToNode.ContainsKey(neighbors[i])) continue;
                 
                 Node currNode = ctx.GridData.TileToNode[neighbors[i]];
                 if (currNode.Cost >= byte.MaxValue) continue;
@@ -123,14 +129,15 @@ partial struct FlowFieldSystem : ISystem
     }
 
     [BurstCompile]
-    private void CreateFlowField(FlowFieldContext ctx)
+    private void CreateFlowField(FlowFieldContext ctx, ref DynamicBuffer<FlowFieldBuffer> buffer)
     {
         GridData gridData = ctx.GridData;
         GridTile target = ctx.TargetTile;
 
         for (int i = 0; i < gridData.Tiles.Length; i++)
         {
-            NativeArray<GridTile> neighbors = GridHelper.GetAllNeighbors(target, ctx.GridSettings);
+            // NativeArray<GridTile> neighbors = GridHelper.GetAllNeighbors(target, ctx.GridSettings);
+            NativeArray<GridTile> neighbors = GridHelper.GetCardinalNeighbors(target, ctx.GridSettings);
             Int16 min = Int16.MaxValue;
             GridTile lowestCostTile = new GridTile();
             
@@ -144,7 +151,9 @@ partial struct FlowFieldSystem : ISystem
 
             if (lowestCostTile.IsValid)
             {
-                m_flowField.Add(GetDirection(gridData.Tiles[i], lowestCostTile));
+                float3 dir = GetDirection(gridData.Tiles[i], lowestCostTile);
+                m_flowField.Add(dir);
+                buffer.Add(new FlowFieldBuffer(dir));
             }
         }
     }
@@ -181,5 +190,15 @@ partial struct FlowFieldSystem : ISystem
         public GridData GridData;
         public RefRW<GridData> GridDataRef;
         public GridSettings GridSettings;
+    }
+}
+
+public struct FlowFieldBuffer : IBufferElementData
+{
+    public float3 Direction;
+
+    public FlowFieldBuffer(float3 dir)
+    {
+        Direction = dir;
     }
 }
