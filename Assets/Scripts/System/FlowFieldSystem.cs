@@ -152,7 +152,7 @@ partial struct FlowFieldSystem : ISystem
     private bool IsObstructed(GridTile tile, GridSettings settings)
     {
         var collWorld = SystemAPI.GetSingleton<PhysicsWorldSingleton>().CollisionWorld;
-        int tileSize = settings.TileSize;
+        float tileSize = settings.TileSize;
 
         bool isObstructed = collWorld.BoxCast(
             center: GridHelper.GridToWorld(tile.GridPos, settings),

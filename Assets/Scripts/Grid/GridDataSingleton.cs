@@ -7,7 +7,7 @@ class GridDataSingleton : MonoBehaviour
 {
     // Grid Settings
     public int2 Size;
-    public int TileSize;
+    public float TileSize;
     public int ClusterFactor;
     public int ObstacleLayer;
     public bool ShowGrid;
@@ -43,7 +43,7 @@ public struct GridEntity : IComponentData
 public struct GridSettings : IComponentData
 {
     public int2 Size;
-    public int TileSize;
+    public float TileSize;
     public int ClusterFactor;
     public int ObstacleLayer;
     public bool ShowGrid;

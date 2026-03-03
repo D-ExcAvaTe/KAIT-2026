@@ -24,20 +24,20 @@ public static class GridHelper
     
     public static float3 GridToWorld(int2 gridPos, GridSettings gridSettings)
     {
-        int tileSize = gridSettings.TileSize;
+        float tileSize = gridSettings.TileSize;
         int2 gridSize = gridSettings.Size;
         
         float3 worldPos = new float3(
-            gridPos.x * tileSize - (gridSize.x / 2f),
+            gridPos.x * tileSize - (gridSize.x * tileSize / 2f),
             1,
-            gridPos.y * tileSize - (gridSize.y / 2f)
+            gridPos.y * tileSize - (gridSize.y * tileSize / 2f)
         );
         return worldPos;
     }
 
     public static bool TryWorldToGrid(float3 worldPos, GridSettings settings, out int2 gridPos)
     {
-        int tileSize = settings.TileSize;
+        float tileSize = settings.TileSize;
         int2 gridSize = settings.Size;
         gridPos = new int2();
         
@@ -52,7 +52,7 @@ public static class GridHelper
 
         if (percentX > 1f && percentY > 1f) return false;
         
-        gridPos = new int2((int)(percentX * gridSize.x), (int)(percentY * gridSize.y)); 
+        gridPos = new int2((int)math.floor(percentX * gridSize.x), (int)math.floor(percentY * gridSize.y)); 
         return true;
     }
 
