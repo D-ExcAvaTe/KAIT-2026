@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 21404616f08d34732ba51f44151eb6a2, type: 3}
+  m_Name: New Boid Settings
+  m_EditorClassIdentifier: 
+  maxSpeed: 9
+  minSpeed: 2
+  rotationSpeed: 9
+  maxSteerForce: 9
+  flockingFieldOfView: 180
+  separationRadius: 3
+  separationWeight: 6
+  flockingRadius: 5
+  alignmentWeight: 5
+  cohesionWeight: 2
+  obstaclePerceptionRadius: 5
+  avoidanceWeight: 5
