@@ -131,21 +131,22 @@ partial struct FlowFieldSystem : ISystem
     private void CreateFlowField(FlowFieldContext ctx)
     {
         GridData gridData = ctx.GridData;
-        GridTile target = ctx.TargetTile;
 
         for (int i = 0; i < gridData.Tiles.Length; i++)
         {
             // NativeArray<GridTile> neighbors = GridHelper.GetAllNeighbors(target, ctx.GridSettings);
-            NativeArray<GridTile> neighbors = GridHelper.GetCardinalNeighbors(target, ctx.GridSettings);
+            NativeArray<GridTile> neighbors = GridHelper.GetCardinalNeighbors(gridData.Tiles[i], ctx.GridSettings);
             Int16 min = Int16.MaxValue;
             GridTile lowestCostTile = new GridTile();
             
-            foreach (var tile in neighbors)
+            foreach (var neighbor in neighbors)
             {
-                if (!tile.IsValid) continue;
-                
-                Node currNode = gridData.TileToNode[tile];
-                if (currNode.BestCost < min) lowestCostTile = tile;
+                if (!neighbor.IsValid) continue;
+
+                if (gridData.TileToNode.TryGetValue(neighbor, out Node currNode))
+                {
+                    if (currNode.BestCost < min) lowestCostTile = neighbor;
+                }
             }
 
             if (lowestCostTile.IsValid)
@@ -184,6 +185,7 @@ partial struct FlowFieldSystem : ISystem
     private float3 GetDirection(GridTile from, GridTile to)
     {
         int2 dir = to.GridPos - from.GridPos;
+        // Debug.Log($"{to.GridPos} - {from.GridPos} = {dir}");
         return math.normalize(new float3(dir.x, 0f, dir.y));
     }
 

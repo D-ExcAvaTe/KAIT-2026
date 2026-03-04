@@ -36,13 +36,15 @@ public class FlowFieldVisualizer : MonoBehaviour
                 Vector3 worldPos = GridHelper.GridToWorld(gridData.Tiles[i].GridPos, settings);
                 if (m_showIntegration)
                 {
-                    Debug.Log($"BestCost: {gridData.Nodes[i].BestCost}");
                     Handles.Label(worldPos, gridData.Nodes[i].BestCost.ToString());
                 }
                 else if (m_showCost)
                 {
-                    Debug.Log($"Cost: {gridData.Nodes[i].Cost}");
                     Handles.Label(worldPos, gridData.Nodes[i].Cost.ToString());
+                }
+                else if (m_showFlowField)
+                {
+                    Handles.Label(worldPos, gridData.Nodes[i].FlowDir.ToString());
                 }
             }
 
