@@ -20,11 +20,11 @@ partial struct PathfindingSystem : ISystem
         GridData data = SystemAPI.GetSingleton<GridData>();
         FlowFieldData flowField = SystemAPI.GetSingleton<FlowFieldData>();
         
-        // new MoveAgentJob()
-        // {
-        //     GridData = data,
-        //     FlowField = flowField,
-        // }.ScheduleParallel();
+        new MoveAgentJob()
+        {
+            GridData = data,
+            FlowField = flowField,
+        }.ScheduleParallel();
     }
 }
 
@@ -33,13 +33,19 @@ public partial struct MoveAgentJob : IJobEntity
     [ReadOnly] public GridData GridData;
     [ReadOnly] public FlowFieldData FlowField;
     
-    public void Execute(ref LocalTransform transform, in PathfindingAgent agent)
+    public void Execute(ref LocalTransform transform, ref PathfindingAgent agent)
     {
+        if (agent.IsArrived) return;
         if (GridHelper.TryWorldToGrid(transform.Position, GridData, out int2 gridPos))
         {
             if (!GridHelper.IsInsideGrid(gridPos, GridData.GridSize)) return;
             
             float3 dir = FlowField.Flow.SafeRead(gridPos);
+            if (dir.Equals(new float3(0, 0, 0)))
+            {
+                agent.IsArrived = true;
+                return;
+            }
 
             transform.Position += dir * agent.Speed;
         }

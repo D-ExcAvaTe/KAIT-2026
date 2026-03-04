@@ -14,6 +14,11 @@ public class FlowFieldVisualizer : MonoBehaviour
     private EntityQuery m_flowQuery;
 
     private bool m_shouldRefresh;
+    
+    private const string West = "float3(-1f, 0f, 0f)";
+    private const string East = "float3(1f, 0f, 0f)";
+    private const string North = "float3(0f, 0f, 1f)";
+    private const string South = "float3(0f, 0f, -1f)";
 
     private void Start()
     {
@@ -48,7 +53,15 @@ public class FlowFieldVisualizer : MonoBehaviour
                 }
                 else if (m_showFlowField)
                 {
-                    Handles.Label(worldPos, flowField.Flow[gridPos].ToString());
+                    string label = flowField.Flow[gridPos].ToString() switch
+                    {
+                        West => "<-",
+                        East => "->",
+                        North => "^",
+                        South => "v",
+                        _ => "WTF"
+                    };
+                    Handles.Label(worldPos, label);
                 }
             }
 

@@ -127,15 +127,20 @@ partial struct FlowFieldSystem : ISystem
         for (int i = 0; i < gridData.TileCount; i++)
         {
             int2 currPos = gridData.GridPos[i];
+
+            if (flowField.BestCost[currPos] == 0) flowField.Flow.SafeAdd(currPos, new float3(0, 0, 0));
+            
             NativeArray<int2> neighbors = GridHelper.GetCardinalNeighbors(currPos, ctx.GridData.GridSize);
             Int16 min = Int16.MaxValue;
             int2 minPos = neighbors[0];
             
             foreach (var neighbor in neighbors)
             {
-                if (flowField.BestCost.TryGetValue(neighbor, out Int16 best))
+                Int16 neighborBest = flowField.BestCost.SafeRead(neighbor);
+                if (neighborBest < min)
                 {
-                    if (best < min) minPos = neighbor;
+                    minPos = neighbor;
+                    min = neighborBest;
                 }
             }
 
@@ -169,8 +174,10 @@ partial struct FlowFieldSystem : ISystem
     private float3 GetDirection(int2 from, int2 to)
     {
         int2 dir = to - from;
-        // Debug.Log($"{to.GridPos} - {from.GridPos} = {dir}");
-        return math.normalize(new float3(dir.x, 0f, dir.y));
+        float3 result = new float3(dir.x, 0, dir.y);
+        return result;
+        // Debug.Log($"{to} - {from} = {dir}");
+        // return math.normalize(new float3(dir.x, 0f, dir.y));
     }
 
     private struct FlowFieldContext
