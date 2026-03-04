@@ -13,13 +13,13 @@ MonoBehaviour:
   m_Name: New Boid Settings
   m_EditorClassIdentifier: 
   maxSpeed: 9
-  minSpeed: 2
-  rotationSpeed: 9
-  maxSteerForce: 9
+  minSpeed: 0.5
+  rotationSpeed: 4
+  maxSteerForce: 5
   flockingFieldOfView: 180
-  separationRadius: 3
-  separationWeight: 6
-  flockingRadius: 5
+  separationRadius: 1
+  separationWeight: 8
+  flockingRadius: 6
   alignmentWeight: 5
   cohesionWeight: 2
   obstaclePerceptionRadius: 5

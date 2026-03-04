@@ -13,13 +13,13 @@ partial struct BoidSteeringSystem : ISystem
         if (!SystemAPI.TryGetSingleton<SpatialHashData>(out SpatialHashData hashData))
             return;
 
-        new BoidMoveJob
+        state.Dependency = new BoidMoveJob
         {
             deltaTime   = SystemAPI.Time.DeltaTime,
             hashMap     = hashData.hashMap,
             obstacleMap = hashData.obstacleMap,
             cellSize    = hashData.cellSize
-        }.ScheduleParallel();
+        }.ScheduleParallel(state.Dependency);
     }
 }
 
@@ -46,7 +46,7 @@ public struct ObstacleResult
 // ============================================================
 
 [BurstCompile]
-public partial struct BoidMoveJob : IJobEntity
+public unsafe partial struct BoidMoveJob : IJobEntity
 {
     public float deltaTime;
     [ReadOnly] public NativeParallelMultiHashMap<long, BoidGridData> hashMap;
@@ -99,7 +99,14 @@ public partial struct BoidMoveJob : IJobEntity
 
         if (math.lengthsq(obsResult.avoidanceForce) > 0.001f)
         {
-            acceleration += SteerTowards(obsResult.avoidanceForce, boidData) * boidData.avoidanceWeight;
+            // avoidanceForce = pushDir * repelStrength (see CalculateObstacleInteractions).
+            // SteerTowards would normalize and discard the repelStrength magnitude.
+            // Instead: extract direction and strength separately, apply strength as a multiplier.
+            float avoidMag = math.length(obsResult.avoidanceForce);
+            float3 avoidDir = obsResult.avoidanceForce / avoidMag;
+            // Clamp to 1 so multiple nearby walls don't stack beyond full strength
+            float avoidStrength = math.min(avoidMag, 1f);
+            acceleration += SteerTowards(avoidDir, boidData) * boidData.avoidanceWeight * avoidStrength;
         }
 
         acceleration.y = 0f;
@@ -238,80 +245,88 @@ public partial struct BoidMoveJob : IJobEntity
     }
 
     // ============================================================
-    // HELPER 2: OBSTACLE INTERACTIONS (Clamping + Steering) — AABB VERSION
+    // ============================================================
+    // HELPER 2: OBSTACLE INTERACTIONS (Hard Clamp + Proactive Steering) — AABB
     //
-    // Instead of treating every obstacle as a circle, we treat it as a box.
-    // The core trick is "closest point on AABB":
-    //   clamp(myPos, boxMin, boxMax)
-    // This gives us the single point on the box surface nearest to the boid.
-    // Then all the distance/avoidance math works off THAT point instead of the center.
+    // Core trick: closest point on AABB = math.clamp(myPos, boxMin, boxMax)
+    // Everything works off distance to THAT point, not the box center.
     //
-    // Why this is better for walls:
-    //   Circle: boid gets pushed sideways even when approaching a flat face head-on
-    //   AABB:   boid gets pushed straight back from the face, sideways from corners
-    //           — matches what you'd actually expect visually
+    // Tier 1 — Hard clamp: instant position snap when physically inside the wall.
+    // Tier 2 — Proactive steering: smooth push-away before contact.
     // ============================================================
     private ObstacleResult CalculateObstacleInteractions(
         float3 myPos, float3 myForward, in BoidData boidData)
     {
         ObstacleResult result = new ObstacleResult();
-
-        // We only work in XZ — flatten boid position for all 2D checks
         float3 myPosFlat = new float3(myPos.x, 0f, myPos.z);
 
         int cellX = (int)math.floor(myPos.x / cellSize);
         int cellZ = (int)math.floor(myPos.z / cellSize);
 
-        for (int i = -1; i <= 1; i++)
+        // Dedup: large obstacles span multiple cells — without this they apply force N times.
+        const int MAX_UNIQUE = 16;
+        unsafe
         {
+            float3* seen = stackalloc float3[MAX_UNIQUE];
+            int seenCount = 0;
+
+            for (int i = -1; i <= 1; i++)
             for (int j = -1; j <= 1; j++)
             {
                 long hashID = SpatialHash.Key(cellX + i, cellZ + j);
-
-                if (!obstacleMap.TryGetFirstValue(hashID, out ObstacleGridData obstacle, out var obsIterator))
+                if (!obstacleMap.TryGetFirstValue(hashID, out ObstacleGridData obstacle, out var it))
                     continue;
 
                 do
                 {
+                    bool skip = false;
+                    for (int s = 0; s < seenCount; s++)
+                        if (math.all(seen[s] == obstacle.position))
+                        {
+                            skip = true;
+                            break;
+                        }
+
+                    if (skip) continue;
+                    if (seenCount < MAX_UNIQUE) seen[seenCount++] = obstacle.position;
+
                     float3 obsCenter = new float3(obstacle.position.x, 0f, obstacle.position.z);
                     float3 halfExt = new float3(obstacle.halfExtents.x, 0f, obstacle.halfExtents.z);
 
-                    // ── CLOSEST POINT ON AABB ─────────────────────────────────────────
-                    // math.clamp on a float3 clamps each axis independently.
-                    // Result: the nearest point on the box surface (or interior) to myPos.
-                    // If boid is outside the box → point is on the surface.
-                    // If boid is inside the box → point equals myPos (we handle this below).
-                    float3 closestPoint = math.clamp(myPosFlat, obsCenter - halfExt, obsCenter + halfExt);
-
-                    // Vector from closest box point TO the boid (pointing away from wall)
-                    float3 awayVec = myPosFlat - closestPoint;
+                    float3 closest = math.clamp(myPosFlat, obsCenter - halfExt, obsCenter + halfExt);
+                    float3 awayVec = myPosFlat - closest;
                     float distSq = math.lengthsq(awayVec);
 
-                    // ── TIER 1: HARD CLAMPING ─────────────────────────────────────────
-                    // boidRadius = 0.5f (half a unit, the boid's own body size at scale 1,1,1)
                     const float boidRadius = 0.5f;
-                    float safeDistSq = boidRadius * boidRadius;
 
-                    if (distSq < safeDistSq)
+                    // ── TIER 1: HARD CLAMP ────────────────────────────────────────
+                    if (distSq < boidRadius * boidRadius)
                     {
                         float3 pushDir;
                         float overlap;
 
                         if (distSq < 0.0001f)
                         {
-                            // Boid is exactly on or inside the box.
-                            // Can't normalize a zero vector, so eject toward the nearest face.
-                            // Find which axis has the smallest distance to the box edge and push that way.
-                            float3 toMin = (obsCenter - halfExt) - myPosFlat; // distances to each min face
-                            float3 toMax = myPosFlat - (obsCenter + halfExt); // distances to each max face
-                            // Pick the axis with the smallest penetration depth
-                            float3 pen = math.max(toMin, toMax);
-                            // Smallest penetration axis = safest eject direction
-                            if (pen.x <= pen.z)
-                                pushDir = new float3(math.sign((myPosFlat - obsCenter).x), 0f, 0f);
+                            // Boid is inside or exactly on the wall center.
+                            // Find minimum penetration axis and eject that way.
+                            // penX = how far inside on X = halfExt.x - |boid.x - center.x|
+                            float penX = halfExt.x - math.abs(myPosFlat.x - obsCenter.x);
+                            float penZ = halfExt.z - math.abs(myPosFlat.z - obsCenter.z);
+                            if (penX <= penZ)
+                            {
+                                // X axis is shallower — escape through X face
+                                // If boid is left of center, push left; right → push right.
+                                // Default to +1 if exactly centered (avoids sign(0)=0 bug).
+                                float sx = myPosFlat.x >= obsCenter.x ? 1f : -1f;
+                                pushDir = new float3(sx, 0f, 0f);
+                                overlap = penX + boidRadius;
+                            }
                             else
-                                pushDir = new float3(0f, 0f, math.sign((myPosFlat - obsCenter).z));
-                            overlap = boidRadius;
+                            {
+                                float sz = myPosFlat.z >= obsCenter.z ? 1f : -1f;
+                                pushDir = new float3(0f, 0f, sz);
+                                overlap = penZ + boidRadius;
+                            }
                         }
                         else
                         {
@@ -323,50 +338,49 @@ public partial struct BoidMoveJob : IJobEntity
                         result.hardClampOffset += pushDir * overlap;
                     }
 
-                    // ── TIER 2: PROACTIVE STEERING ────────────────────────────────────
-                    // Same idea: use distance-to-closest-AABB-point instead of distance-to-center.
-                    // This means a boid heading straight at a flat wall gets pushed straight back,
-                    // and one clipping a corner gets the correct diagonal nudge.
+                    // ── TIER 2: PROACTIVE STEERING ────────────────────────────────
+                    // REMOVED: "wall must be in front" gate (dot > 0 check).
+                    //   That gate caused oscillation: after hard-clamp snaps boid out,
+                    //   forward points AWAY from wall → gate=false → no avoidance →
+                    //   boid drifts back → clamp again → teleport flicker.
+                    //   Fix: always apply avoidance when within range.
+                    //
+                    // REMOVED: slip direction (pushDir + slipDir * 1.5f).
+                    //   Slip was chosen from myForward, which spins rapidly at corners,
+                    //   making slipDir flip every frame → left-right oscillation.
+                    //   Fix: push directly away. The boid's own momentum naturally
+                    //   carries it along the wall without needing a lateral nudge.
+                    //
+                    // repelStrength stored as MAGNITUDE on avoidanceForce (not baked into
+                    // direction) so Execute can recover it after SteerTowards normalizes.
                     float avoidDist = boidRadius + boidData.obstaclePerceptionRadius;
                     float avoidDistSq = avoidDist * avoidDist;
 
                     if (distSq < avoidDistSq)
                     {
-                        float3 pushDir;
-                        float dist;
+                        float3 pushDir2;
+                        float dist2;
 
                         if (distSq < 0.0001f)
                         {
-                            // Inside the wall — just push forward out
-                            pushDir = myForward;
-                            dist = 0f;
+                            pushDir2 = myForward;
+                            dist2 = 0f;
                         }
                         else
                         {
-                            dist = math.sqrt(distSq);
-                            pushDir = awayVec / dist; // unit vec pointing AWAY from nearest box point
+                            dist2 = math.sqrt(distSq);
+                            pushDir2 = awayVec / dist2;
                         }
 
-                        // Is the wall surface generally in front of us?
-                        // We check against pushDir (away from wall) flipped = toward wall.
-                        // If dot(myForward, toward wall) > 0 → wall is ahead.
-                        if (math.dot(myForward, -pushDir) > 0f)
-                        {
-                            // Strength ramps from 0 (at perception edge) to 1 (touching surface)
-                            float repelStrength = 1f - (dist / avoidDist);
-
-                            // Slip sideways around the wall (same logic as before, now off AABB normal)
-                            float3 slipRight = new float3(pushDir.z, 0f, -pushDir.x);
-                            float3 slipDir = math.dot(myForward, slipRight) > 0f ? slipRight : -slipRight;
-
-                            float3 avoidDir = math.normalize(pushDir + slipDir * 1.5f);
-                            result.avoidanceForce += avoidDir * repelStrength;
-                        }
+                        // 0 at perception edge, 1 at wall surface — smooth ramp
+                        float repelStrength = 1f - (dist2 / avoidDist);
+                        result.avoidanceForce += pushDir2 * repelStrength;
                     }
 
-                } while (obstacleMap.TryGetNextValue(out obstacle, ref obsIterator));
+                } while (obstacleMap.TryGetNextValue(out obstacle, ref it));
             }
-        }
+
+        } // end unsafe
 
         return result;
     }

@@ -284,6 +284,18 @@ PrefabInstance:
       propertyPath: m_ConstrainProportionsScale
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: -4954779683654024610, guid: 6a42427b09b4a4f33af97aebd2dff8cf, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.95181656
+      objectReference: {fileID: 0}
+    - target: {fileID: -4954779683654024610, guid: 6a42427b09b4a4f33af97aebd2dff8cf, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0.30666798
+      objectReference: {fileID: 0}
+    - target: {fileID: -4954779683654024610, guid: 6a42427b09b4a4f33af97aebd2dff8cf, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 35.717
+      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 6a42427b09b4a4f33af97aebd2dff8cf, type: 3}
       propertyPath: m_Name
       value: boidsenemy
