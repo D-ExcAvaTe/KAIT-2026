@@ -4,6 +4,7 @@ using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Physics;
+using UnityEngine;
 
 [BurstCompile]
 partial struct FlowFieldSystem : ISystem
@@ -30,6 +31,10 @@ partial struct FlowFieldSystem : ISystem
     public void OnDestroy(ref SystemState state)
     {
         m_openQueue.Dispose();
+        if (SystemAPI.TryGetSingleton(out FlowFieldData flowFieldData))
+        {
+            flowFieldData.Dispose();
+        }
     }
 
     [BurstCompile]
@@ -52,7 +57,12 @@ partial struct FlowFieldSystem : ISystem
             CreateIntegrationField(ctx, ref flowField);
             CreateFlowField(ctx, ref flowField);
 
-            state.EntityManager.CreateSingleton(flowField);
+            if (!SystemAPI.HasSingleton<FlowFieldData>())
+            {
+                state.EntityManager.CreateSingleton(flowField);
+                return;
+            }
+            SystemAPI.SetSingleton(flowField);
         }
     }
     
@@ -90,13 +100,17 @@ partial struct FlowFieldSystem : ISystem
             for (int i = 0; i < neighbors.Length; i++)
             {
                 int2 neighborPos = neighbors[i];
+
+                int currBest = flowField.BestCost.SafeRead(currPos);
+                int neighborCost = flowField.Cost.SafeRead(neighborPos);
+                int neighborBest = flowField.BestCost.SafeRead(neighborPos);
                 
-                if (flowField.Cost[neighborPos] >= byte.MaxValue) continue;
+                if (neighborCost >= byte.MaxValue) continue;
                     
-                int bestCost = flowField.BestCost[neighborPos] + flowField.Cost[neighborPos];
-                if (bestCost < flowField.BestCost[currPos])
+                int bestCost = currBest + neighborCost;
+                if (bestCost < neighborBest)
                 {
-                    flowField.BestCost.SafeUpdate(currPos, (Int16)bestCost);
+                    flowField.BestCost.SafeUpdate(neighborPos, (Int16)bestCost);
                     m_openQueue.Enqueue(neighbors[i]);
                 }
             }

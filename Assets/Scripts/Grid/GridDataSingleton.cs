@@ -8,7 +8,6 @@ class GridDataSingleton : MonoBehaviour
     // Grid Settings
     public int2 Size;
     public float TileSize;
-    public int ClusterFactor;
     public LayerMask ObstacleLayer;
     public bool ShowGrid;
 }
@@ -28,10 +27,11 @@ class GridDataSingletonBaker : Baker<GridDataSingleton>
         {
             Size = authoring.Size,
             TileSize = authoring.TileSize,
-            ClusterFactor = authoring.ClusterFactor,
-            ObstacleLayer = (byte)authoring.ObstacleLayer,
+            ObstacleLayer = (byte)math.round(math.log2(authoring.ObstacleLayer.value)),
             ShowGrid = authoring.ShowGrid,
         });
+        
+        
     }
 }
 
@@ -44,11 +44,8 @@ public struct GridSettings : IComponentData
 {
     public int2 Size;
     public float TileSize;
-    public int ClusterFactor;
     public byte ObstacleLayer;
     public bool ShowGrid;
-    
-    public int ClusterArea => ClusterFactor * ClusterFactor;
 }
 
 

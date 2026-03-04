@@ -20,11 +20,11 @@ partial struct PathfindingSystem : ISystem
         GridData data = SystemAPI.GetSingleton<GridData>();
         FlowFieldData flowField = SystemAPI.GetSingleton<FlowFieldData>();
         
-        new MoveAgentJob()
-        {
-            GridData = data,
-            FlowField = flowField,
-        }.ScheduleParallel();
+        // new MoveAgentJob()
+        // {
+        //     GridData = data,
+        //     FlowField = flowField,
+        // }.ScheduleParallel();
     }
 }
 

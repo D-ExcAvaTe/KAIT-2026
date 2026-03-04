@@ -48,8 +48,8 @@ public static class GridHelper
 
     public static bool IsInsideGrid(int2 gridPos, int2 gridSize)
     {
-        return gridPos.x >= 0 && gridPos.x <= gridSize.x &&
-               gridPos.y >= 0 && gridPos.y <= gridSize.y;
+        return gridPos.x >= 0 && gridPos.x < gridSize.x &&
+               gridPos.y >= 0 && gridPos.y < gridSize.y;
     }
     
     public static NativeArray<int2> GetCardinalNeighbors(int2 gridPos, int2 gridSize)

@@ -4,6 +4,7 @@ using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Physics;
 using Unity.Physics.Authoring;
+using UnityEngine;
 
 partial struct GridSystem : ISystem
 {
@@ -50,6 +51,8 @@ partial struct GridSystem : ISystem
             TileSize = settings.TileSize,
             ObstacleLayer =  settings.ObstacleLayer,
         };
+        
+        Debug.Log($"ObstacleLayer: {settings.ObstacleLayer}");
         
         for (int y = 0; y < l; y++)
         {
