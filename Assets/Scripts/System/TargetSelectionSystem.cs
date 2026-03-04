@@ -8,11 +8,11 @@ using UnityEngine;
 [BurstCompile]
 partial struct TargetSelectionSystem : ISystem
 {
-    private GridSettings m_gridSettings;
+    private GridData m_gridData;
     private bool m_isInitialized;
     public void OnCreate(ref SystemState state)
     {
-        state.RequireForUpdate<GridSettings>();
+        state.RequireForUpdate<GridData>();
         state.RequireForUpdate<TargetData>();
     }
 
@@ -20,13 +20,13 @@ partial struct TargetSelectionSystem : ISystem
     {
         if (!m_isInitialized)
         {
-            m_gridSettings = SystemAPI.GetSingleton<GridSettings>();
+            m_gridData = SystemAPI.GetSingleton<GridData>();
         }
         
         if (EventFlags.TargetUpdated.IsRaised)
         {
             TargetData target = SystemAPI.GetSingleton<TargetData>();
-            if (GridHelper.TryWorldToGrid(target.Position, m_gridSettings, out int2 gridPos))
+            if (GridHelper.TryWorldToGrid(target.Position, m_gridData, out int2 gridPos))
             {
                 Debug.Log($"Target Grid Position: {gridPos}");
             }

@@ -47,7 +47,9 @@ MonoBehaviour:
   Size:
     x: 100
     y: 100
-  TileSize: 1
+  TileSize: 2.5
   ClusterFactor: 20
-  ObstacleLayer: 6
+  ObstacleLayer:
+    serializedVersion: 2
+    m_Bits: 64
   ShowGrid: 1

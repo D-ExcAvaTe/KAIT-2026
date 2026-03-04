@@ -11,41 +11,35 @@ partial struct PathfindingSystem : ISystem
 {
     public void OnCreate(ref SystemState state)
     {
-        state.RequireForUpdate<GridSettings>();
         state.RequireForUpdate<GridData>();
+        state.RequireForUpdate<FlowFieldData>();
     }
 
     public void OnUpdate(ref SystemState state)
     {
         GridData data = SystemAPI.GetSingleton<GridData>();
-        GridSettings settings = SystemAPI.GetSingleton<GridSettings>();
+        FlowFieldData flowField = SystemAPI.GetSingleton<FlowFieldData>();
         
         new MoveAgentJob()
         {
             GridData = data,
-            GridSettings = settings
+            FlowField = flowField,
         }.ScheduleParallel();
-    }
-
-    public void OnDestroy(ref SystemState state)
-    {
-        
     }
 }
 
 public partial struct MoveAgentJob : IJobEntity
 {
     [ReadOnly] public GridData GridData;
-    [ReadOnly] public GridSettings GridSettings;
+    [ReadOnly] public FlowFieldData FlowField;
     
     public void Execute(ref LocalTransform transform, in PathfindingAgent agent)
     {
-        if (GridHelper.TryWorldToGrid(transform.Position, GridSettings, out int2 gridPos))
+        if (GridHelper.TryWorldToGrid(transform.Position, GridData, out int2 gridPos))
         {
-            if (!GridHelper.IsInsideGrid(gridPos, GridSettings)) return;
+            if (!GridHelper.IsInsideGrid(gridPos, GridData.GridSize)) return;
             
-            GridTile currTile = new GridTile(gridPos);
-            float3 dir = GridData.TileToNode[currTile].FlowDir;
+            float3 dir = FlowField.Flow.SafeRead(gridPos);
 
             transform.Position += dir * agent.Speed;
         }

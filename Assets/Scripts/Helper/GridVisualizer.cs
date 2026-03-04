@@ -1,65 +1,35 @@
-using System;
-using Unity.Collections;
+using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
 
-public delegate float3 GridToWorldConversion(int2 gridPos);
-
 public class GridVisualizer : MonoBehaviour
 {
-    public static GridVisualizer Instance;
 
-    public NativeArray<float3> gridPos;
-    public NativeArray<Cluster> clusters;
-    public NativeArray<bool> obstacle;
-    public GridSettings settings;
-    public GridToWorldConversion gridToWorldPos;
+    private bool m_shouldDraw = true;
+    private GridData m_gridData;
 
-    private bool m_shouldDraw;
-
-    private void Awake()
+    [ContextMenu("Draw")]
+    private void DrawGrid()
     {
-        Instance = this;
-    }
+        EntityManager entityManager = World.DefaultGameObjectInjectionWorld.EntityManager;
+        EntityQuery query = entityManager.CreateEntityQuery(typeof(GridData));
 
-    public void Draw()
-    {
+        if (!query.HasSingleton<GridData>()) return;
+        m_gridData = query.GetSingleton<GridData>();
         m_shouldDraw = true;
-    }
-
-    private void OnDestroy()
-    {
-        m_shouldDraw = false;
-        gridPos.Dispose();
-        obstacle.Dispose();
-        clusters.Dispose();
     }
 
     private void OnDrawGizmos()
     {
         if (!m_shouldDraw) return;
-
-        for (int i = 0; i < gridPos.Length; i++)
+        
+        for (int i = 0; i < m_gridData.TileCount; i++)
         {
-            if (obstacle[i]) Gizmos.color = Color.red;
-            else Gizmos.color = Color.white;
-            Gizmos.DrawWireCube(gridPos[i], Vector3.one * settings.TileSize * 0.9f);
+            Gizmos.color = Color.white;
+            float3 worldPos = GridHelper.GridToWorld(m_gridData.GridPos[i], m_gridData);
+            Gizmos.DrawWireCube(worldPos, Vector3.one * m_gridData.TileSize * 0.9f);
         }
 
-        Gizmos.color = Color.green;
-        for (int i = 0; i < clusters.Length; i++)
-        {
-            for (int y = clusters[i].Bounds.BottomLeftTile.y; y <= clusters[i].Bounds.TopRightTile.y; y++)
-            {
-                for (int x = clusters[i].Bounds.BottomLeftTile.x; x <= clusters[i].Bounds.TopRightTile.x; x++)
-                {
-                    if (x != clusters[i].Bounds.TopRightTile.x && y != clusters[i].Bounds.TopRightTile.y
-                    && x != clusters[i].Bounds.BottomLeftTile.x && y != clusters[i].Bounds.BottomLeftTile.y) continue;
-                    
-                    Vector3 pos = gridToWorldPos(new int2(x, y));
-                    Gizmos.DrawWireCube(pos, Vector3.one * settings.TileSize);
-                }
-            }
-        }
+        m_shouldDraw = false;
     }
 }
