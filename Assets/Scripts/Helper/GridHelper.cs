@@ -51,7 +51,7 @@ public static class GridHelper
         return true;
     }
 
-    private static bool IsInsideGrid(int2 gridPos, GridSettings gridSettings)
+    public static bool IsInsideGrid(int2 gridPos, GridSettings gridSettings)
     {
         return gridPos.x >= 0 && gridPos.x <= gridSettings.Size.x &&
                gridPos.y >= 0 && gridPos.y <= gridSettings.Size.y;

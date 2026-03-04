@@ -12,7 +12,6 @@ using UnityEngine;
 partial struct FlowFieldSystem : ISystem
 {
     private NativeQueue<GridTile> m_openQueue;
-    private NativeList<float3> m_flowField;
     
     public void OnCreate(ref SystemState state)
     {
@@ -21,46 +20,46 @@ partial struct FlowFieldSystem : ISystem
         state.RequireForUpdate<TargetData>();
         state.RequireForUpdate<PhysicsWorldSingleton>();
         
-        state.EntityManager.CreateSingletonBuffer<FlowFieldBuffer>();
-        
         m_openQueue = new NativeQueue<GridTile>(Allocator.Persistent);
-        m_flowField = new NativeList<float3>(Allocator.Persistent);
     }
     
     public void OnUpdate(ref SystemState state)
     {
         if (EventFlags.TargetUpdated.IsRaised)
         {
-            RefRW<GridData> gridData = SystemAPI.GetSingletonRW<GridData>();
-            GridSettings gridSettings = SystemAPI.GetSingleton<GridSettings>();
-            TargetData target = SystemAPI.GetSingleton<TargetData>();
-            
-            
-            if (GridHelper.TryWorldToGrid(target.Position, gridSettings, out int2 gridPos))
-            {
-                FlowFieldContext ctx = new FlowFieldContext()
-                {
-                    GridDataRef = gridData,
-                    GridData = gridData.ValueRO,
-                    GridSettings = gridSettings,
-                    TargetTile = new GridTile(gridPos)
-                };
-
-                DynamicBuffer<FlowFieldBuffer> buffer = SystemAPI.GetSingletonBuffer<FlowFieldBuffer>();
-                
-                CreateCostField(ctx);
-                CreateIntegrationField(ctx);
-                CreateFlowField(ctx, ref buffer);
-                
-                EventFlags.FlowFieldCreated.RaiseOneFrame();
-            }
+            GenerateFlowField();
         }
     }
 
     public void OnDestroy(ref SystemState state)
     {
         m_openQueue.Dispose();
-        m_flowField.Dispose();
+    }
+
+    [BurstCompile]
+    private void GenerateFlowField()
+    {
+        RefRW<GridData> gridData = SystemAPI.GetSingletonRW<GridData>();
+        GridSettings gridSettings = SystemAPI.GetSingleton<GridSettings>();
+        TargetData target = SystemAPI.GetSingleton<TargetData>();
+        
+        
+        if (GridHelper.TryWorldToGrid(target.Position, gridSettings, out int2 gridPos))
+        {
+            FlowFieldContext ctx = new FlowFieldContext()
+            {
+                GridDataRef = gridData,
+                GridData = gridData.ValueRO,
+                GridSettings = gridSettings,
+                TargetTile = new GridTile(gridPos)
+            };
+            
+            CreateCostField(ctx);
+            CreateIntegrationField(ctx);
+            CreateFlowField(ctx);
+            
+            EventFlags.FlowFieldCreated.RaiseOneFrame();
+        }
     }
     
     [BurstCompile]
@@ -83,7 +82,7 @@ partial struct FlowFieldSystem : ISystem
                 continue;
             }
             
-            Node temp = gridData.TileToNode[currTile];
+            Node temp = gridData.GridPosToNode[currTile.GridPos];
             temp.Cost = IsObstructed(currTile, gridSettings) ? (byte)255 : (byte)1;
             temp.BestCost = Int16.MaxValue;
             gridData.TileToNode[currTile] = temp;
@@ -129,7 +128,7 @@ partial struct FlowFieldSystem : ISystem
     }
 
     [BurstCompile]
-    private void CreateFlowField(FlowFieldContext ctx, ref DynamicBuffer<FlowFieldBuffer> buffer)
+    private void CreateFlowField(FlowFieldContext ctx)
     {
         GridData gridData = ctx.GridData;
         GridTile target = ctx.TargetTile;
@@ -152,8 +151,12 @@ partial struct FlowFieldSystem : ISystem
             if (lowestCostTile.IsValid)
             {
                 float3 dir = GetDirection(gridData.Tiles[i], lowestCostTile);
-                m_flowField.Add(dir);
-                buffer.Add(new FlowFieldBuffer(dir));
+                
+                GridTile currTile = gridData.Tiles[i];
+                Node currNode = gridData.TileToNode[currTile];
+                currNode.FlowDir = dir;
+                
+                ctx.GridDataRef.ValueRW.TileToNode[currTile] = currNode;
             }
         }
     }
@@ -190,15 +193,5 @@ partial struct FlowFieldSystem : ISystem
         public GridData GridData;
         public RefRW<GridData> GridDataRef;
         public GridSettings GridSettings;
-    }
-}
-
-public struct FlowFieldBuffer : IBufferElementData
-{
-    public float3 Direction;
-
-    public FlowFieldBuffer(float3 dir)
-    {
-        Direction = dir;
     }
 }

@@ -17,11 +17,9 @@ partial struct GridSystem : ISystem
         state.RequireForUpdate<PhysicsWorldSingleton>();
         state.RequireForUpdate<GridData>();
 
-        GridData gridData = new GridData();
-        state.EntityManager.CreateSingleton(gridData);
+        state.EntityManager.CreateSingleton<GridData>();
     }
 
-    [BurstCompile]
     public void OnUpdate(ref SystemState state)
     {
         RefRW<GridEntity> grid = SystemAPI.GetSingletonRW<GridEntity>();
@@ -31,8 +29,7 @@ partial struct GridSystem : ISystem
         m_settings = SystemAPI.GetSingleton<GridSettings>();
         RefRW<GridData> gridData = SystemAPI.GetSingletonRW<GridData>();
         
-        gridData.ValueRW.TileToNode = CreateNodes();
-        gridData.ValueRW.Tiles = gridData.ValueRW.TileToNode.GetKeyArray(Allocator.Persistent);
+        CreateNodes(ref gridData.ValueRW);
         // gridData.ValueRW.Clusters = CreateClusters(gridData.ValueRO);
         
         #if UNITY_EDITOR
@@ -88,12 +85,13 @@ partial struct GridSystem : ISystem
     //     return clusters;
     // }
 
-    private NativeHashMap<GridTile, Node> CreateNodes()
+    private void CreateNodes(ref GridData gridData)
     {
         int w = m_settings.Size.x;
         int l = m_settings.Size.y;
 
-        NativeHashMap<GridTile, Node> nodes = new NativeHashMap<GridTile, Node>(w * l, Allocator.Persistent);
+        gridData.TileToNode = new NativeHashMap<GridTile, Node>(w * l, Allocator.Persistent);
+        gridData.GridPosToNode = new NativeHashMap<int2, Node>(w * l, Allocator.Persistent);
         for (int y = 0; y < l; y++)
         {
             for (int x = 0; x < w; x++)
@@ -101,36 +99,17 @@ partial struct GridSystem : ISystem
                 GridTile tile = new GridTile(x, y);
                 int index = w * y + x;
                 
-                nodes[tile] = new Node()
+                Node newNode = new Node()
                 {
                     ID = index,
                     GridPos = tile.GridPos,
                 };
+
+                gridData.GridPosToNode[new int2(x, y)] = newNode;
+                gridData.TileToNode[tile] = newNode;
             }
         }
-
-        return nodes;
     }
-
-    // private float3 GridToWorld(int2 gridPos)
-    // {
-    //     float3 worldPos = new float3(
-    //         gridPos.x * m_settings.TileSize - (m_settings.Size.x / 2f),
-    //         1,
-    //         gridPos.y * m_settings.TileSize - (m_settings.Size.y / 2f)
-    //     );
-    //     return worldPos;
-    // }
-    //
-    // private int2 WorldToGrid(float3 worldPos)
-    // {
-    //     float3 bottomLeft = GridToWorld(new int2(0, 0));
-    //     
-    //     float percentX = math.abs(worldPos.x - bottomLeft.x);
-    //     float percentY = math.abs(worldPos.y - bottomLeft.y);
-    //     
-    //     return new int2((int)(percentX * m_settings.Size.x), (int)(percentY * m_settings.Size.y));
-    // }
 
     // #if UNITY_EDITOR
     // private void ShowGrid(GridData gridData)

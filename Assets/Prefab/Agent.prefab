@@ -98,8 +98,7 @@ GameObject:
   - component: {fileID: 2096867398526586061}
   - component: {fileID: 8799573998033532324}
   - component: {fileID: 489548061376724334}
-  - component: {fileID: 3652136637647985992}
-  - component: {fileID: 5867156884444884759}
+  - component: {fileID: 306063744474518752}
   m_Layer: 0
   m_Name: Agent
   m_TagString: Untagged
@@ -197,30 +196,23 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 0.5
   m_Center: {x: 0, y: 0, z: 0}
---- !u!114 &3652136637647985992
+--- !u!114 &306063744474518752
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7794887388947096118}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b76031fdcc4c0e444b832ec4fb6b4fc3, type: 3}
+  m_Script: {fileID: 11500000, guid: 3d9bb4d068314cf3a1d507c32f58106e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  MaxSpeed: 10
-  StoppingDistance: 0.01
-  NavmeshCheckDistance: 2
---- !u!114 &5867156884444884759
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7794887388947096118}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 388f904733ce4a00adc13a47f1bc97d2, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
+  UseFlowField: 1
+  Speed: 0.3
+  IsActive: 0
+  IsArrived: 0
+  TargetPosition:
+    x: 0
+    y: 0
+    z: 0
