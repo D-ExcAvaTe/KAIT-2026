@@ -92,10 +92,12 @@ partial struct FlowFieldSystem : ISystem
         m_openQueue.Clear();
         m_openQueue.Enqueue(ctx.TargetPos);
         
+        var neighbors = new NativeArray<int2>(4, Allocator.Persistent);
+        
         while (m_openQueue.Count > 0)
         {
             int2 currPos = m_openQueue.Dequeue();
-            NativeArray<int2> neighbors = GridHelper.GetCardinalNeighbors(currPos, ctx.GridData.GridSize);
+            GridHelper.GetCardinalNeighbors(currPos, ctx.GridData.GridSize, ref neighbors);
             
             for (int i = 0; i < neighbors.Length; i++)
             {
@@ -114,15 +116,15 @@ partial struct FlowFieldSystem : ISystem
                     m_openQueue.Enqueue(neighbors[i]);
                 }
             }
-
-            neighbors.Dispose();
         }
+        neighbors.Dispose();
     }
 
     [BurstCompile]
     private void CreateFlowField(FlowFieldContext ctx, ref FlowFieldData flowField)
     {
         GridData gridData = ctx.GridData;
+        NativeArray<int2> neighbors = new NativeArray<int2>(4, Allocator.Persistent);
 
         for (int i = 0; i < gridData.TileCount; i++)
         {
@@ -134,7 +136,7 @@ partial struct FlowFieldSystem : ISystem
                 continue;
             }
             
-            NativeArray<int2> neighbors = GridHelper.GetCardinalNeighbors(currPos, ctx.GridData.GridSize);
+            GridHelper.GetCardinalNeighbors(currPos, ctx.GridData.GridSize, ref neighbors);
             Int16 min = Int16.MaxValue;
             int2 minPos = neighbors[0];
             
@@ -150,9 +152,8 @@ partial struct FlowFieldSystem : ISystem
 
             float3 dir = GetDirection(currPos, minPos);
             flowField.Flow.SafeAdd(currPos, dir);
-            
-            neighbors.Dispose();
         }
+        neighbors.Dispose();
     }
     
     private bool IsObstructed(int2 pos, GridData gridData)

@@ -52,10 +52,8 @@ public static class GridHelper
                gridPos.y >= 0 && gridPos.y < gridSize.y;
     }
     
-    public static NativeArray<int2> GetCardinalNeighbors(int2 gridPos, int2 gridSize)
+    public static void GetCardinalNeighbors(int2 gridPos, int2 gridSize, ref NativeArray<int2> neighbors)
     {
-        NativeArray<int2> neighbors = new NativeArray<int2>(4, Allocator.Persistent);
-
         for (int i = 0; i < CARDINALS_DIR.Length; i++)
         {
             int2 neighborPos = gridPos + CARDINALS_DIR[i];
@@ -64,6 +62,5 @@ public static class GridHelper
                 neighbors[i] = neighborPos;
             }
         }
-        return neighbors;
     }
 }
