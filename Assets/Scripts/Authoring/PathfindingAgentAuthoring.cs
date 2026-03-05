@@ -29,6 +29,8 @@ public class PathfindingAgentAuthoring : MonoBehaviour
 
 public struct PathfindingAgent : IComponentData
 {
+    public static int nextId;
+    public int id;
     public bool UseFlowField;
     public bool IsActive;
     public bool IsAligned;
@@ -36,5 +38,7 @@ public struct PathfindingAgent : IComponentData
     public float Speed;
     public int2 CurrentGridPosition;
     public float3 TargetPosition;
+    public float3 CurrentTargetPosition;
+    public int CurrentWaypointIndex;
 }
 

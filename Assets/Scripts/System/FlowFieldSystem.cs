@@ -24,10 +24,13 @@ partial struct FlowFieldSystem : ISystem
     [BurstCompile]
     public void OnUpdate(ref SystemState state)
     {
-        foreach ((var trigger, Entity entity) in SystemAPI.Query<RefRO<FlowFieldTrigger>>().WithEntityAccess())
+        if (SystemAPI.TryGetSingleton(out BenchmarkConfig config))
         {
-            GenerateFlowField(ref state);
-            state.EntityManager.SetComponentEnabled<FlowFieldTrigger>(entity, false);
+            if (config.ShouldGenerateFlowField)
+            {
+                GenerateFlowField(ref state);
+                config.ShouldGenerateFlowField = false;
+            }
         }
     }
 
