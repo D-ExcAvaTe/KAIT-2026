@@ -4,27 +4,30 @@ using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Physics;
-using UnityEngine;
 
 [BurstCompile]
 partial struct FlowFieldSystem : ISystem
 {
     private NativeQueue<int2> m_openQueue;
     
+    [BurstCompile]
     public void OnCreate(ref SystemState state)
     {
         state.RequireForUpdate<GridData>();
         state.RequireForUpdate<TargetData>();
         state.RequireForUpdate<PhysicsWorldSingleton>();
+        state.RequireForUpdate<FlowFieldTrigger>();
         
         m_openQueue = new NativeQueue<int2>(Allocator.Persistent);
     }
     
+    [BurstCompile]
     public void OnUpdate(ref SystemState state)
     {
-        if (EventFlags.TargetUpdated.IsRaised)
+        foreach ((var trigger, Entity entity) in SystemAPI.Query<RefRO<FlowFieldTrigger>>().WithEntityAccess())
         {
             GenerateFlowField(ref state);
+            state.EntityManager.SetComponentEnabled<FlowFieldTrigger>(entity, false);
         }
     }
 

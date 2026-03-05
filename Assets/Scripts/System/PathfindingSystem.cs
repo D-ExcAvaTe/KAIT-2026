@@ -9,12 +9,14 @@ using IJobEntity = Unity.Entities.IJobEntity;
 [BurstCompile]
 partial struct PathfindingSystem : ISystem
 {
+    [BurstCompile]
     public void OnCreate(ref SystemState state)
     {
         state.RequireForUpdate<GridData>();
         state.RequireForUpdate<FlowFieldData>();
     }
 
+    [BurstCompile]
     public void OnUpdate(ref SystemState state)
     {
         GridData data = SystemAPI.GetSingleton<GridData>();
@@ -29,6 +31,8 @@ partial struct PathfindingSystem : ISystem
     }
 }
 
+
+[BurstCompile]
 public partial struct MoveAgentJob : IJobEntity
 {
     [ReadOnly] public GridData GridData;

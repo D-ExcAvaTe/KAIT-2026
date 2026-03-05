@@ -31,7 +31,7 @@ class GridDataSingletonBaker : Baker<GridDataSingleton>
             ShowGrid = authoring.ShowGrid,
         });
         
-        
+        AddComponent(e, new FlowFieldTrigger());
     }
 }
 
@@ -48,5 +48,4 @@ public struct GridSettings : IComponentData
     public bool ShowGrid;
 }
 
-
-
+public struct FlowFieldTrigger : IComponentData, IEnableableComponent { }
