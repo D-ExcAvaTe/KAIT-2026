@@ -24,6 +24,7 @@ partial struct PathfindingSystem : ISystem
         {
             GridData = data,
             FlowField = flowField,
+            DeltaTime = Time.deltaTime
         }.ScheduleParallel();
     }
 }
@@ -32,6 +33,7 @@ public partial struct MoveAgentJob : IJobEntity
 {
     [ReadOnly] public GridData GridData;
     [ReadOnly] public FlowFieldData FlowField;
+    [ReadOnly] public float DeltaTime;
     
     public void Execute(ref LocalTransform transform, ref PathfindingAgent agent)
     {
@@ -56,7 +58,7 @@ public partial struct MoveAgentJob : IJobEntity
                 return;
             }
 
-            transform.Position += dir * agent.Speed;
+            transform.Position += dir * agent.Speed * DeltaTime;
         }
         
     }

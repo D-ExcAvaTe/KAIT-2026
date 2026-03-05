@@ -42,7 +42,7 @@ public static class GridHelper
 
         if (percentX > 1f && percentY > 1f) return false;
         
-        gridPos = new int2((int)math.floor(percentX * gridSize.x), (int)math.floor(percentY * gridSize.y)); 
+        gridPos = new int2((int)math.round(percentX * gridSize.x), (int)math.round(percentY * gridSize.y)); 
         return true;
     }
 

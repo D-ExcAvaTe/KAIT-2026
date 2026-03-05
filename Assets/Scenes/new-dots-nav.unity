@@ -685,9 +685,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5c11a6b181a346b7a8b36aa80afaa11e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  m_drawGridMap: 0
   m_showCost: 0
   m_showIntegration: 1
   m_showFlowField: 0
+  m_agentSize: 0.3
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

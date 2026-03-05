@@ -209,7 +209,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   UseFlowField: 1
-  Speed: 0.3
+  Speed: 5
   IsActive: 0
   IsArrived: 0
   TargetPosition:
