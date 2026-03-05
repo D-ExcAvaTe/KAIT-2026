@@ -1,7 +1,9 @@
+using Unity.Burst;
 using Unity.Collections;
 using Unity.Mathematics;
 
 
+[BurstCompile]
 public static class GridHelper
 {
     private static readonly int2[] CARDINALS_DIR = new int2[]
@@ -12,6 +14,7 @@ public static class GridHelper
         new int2(-1, 0),
     };
     
+    [BurstCompile]
     public static float3 GridToWorld(int2 gridPos, GridData gridData)
     {
         float tileSize = gridData.TileSize;
@@ -25,6 +28,7 @@ public static class GridHelper
         return worldPos;
     }
 
+    [BurstCompile]
     public static bool TryWorldToGrid(float3 worldPos, GridData gridData, out int2 gridPos)
     {
         gridPos = new int2();
@@ -46,6 +50,7 @@ public static class GridHelper
         return true;
     }
 
+    [BurstCompile]
     public static bool IsInsideGrid(int2 gridPos, int2 gridSize)
     {
         return gridPos.x >= 0 && gridPos.x < gridSize.x &&
