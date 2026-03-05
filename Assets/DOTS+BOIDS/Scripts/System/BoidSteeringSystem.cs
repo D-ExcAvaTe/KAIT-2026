@@ -291,90 +291,89 @@ public unsafe partial struct BoidMoveJob : IJobEntity
                     if (seenCount < MAX_UNIQUE) seen[seenCount++] = obstacle.position;
 
                     float3 obsCenter = new float3(obstacle.position.x, 0f, obstacle.position.z);
-                    float3 halfExt = new float3(obstacle.halfExtents.x, 0f, obstacle.halfExtents.z);
-
-                    float3 closest = math.clamp(myPosFlat, obsCenter - halfExt, obsCenter + halfExt);
-                    float3 awayVec = myPosFlat - closest;
-                    float distSq = math.lengthsq(awayVec);
-
                     const float boidRadius = 0.5f;
 
-                    // ── TIER 1: HARD CLAMP ────────────────────────────────────────
-                    if (distSq < boidRadius * boidRadius)
+                    // ── Compute surface distance + push direction ─────────────────
+                    // Both shapes produce the same two values:
+                    //   surfaceDist: signed distance from boid to obstacle surface
+                    //                negative = boid is inside the obstacle
+                    //   pushDir:     unit vector pointing AWAY from the obstacle surface
+                    float surfaceDist;
+                    float3 pushDir;
+
+                    if (obstacle.shape == ObstacleShapeType.Circle)
                     {
-                        float3 pushDir;
-                        float overlap;
+                        // Circle: surface is a uniform ring at distance 'radius' from center.
+                        // surfaceDist = distToCenter - radius
+                        //   > 0: outside    = 0: on surface    < 0: inside
+                        float3 toCenter = myPosFlat - obsCenter;
+                        float distToCenter = math.length(toCenter);
+
+                        if (distToCenter < 0.001f)
+                        {
+                            // Boid is exactly at circle center — push in any direction
+                            pushDir = new float3(1f, 0f, 0f);
+                            surfaceDist = -obstacle.radius;
+                        }
+                        else
+                        {
+                            pushDir = toCenter / distToCenter; // outward unit vec
+                            surfaceDist = distToCenter - obstacle.radius;
+                        }
+                    }
+                    else // Rectangle
+                    {
+                        // AABB: closest point on box surface, awayVec from that point.
+                        // surfaceDist is negative when boid is inside the box.
+                        float3 halfExt = new float3(obstacle.halfExtents.x, 0f, obstacle.halfExtents.z);
+                        float3 closest = math.clamp(myPosFlat, obsCenter - halfExt, obsCenter + halfExt);
+                        float3 awayVec = myPosFlat - closest;
+                        float distSq = math.lengthsq(awayVec);
 
                         if (distSq < 0.0001f)
                         {
-                            // Boid is inside or exactly on the wall center.
-                            // Find minimum penetration axis and eject that way.
-                            // penX = how far inside on X = halfExt.x - |boid.x - center.x|
+                            // Inside the box — eject via minimum penetration axis
                             float penX = halfExt.x - math.abs(myPosFlat.x - obsCenter.x);
                             float penZ = halfExt.z - math.abs(myPosFlat.z - obsCenter.z);
                             if (penX <= penZ)
                             {
-                                // X axis is shallower — escape through X face
-                                // If boid is left of center, push left; right → push right.
-                                // Default to +1 if exactly centered (avoids sign(0)=0 bug).
                                 float sx = myPosFlat.x >= obsCenter.x ? 1f : -1f;
                                 pushDir = new float3(sx, 0f, 0f);
-                                overlap = penX + boidRadius;
+                                surfaceDist = -penX;
                             }
                             else
                             {
                                 float sz = myPosFlat.z >= obsCenter.z ? 1f : -1f;
                                 pushDir = new float3(0f, 0f, sz);
-                                overlap = penZ + boidRadius;
+                                surfaceDist = -penZ;
                             }
                         }
                         else
                         {
                             float dist = math.sqrt(distSq);
                             pushDir = awayVec / dist;
-                            overlap = boidRadius - dist;
+                            surfaceDist = dist; // outside: positive distance to surface
                         }
+                    }
 
+                    // ── TIER 1: HARD CLAMP ────────────────────────────────────────
+                    // Fires when boid is inside or within boidRadius of the surface.
+                    if (surfaceDist < boidRadius)
+                    {
+                        float overlap = boidRadius - surfaceDist;
                         result.hardClampOffset += pushDir * overlap;
                     }
 
                     // ── TIER 2: PROACTIVE STEERING ────────────────────────────────
-                    // REMOVED: "wall must be in front" gate (dot > 0 check).
-                    //   That gate caused oscillation: after hard-clamp snaps boid out,
-                    //   forward points AWAY from wall → gate=false → no avoidance →
-                    //   boid drifts back → clamp again → teleport flicker.
-                    //   Fix: always apply avoidance when within range.
-                    //
-                    // REMOVED: slip direction (pushDir + slipDir * 1.5f).
-                    //   Slip was chosen from myForward, which spins rapidly at corners,
-                    //   making slipDir flip every frame → left-right oscillation.
-                    //   Fix: push directly away. The boid's own momentum naturally
-                    //   carries it along the wall without needing a lateral nudge.
-                    //
-                    // repelStrength stored as MAGNITUDE on avoidanceForce (not baked into
-                    // direction) so Execute can recover it after SteerTowards normalizes.
+                    // Smooth push-away that ramps from 0 (far) to 1 (touching surface).
+                    // Always fires in range — no "facing" gate (that caused oscillation).
                     float avoidDist = boidRadius + boidData.obstaclePerceptionRadius;
-                    float avoidDistSq = avoidDist * avoidDist;
 
-                    if (distSq < avoidDistSq)
+                    if (surfaceDist < avoidDist)
                     {
-                        float3 pushDir2;
-                        float dist2;
-
-                        if (distSq < 0.0001f)
-                        {
-                            pushDir2 = myForward;
-                            dist2 = 0f;
-                        }
-                        else
-                        {
-                            dist2 = math.sqrt(distSq);
-                            pushDir2 = awayVec / dist2;
-                        }
-
-                        // 0 at perception edge, 1 at wall surface — smooth ramp
-                        float repelStrength = 1f - (dist2 / avoidDist);
-                        result.avoidanceForce += pushDir2 * repelStrength;
+                        float clampedDist = math.max(surfaceDist, 0f);
+                        float repelStrength = 1f - (clampedDist / avoidDist);
+                        result.avoidanceForce += pushDir * repelStrength;
                     }
 
                 } while (obstacleMap.TryGetNextValue(out obstacle, ref it));

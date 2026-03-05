@@ -5,9 +5,6 @@ using Unity.Transforms;
 using Unity.Mathematics;
 
 [UpdateBefore(typeof(BoidSteeringSystem))]
-// NOTE: [BurstCompile] is NOT on the struct — OnUpdate runs on the main thread
-// so it can compute the correct obstacle capacity before scheduling jobs.
-// The individual jobs below are still fully Burst-compiled.
 partial struct SpatialHashSystem : ISystem
 {
     private EntityQuery _boidQuery;
@@ -37,7 +34,6 @@ partial struct SpatialHashSystem : ISystem
         hashData.obstacleMap.Dispose();
     }
 
-    // NOT [BurstCompile] — runs on main thread to compute exact obstacle capacity.
     public void OnUpdate(ref SystemState state)
     {
         ref var hashData = ref SystemAPI.GetSingletonRW<SpatialHashData>().ValueRW;
@@ -56,35 +52,28 @@ partial struct SpatialHashSystem : ISystem
         }.ScheduleParallel(state.Dependency);
 
         // ── Obstacle map ──────────────────────────────────────────────────────
-        // We MUST compute exact capacity before scheduling the parallel job.
-        //
-        // WHY: NativeParallelMultiHashMap.ParallelWriter.Add() silently fails
-        // (Burst job aborts) when capacity is exceeded. The old estimate of
-        // obsCount*4 breaks whenever any obstacle spans more than 4 cells —
-        // e.g. a wall 25 units wide at cellSize=5 spans 5 cells on its own.
-        // The fix: iterate all obstacles on the main thread first to count
-        // exactly how many map entries will be written, then set capacity.
-        state.Dependency.Complete(); // complete boid job first so main thread can safely iterate
+        // Count exact entries needed before scheduling (capacity overrun = silent failure).
+        // Obstacles use bakedPosition from ObstacleData — no LocalTransform needed.
+        state.Dependency.Complete();
 
-        int totalObstacleEntries = 0;
-        foreach (var (transform, obstacle) in
-            SystemAPI.Query<RefRO<LocalTransform>, RefRO<ObstacleData>>())
+        int totalEntries = 0;
+        foreach (var obstacle in SystemAPI.Query<RefRO<ObstacleData>>())
         {
-            float3 pos  = transform.ValueRO.Position;
-            float3 half = obstacle.ValueRO.halfExtents;
+            float3 pos = obstacle.ValueRO.bakedPosition;
+            float hx = obstacle.ValueRO.shape == ObstacleShapeType.Circle
+                ? obstacle.ValueRO.radius : obstacle.ValueRO.halfExtents.x;
+            float hz = obstacle.ValueRO.shape == ObstacleShapeType.Circle
+                ? obstacle.ValueRO.radius : obstacle.ValueRO.halfExtents.z;
 
-            int minCX = (int)math.floor((pos.x - half.x) / cellSize);
-            int maxCX = (int)math.floor((pos.x + half.x) / cellSize);
-            int minCZ = (int)math.floor((pos.z - half.z) / cellSize);
-            int maxCZ = (int)math.floor((pos.z + half.z) / cellSize);
-
-            // Each cell this obstacle overlaps = one map entry
-            totalObstacleEntries += (maxCX - minCX + 1) * (maxCZ - minCZ + 1);
+            int minCX = (int)math.floor((pos.x - hx) / cellSize);
+            int maxCX = (int)math.floor((pos.x + hx) / cellSize);
+            int minCZ = (int)math.floor((pos.z - hz) / cellSize);
+            int maxCZ = (int)math.floor((pos.z + hz) / cellSize);
+            totalEntries += (maxCX - minCX + 1) * (maxCZ - minCZ + 1);
         }
 
         hashData.obstacleMap.Clear();
-        // Add a small buffer (+8) in case of floating point edge cases
-        int needed = totalObstacleEntries + 8;
+        int needed = totalEntries + 8;
         if (hashData.obstacleMap.Capacity < needed)
             hashData.obstacleMap.Capacity = needed;
 
@@ -94,7 +83,6 @@ partial struct SpatialHashSystem : ISystem
             cellSize       = cellSize
         }.ScheduleParallel(state.Dependency);
 
-        // Must complete before BoidSteeringSystem reads the maps.
         state.Dependency.Complete();
     }
 }
@@ -123,17 +111,29 @@ public partial struct HashObstacleJob : IJobEntity
     public NativeParallelMultiHashMap<long, ObstacleGridData>.ParallelWriter obstacleWriter;
     public float cellSize;
 
-    public void Execute(in LocalTransform transform, in ObstacleData obstacle)
+    // NOTE: no LocalTransform here — position comes from ObstacleData.bakedPosition.
+    // This works because obstacles are static; position is baked once at SubScene build time.
+    public void Execute(in ObstacleData obstacle)
     {
-        float3 pos  = transform.Position;
-        float3 half = obstacle.halfExtents;
+        float3 pos = obstacle.bakedPosition;
 
-        int minCX = (int)math.floor((pos.x - half.x) / cellSize);
-        int maxCX = (int)math.floor((pos.x + half.x) / cellSize);
-        int minCZ = (int)math.floor((pos.z - half.z) / cellSize);
-        int maxCZ = (int)math.floor((pos.z + half.z) / cellSize);
+        float hx = obstacle.shape == ObstacleShapeType.Circle
+            ? obstacle.radius : obstacle.halfExtents.x;
+        float hz = obstacle.shape == ObstacleShapeType.Circle
+            ? obstacle.radius : obstacle.halfExtents.z;
 
-        var data = new ObstacleGridData { position = pos, halfExtents = half };
+        int minCX = (int)math.floor((pos.x - hx) / cellSize);
+        int maxCX = (int)math.floor((pos.x + hx) / cellSize);
+        int minCZ = (int)math.floor((pos.z - hz) / cellSize);
+        int maxCZ = (int)math.floor((pos.z + hz) / cellSize);
+
+        var data = new ObstacleGridData
+        {
+            position    = pos,
+            halfExtents = obstacle.halfExtents,
+            radius      = obstacle.radius,
+            shape       = obstacle.shape
+        };
 
         for (int cx = minCX; cx <= maxCX; cx++)
         for (int cz = minCZ; cz <= maxCZ; cz++)

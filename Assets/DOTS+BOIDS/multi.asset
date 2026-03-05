@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7ce1122652a7a4c4d92f731346f6fa5f, type: 3}
   m_Name: multi
   m_EditorClassIdentifier: 
-  spawnCount: 500
-  spawnRadius: 3
+  spawnCount: 5000
+  spawnRadius: 15
   fixedYaw: 0
   yawMin: 0
   yawMax: 0

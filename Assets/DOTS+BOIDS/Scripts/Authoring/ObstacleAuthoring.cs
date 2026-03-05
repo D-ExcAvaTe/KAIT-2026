@@ -2,37 +2,81 @@ using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
 
+public enum ObstacleShape { Rectangle, Circle }
+
+public struct ObstacleVisualTag : IComponentData { }
+public struct ObstacleDebugTag  : IComponentData { }
+
+public struct DebugModeData : IComponentData
+{
+    public bool isDebugOn;
+}
+
+// ── PARENT authoring — owns ObstacleData ──────────────────────────────────────
 public class ObstacleAuthoring : MonoBehaviour
 {
-    [Tooltip("Leave at zero to auto-read from the GameObject's scale. " +
-             "Set manually only if you want collision size to differ from the visual.")]
-    public Vector3 customHalfExtents = Vector3.zero;
+    [Header("Shape")]
+    public ObstacleShape shape = ObstacleShape.Rectangle;
+
+    [Header("Rectangle Settings")]
+    [Tooltip("XZ size. Leave (0,0) to auto-read from this GameObject's scale.")]
+    public Vector2 customSize = Vector2.zero;
+
+    [Header("Circle Settings")]
+    [Tooltip("Radius. Leave 0 to auto-read from this GameObject's X scale / 2.")]
+    public float customRadius = 0f;
 
     public class Baker : Baker<ObstacleAuthoring>
     {
         public override void Bake(ObstacleAuthoring authoring)
         {
-            Entity entity = GetEntity(TransformUsageFlags.Dynamic);
+            // Static obstacle — Renderable is correct (no runtime transform updates needed).
+            // We bake the world position INTO ObstacleData so SpatialHashSystem never
+            // needs to query LocalTransform (which Renderable doesn't create).
+            Entity entity = GetEntity(TransformUsageFlags.Renderable);
 
-            // Auto-bake from GameObject scale so the visual cube IS the collision box.
-            // halfExtents = half the full size in each axis (same as Unity's BoxCollider).
-            // e.g. a cube scaled (4, 2, 1) → halfExtents = (2, 1, 0.5)
-            // Just scale your wall cube in the editor — no manual setup needed.
-            float3 halfExtents = math.lengthsq((float3)(Vector3)authoring.customHalfExtents) > 0f
-                ? (float3)(Vector3)authoring.customHalfExtents
-                : (float3)authoring.transform.localScale * 0.5f;
+            float3 worldPos    = (float3)authoring.transform.position;
+            float3 halfExtents = float3.zero;
+            float  radius      = 0f;
+
+            if (authoring.shape == ObstacleShape.Rectangle)
+            {
+                Vector2 size = authoring.customSize.sqrMagnitude > 0f
+                    ? authoring.customSize
+                    : new Vector2(authoring.transform.lossyScale.x, authoring.transform.lossyScale.z);
+                halfExtents = new float3(size.x * 0.5f, 0f, size.y * 0.5f);
+            }
+            else
+            {
+                radius = authoring.customRadius > 0f
+                    ? authoring.customRadius
+                    : authoring.transform.lossyScale.x * 0.5f;
+            }
 
             AddComponent(entity, new ObstacleData
             {
-                halfExtents = halfExtents
+                shape       = authoring.shape == ObstacleShape.Circle
+                                ? ObstacleShapeType.Circle
+                                : ObstacleShapeType.Rectangle,
+                halfExtents = halfExtents,
+                radius      = radius,
+                bakedPosition = worldPos   // ← position baked here, no LocalTransform needed
             });
         }
     }
 }
 
+
+
+
+
+// ── ECS component data ────────────────────────────────────────────────────────
+public enum ObstacleShapeType : byte { Rectangle = 0, Circle = 1 }
+
 public struct ObstacleData : IComponentData
 {
-    // Half-size of the obstacle box in world units (auto-baked from GameObject scale).
-    // X and Z are used for boid collision. Y is stored but ignored (boids move on XZ plane).
-    public float3 halfExtents;
+    public ObstacleShapeType shape;
+    public float3 halfExtents;   // Rectangle only
+    public float  radius;        // Circle only
+    public float3 bakedPosition; // World position baked at SubScene build time
 }
