@@ -40,10 +40,19 @@ public partial struct MoveAgentJob : IJobEntity
         {
             if (!GridHelper.IsInsideGrid(gridPos, GridData.GridSize)) return;
             
+            agent.CurrentGridPosition = gridPos;
+            
+            if (!agent.IsAligned)
+            {
+                transform.Position = GridHelper.GridToWorld(gridPos, GridData);
+                agent.IsAligned = true;
+            }
+            
             float3 dir = FlowField.Flow.SafeRead(gridPos);
             if (dir.Equals(new float3(0, 0, 0)))
             {
                 agent.IsArrived = true;
+                transform.Position = GridHelper.GridToWorld(gridPos, GridData);
                 return;
             }
 

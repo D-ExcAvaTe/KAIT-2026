@@ -128,7 +128,11 @@ partial struct FlowFieldSystem : ISystem
         {
             int2 currPos = gridData.GridPos[i];
 
-            if (flowField.BestCost[currPos] == 0) flowField.Flow.SafeAdd(currPos, new float3(0, 0, 0));
+            if (flowField.BestCost[currPos] == 0)
+            {
+                flowField.Flow.SafeAdd(currPos, new float3(0, 0, 0));
+                continue;
+            }
             
             NativeArray<int2> neighbors = GridHelper.GetCardinalNeighbors(currPos, ctx.GridData.GridSize);
             Int16 min = Int16.MaxValue;

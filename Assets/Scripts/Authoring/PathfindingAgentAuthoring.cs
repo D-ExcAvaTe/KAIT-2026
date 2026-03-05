@@ -31,6 +31,7 @@ public struct PathfindingAgent : IComponentData
 {
     public bool UseFlowField;
     public bool IsActive;
+    public bool IsAligned;
     public bool IsArrived;
     public float Speed;
     public int2 CurrentGridPosition;
