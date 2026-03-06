@@ -1,6 +1,7 @@
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
+using Unity.Jobs;
 using Unity.Mathematics;
 using Unity.Transforms;
 using UnityEngine;
@@ -26,13 +27,14 @@ partial struct AgentSystem : ISystem
         FlowFieldData flowField = SystemAPI.GetSingleton<FlowFieldData>();
         // BenchmarkConfig config = SystemAPI.GetSingleton<BenchmarkConfig>();
 
-        
-        new MoveAgentFFJob()
+        var moveAgentFF = new MoveAgentFFJob()
         {
             GridData = data,
             FlowField = flowField,
             DeltaTime = Time.deltaTime
-        }.ScheduleParallel();
+        }.ScheduleParallel(state.Dependency);
+        
+        moveAgentFF.Complete();
 
         // if (!m_waypoints.IsCreated)
         // {

@@ -5,8 +5,6 @@ using Unity.Entities;
 using Unity.Jobs;
 using Unity.Mathematics;
 using Unity.Physics;
-using Unity.Physics.Systems;
-using UnityEngine;
 
 [BurstCompile]
 [UpdateInGroup(typeof(FixedStepSimulationSystemGroup))]
@@ -72,12 +70,13 @@ partial struct FlowFieldSystem : ISystem
             createFlowFieldJob.Complete();
             isObstructed.Dispose();
 
-            if (!SystemAPI.HasSingleton<FlowFieldData>())
+            if (SystemAPI.TryGetSingleton(out FlowFieldData oldData))
             {
-                state.EntityManager.CreateSingleton(flowField);
+                oldData.Dispose();
+                SystemAPI.SetSingleton(flowField);
                 return;
             }
-            SystemAPI.SetSingleton(flowField);
+            state.EntityManager.CreateSingleton(flowField);
         }
     }
 }
