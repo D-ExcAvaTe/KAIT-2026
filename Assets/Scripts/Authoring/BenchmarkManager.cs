@@ -31,6 +31,12 @@ public class BenchmarkManager : MonoBehaviour
             ShouldGenerateFlowField = true,
         };
         
+        EntityQuery query = em.CreateEntityQuery(typeof(BenchmarkConfig));
+        if (query.HasSingleton<BenchmarkConfig>())
+        {
+            query.SetSingleton(config);
+            return;
+        }
         em.CreateSingleton(config);
     }
 
