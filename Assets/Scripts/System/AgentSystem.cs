@@ -63,11 +63,14 @@ partial struct AgentSystem : ISystem
 
     public void OnDestroy(ref SystemState state)
     {
-        foreach (var kvp in m_waypoints)
+        if (m_waypoints.IsCreated)
         {
-            kvp.Value.Dispose();
+            foreach (var kvp in m_waypoints)
+            {
+                kvp.Value.Dispose();
+            }
+            m_waypoints.Dispose();
         }
-        m_waypoints.Dispose();
     }
 }
 
