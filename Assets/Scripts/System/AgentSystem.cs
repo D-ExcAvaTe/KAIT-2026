@@ -17,14 +17,14 @@ partial struct AgentSystem : ISystem
     {
         state.RequireForUpdate<GridData>();
         state.RequireForUpdate<FlowFieldData>();
-        state.RequireForUpdate<BenchmarkConfig>();
+        // state.RequireForUpdate<BenchmarkConfig>();
     }
 
     public void OnUpdate(ref SystemState state)
     {
         GridData data = SystemAPI.GetSingleton<GridData>();
         FlowFieldData flowField = SystemAPI.GetSingleton<FlowFieldData>();
-        BenchmarkConfig config = SystemAPI.GetSingleton<BenchmarkConfig>();
+        // BenchmarkConfig config = SystemAPI.GetSingleton<BenchmarkConfig>();
 
         
         new MoveAgentFFJob()
@@ -34,31 +34,31 @@ partial struct AgentSystem : ISystem
             DeltaTime = Time.deltaTime
         }.ScheduleParallel();
 
-        if (!m_waypoints.IsCreated)
-        {
-            float3 worldTarget = GridHelper.GridToWorld(config.TargetPosition, data);
-            m_waypoints = new NativeParallelHashMap<int, NativeArray<float3>>(5100, Allocator.Persistent);
-            foreach ((RefRO<PathfindingAgent> agent, RefRO<LocalTransform> transform) in SystemAPI.Query<RefRO<PathfindingAgent>, RefRO<LocalTransform>>())
-            {
-                NavMeshPath path = new NavMeshPath();
-                if (NavMesh.CalculatePath(transform.ValueRO.Position, worldTarget, NavMesh.AllAreas, path))
-                {
-                    NativeArray<float3> positions = new NativeArray<float3>(path.corners.Length, Allocator.Persistent);
-                    for(int i = 0; i < path.corners.Length; i++)
-                    {
-                        positions[i] = path.corners[i];
-                    }
-                    
-                    m_waypoints[agent.ValueRO.id] = positions;
-                }
-            }
-        }
+        // if (!m_waypoints.IsCreated)
+        // {
+        //     float3 worldTarget = GridHelper.GridToWorld(config.TargetPosition, data);
+        //     m_waypoints = new NativeParallelHashMap<int, NativeArray<float3>>(5100, Allocator.Persistent);
+        //     foreach ((RefRO<PathfindingAgent> agent, RefRO<LocalTransform> transform) in SystemAPI.Query<RefRO<PathfindingAgent>, RefRO<LocalTransform>>())
+        //     {
+        //         NavMeshPath path = new NavMeshPath();
+        //         if (NavMesh.CalculatePath(transform.ValueRO.Position, worldTarget, NavMesh.AllAreas, path))
+        //         {
+        //             NativeArray<float3> positions = new NativeArray<float3>(path.corners.Length, Allocator.Persistent);
+        //             for(int i = 0; i < path.corners.Length; i++)
+        //             {
+        //                 positions[i] = path.corners[i];
+        //             }
+        //             
+        //             m_waypoints[agent.ValueRO.id] = positions;
+        //         }
+        //     }
+        // }
 
-        new MoveAgentAStarJob()
-        {
-            DeltaTime = Time.deltaTime,
-            Waypoints = m_waypoints
-        }.ScheduleParallel();
+        // new MoveAgentAStarJob()
+        // {
+        //     DeltaTime = Time.deltaTime,
+        //     Waypoints = m_waypoints
+        // }.ScheduleParallel();
     }
 
     public void OnDestroy(ref SystemState state)
