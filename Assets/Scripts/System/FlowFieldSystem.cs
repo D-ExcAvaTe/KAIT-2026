@@ -2,41 +2,40 @@ using System;
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Entities;
+using Unity.Jobs;
 using Unity.Mathematics;
 using Unity.Physics;
+using Unity.Physics.Systems;
+using UnityEngine;
 
 [BurstCompile]
+[UpdateInGroup(typeof(FixedStepSimulationSystemGroup))]
+[UpdateAfter(typeof(BeginFixedStepSimulationEntityCommandBufferSystem))]
 partial struct FlowFieldSystem : ISystem
 {
-    private NativeQueue<int2> m_openQueue;
-    
     [BurstCompile]
     public void OnCreate(ref SystemState state)
     {
         state.RequireForUpdate<GridData>();
         state.RequireForUpdate<TargetData>();
         state.RequireForUpdate<PhysicsWorldSingleton>();
-        state.RequireForUpdate<FlowFieldTrigger>();
-        
-        m_openQueue = new NativeQueue<int2>(Allocator.Persistent);
     }
     
     [BurstCompile]
     public void OnUpdate(ref SystemState state)
     {
-        if (SystemAPI.TryGetSingleton(out BenchmarkConfig config))
+        if (SystemAPI.TryGetSingletonRW(out RefRW<BenchmarkConfig> config))
         {
-            if (config.ShouldGenerateFlowField)
+            if (config.ValueRO.ShouldGenerateFlowField)
             {
                 GenerateFlowField(ref state);
-                config.ShouldGenerateFlowField = false;
+                config.ValueRW.ShouldGenerateFlowField = false;
             }
         }
     }
 
     public void OnDestroy(ref SystemState state)
     {
-        m_openQueue.Dispose();
         if (SystemAPI.TryGetSingleton(out FlowFieldData flowFieldData))
         {
             flowFieldData.Dispose();
@@ -48,20 +47,30 @@ partial struct FlowFieldSystem : ISystem
     {
         GridData gridData = SystemAPI.GetSingleton<GridData>();
         TargetData target = SystemAPI.GetSingleton<TargetData>();
-
-        FlowFieldData flowField = new FlowFieldData(gridData.TileCount);
+        PhysicsWorldSingleton physicsWorld = SystemAPI.GetSingleton<PhysicsWorldSingleton>();
         
         if (GridHelper.TryWorldToGrid(target.Position, gridData, out int2 gridPos))
         {
-            FlowFieldContext ctx = new FlowFieldContext()
+            NativeArray<bool> isObstructed = new NativeArray<bool>(gridData.TileCount, Allocator.TempJob);
+            var checkObstacleJob = new CheckObstacleJob()
+            {
+                PhysicsWorld = physicsWorld,
+                GridPositions = gridData.GridPos,
+                GridData = gridData,
+                IsObstructed = isObstructed,
+            }.Schedule(isObstructed.Length, 64);
+            
+            FlowFieldData flowField = new FlowFieldData(gridData.TileCount);
+            var createFlowFieldJob = new CreateFlowFieldJob()
             {
                 GridData = gridData,
-                TargetPos = gridPos
-            };
+                TargetPos = gridPos,
+                FlowField = flowField,
+                IsObstructed = isObstructed,
+            }.Schedule(checkObstacleJob);
             
-            CreateCostField(ctx, ref flowField);
-            CreateIntegrationField(ctx, ref flowField);
-            CreateFlowField(ctx, ref flowField);
+            createFlowFieldJob.Complete();
+            isObstructed.Dispose();
 
             if (!SystemAPI.HasSingleton<FlowFieldData>())
             {
@@ -71,84 +80,129 @@ partial struct FlowFieldSystem : ISystem
             SystemAPI.SetSingleton(flowField);
         }
     }
+}
+
+[BurstCompile]
+public struct CheckObstacleJob : IJobParallelFor
+{
+    [ReadOnly] public PhysicsWorldSingleton PhysicsWorld;
+    [ReadOnly] public NativeArray<int2> GridPositions;
+    [ReadOnly] public GridData GridData;
+    
+    public NativeArray<bool> IsObstructed;
+    
+    public void Execute(int index)
+    {
+        float tileSize = GridData.TileSize;
+
+        bool isObstructed = PhysicsWorld.BoxCast(
+            center: GridHelper.GridToWorld(GridPositions[index], GridData),
+            orientation: quaternion.identity,
+            halfExtents: new float3(tileSize / 2f, tileSize / 2f, tileSize / 2f),
+            direction: new float3(0, 0, 0),
+            maxDistance: 0,
+            filter: new CollisionFilter()
+            {
+                BelongsTo = ~0u,
+                CollidesWith = 1u << GridData.ObstacleLayer,
+            }); 
+        
+        IsObstructed[index] = isObstructed;
+    }
+}
+
+[BurstCompile]
+public struct CreateFlowFieldJob : IJob
+{
+    [ReadOnly] public int2 TargetPos;
+    [ReadOnly] public GridData GridData;
+    [ReadOnly] public NativeArray<bool> IsObstructed;
+    
+    public FlowFieldData FlowField;
     
     [BurstCompile]
-    private void CreateCostField(FlowFieldContext ctx, ref FlowFieldData flowField)
+    public void Execute()
     {
-        for (int i = 0; i < ctx.GridData.GridPos.Length; i++)
+        CreateCostField();
+        CreateIntegrationField();
+        CreateFlowField();
+    }
+    
+    [BurstCompile]
+    private void CreateCostField()
+    {
+        for (int i = 0; i < GridData.GridPos.Length; i++)
         {
-            int2 currPos = ctx.GridData.GridPos[i];
-            if (ctx.TargetPos.Equals(currPos))
+            int2 currPos = GridData.GridPos[i];
+            if (TargetPos.Equals(currPos))
             {
-                flowField.Cost.SafeAdd(currPos, (byte)0);
-                flowField.BestCost.SafeAdd(currPos, (Int16)0);
+                FlowField.Cost.SafeAdd(currPos, (byte)0);
+                FlowField.BestCost.SafeAdd(currPos, (Int16)0);
                 continue;
             }
             
-            byte cost = IsObstructed(currPos, ctx.GridData) ? (byte)255 : (byte)1;
-            flowField.Cost.SafeAdd(currPos, cost);
-            flowField.BestCost.SafeAdd(currPos, Int16.MaxValue);
+            byte cost = IsObstructed[i] ? (byte)255 : (byte)1;
+            FlowField.Cost.SafeAdd(currPos, cost);
+            FlowField.BestCost.SafeAdd(currPos, Int16.MaxValue);
         }
     }
     
 
     [BurstCompile]
-    private void CreateIntegrationField(FlowFieldContext ctx, ref FlowFieldData flowField)
+    private void CreateIntegrationField()
     {
-        m_openQueue.Clear();
-        m_openQueue.Enqueue(ctx.TargetPos);
+        var neighbors = new NativeArray<int2>(4, Allocator.Temp);
         
-        var neighbors = new NativeArray<int2>(4, Allocator.Persistent);
+        NativeQueue<int2> open = new NativeQueue<int2>(Allocator.Temp);
+        open.Enqueue(TargetPos);
         
-        while (m_openQueue.Count > 0)
+        while (open.Count > 0)
         {
-            int2 currPos = m_openQueue.Dequeue();
-            GridHelper.GetCardinalNeighbors(currPos, ctx.GridData.GridSize, ref neighbors);
+            int2 currPos = open.Dequeue();
+            GridHelper.GetCardinalNeighbors(currPos, GridData.GridSize, ref neighbors);
             
             for (int i = 0; i < neighbors.Length; i++)
             {
                 int2 neighborPos = neighbors[i];
 
-                int currBest = flowField.BestCost.SafeRead(currPos);
-                int neighborCost = flowField.Cost.SafeRead(neighborPos);
-                int neighborBest = flowField.BestCost.SafeRead(neighborPos);
+                int currBest = FlowField.BestCost.SafeRead(currPos);
+                int neighborCost = FlowField.Cost.SafeRead(neighborPos);
+                int neighborBest = FlowField.BestCost.SafeRead(neighborPos);
                 
                 if (neighborCost >= byte.MaxValue) continue;
                     
                 int bestCost = currBest + neighborCost;
                 if (bestCost < neighborBest)
                 {
-                    flowField.BestCost.SafeUpdate(neighborPos, (Int16)bestCost);
-                    m_openQueue.Enqueue(neighbors[i]);
+                    FlowField.BestCost.SafeUpdate(neighborPos, (Int16)bestCost);
+                    open.Enqueue(neighbors[i]);
                 }
             }
         }
-        neighbors.Dispose();
     }
 
     [BurstCompile]
-    private void CreateFlowField(FlowFieldContext ctx, ref FlowFieldData flowField)
+    private void CreateFlowField()
     {
-        GridData gridData = ctx.GridData;
-        NativeArray<int2> neighbors = new NativeArray<int2>(4, Allocator.Persistent);
+        NativeArray<int2> neighbors = new NativeArray<int2>(4, Allocator.Temp);
 
-        for (int i = 0; i < gridData.TileCount; i++)
+        for (int i = 0; i < GridData.TileCount; i++)
         {
-            int2 currPos = gridData.GridPos[i];
+            int2 currPos = GridData.GridPos[i];
 
-            if (flowField.BestCost[currPos] == 0)
+            if (FlowField.BestCost[currPos] == 0)
             {
-                flowField.Flow.SafeAdd(currPos, new float3(0, 0, 0));
+                FlowField.Flow.SafeAdd(currPos, new float3(0, 0, 0));
                 continue;
             }
             
-            GridHelper.GetCardinalNeighbors(currPos, ctx.GridData.GridSize, ref neighbors);
+            GridHelper.GetCardinalNeighbors(currPos, GridData.GridSize, ref neighbors);
             Int16 min = Int16.MaxValue;
             int2 minPos = neighbors[0];
             
             foreach (var neighbor in neighbors)
             {
-                Int16 neighborBest = flowField.BestCost.SafeRead(neighbor);
+                Int16 neighborBest = FlowField.BestCost.SafeRead(neighbor);
                 if (neighborBest < min)
                 {
                     minPos = neighbor;
@@ -157,43 +211,15 @@ partial struct FlowFieldSystem : ISystem
             }
 
             float3 dir = GetDirection(currPos, minPos);
-            flowField.Flow.SafeAdd(currPos, dir);
+            FlowField.Flow.SafeAdd(currPos, dir);
         }
-        neighbors.Dispose();
     }
     
-    private bool IsObstructed(int2 pos, GridData gridData)
-    {
-        var collWorld = SystemAPI.GetSingleton<PhysicsWorldSingleton>().CollisionWorld;
-        float tileSize = gridData.TileSize;
-
-        bool isObstructed = collWorld.BoxCast(
-            center: GridHelper.GridToWorld(pos, gridData),
-            orientation: quaternion.identity,
-            halfExtents: new float3(tileSize / 2f, tileSize / 2f, tileSize / 2f),
-            direction: new float3(0, 0, 0),
-            maxDistance: 0,
-            filter: new CollisionFilter()
-            {
-                BelongsTo = ~0u,
-                CollidesWith = 1u << gridData.ObstacleLayer,
-            }); 
-        
-        return isObstructed;
-    }
-
+    [BurstCompile]
     private float3 GetDirection(int2 from, int2 to)
     {
         int2 dir = to - from;
         float3 result = new float3(dir.x, 0, dir.y);
         return result;
-        // Debug.Log($"{to} - {from} = {dir}");
-        // return math.normalize(new float3(dir.x, 0f, dir.y));
-    }
-
-    private struct FlowFieldContext
-    {
-        public int2 TargetPos;
-        public GridData GridData;
     }
 }
