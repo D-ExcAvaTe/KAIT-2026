@@ -158,10 +158,13 @@ public struct CreateFlowFieldJob : IJob
         while (open.Count > 0)
         {
             int2 currPos = open.Dequeue();
-            GridHelper.GetCardinalNeighbors(currPos, GridData.GridSize, ref neighbors);
+            GetCardinalNeighbors(currPos, GridData.GridSize, ref neighbors);
             
             for (int i = 0; i < neighbors.Length; i++)
             {
+                // neighbor is outside of grid
+                if (neighbors[i].Equals(new int2(-1, -1))) continue;
+                
                 int2 neighborPos = neighbors[i];
 
                 int currBest = FlowField.BestCost.SafeRead(currPos);
@@ -183,7 +186,7 @@ public struct CreateFlowFieldJob : IJob
     [BurstCompile]
     private void CreateFlowField()
     {
-        NativeArray<int2> neighbors = new NativeArray<int2>(4, Allocator.Temp);
+        NativeArray<int2> neighbors = new NativeArray<int2>(8, Allocator.Temp);
 
         for (int i = 0; i < GridData.TileCount; i++)
         {
@@ -195,12 +198,15 @@ public struct CreateFlowFieldJob : IJob
                 continue;
             }
             
-            GridHelper.GetCardinalNeighbors(currPos, GridData.GridSize, ref neighbors);
+            GetAllNeighbors(currPos, GridData.GridSize, ref neighbors);
             Int16 min = Int16.MaxValue;
             int2 minPos = neighbors[0];
             
             foreach (var neighbor in neighbors)
             {
+                // neighbor is outside of grid
+                if (neighbor.Equals(new int2(-1, -1))) continue;
+                
                 Int16 neighborBest = FlowField.BestCost.SafeRead(neighbor);
                 if (neighborBest < min)
                 {
@@ -220,5 +226,43 @@ public struct CreateFlowFieldJob : IJob
         int2 dir = to - from;
         float3 result = new float3(dir.x, 0, dir.y);
         return result;
+    }
+    
+    [BurstCompile]
+    private void GetCardinalNeighbors(int2 gridPos, int2 gridSize, ref NativeArray<int2> neighbors)
+    {
+        var north = gridPos + new int2(0, 1);
+        var south = gridPos + new int2(0, -1);
+        var east = gridPos + new int2(1, 0);
+        var west = gridPos + new int2(-1, 0);
+
+        neighbors[0] = GridHelper.IsInsideGrid(north, gridSize) ? north : new int2(-1, -1);
+        neighbors[1] = GridHelper.IsInsideGrid(south, gridSize) ? south : new int2(-1, -1);
+        neighbors[2] = GridHelper.IsInsideGrid(east, gridSize) ? east : new int2(-1, -1);
+        neighbors[3] = GridHelper.IsInsideGrid(west, gridSize) ? west : new int2(-1, -1);
+    }
+    
+    [BurstCompile]
+    private void GetAllNeighbors(int2 gridPos, int2 gridSize, ref NativeArray<int2> neighbors)
+    {
+        var north = gridPos + new int2(0, 1);
+        var south = gridPos + new int2(0, -1);
+        var east = gridPos + new int2(1, 0);
+        var west = gridPos + new int2(-1, 0);
+        
+        var ne = gridPos + new int2(1, 1);
+        var nw = gridPos + new int2(-1, 1);
+        var se = gridPos + new int2(1, -1);
+        var sw = gridPos + new int2(-1, -1);
+
+        neighbors[0] = GridHelper.IsInsideGrid(north, gridSize) ? north : new int2(-1, -1);
+        neighbors[1] = GridHelper.IsInsideGrid(south, gridSize) ? south : new int2(-1, -1);
+        neighbors[2] = GridHelper.IsInsideGrid(east, gridSize) ? east : new int2(-1, -1);
+        neighbors[3] = GridHelper.IsInsideGrid(west, gridSize) ? west : new int2(-1, -1);
+        
+        neighbors[4] = GridHelper.IsInsideGrid(ne, gridSize) ? ne : new int2(-1, -1);
+        neighbors[5] = GridHelper.IsInsideGrid(nw, gridSize) ? nw : new int2(-1, -1);
+        neighbors[6] = GridHelper.IsInsideGrid(se, gridSize) ? se : new int2(-1, -1);
+        neighbors[7] = GridHelper.IsInsideGrid(sw, gridSize) ? sw : new int2(-1, -1);
     }
 }
