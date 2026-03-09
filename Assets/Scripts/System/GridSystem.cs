@@ -39,6 +39,7 @@ partial struct GridSystem : ISystem
         gridData.Dispose();
     }
 
+    [BurstCompile]
     private GridData GenerateGrid(in GridSettings settings)
     {
         int w = settings.Size.x;
@@ -51,8 +52,6 @@ partial struct GridSystem : ISystem
             TileSize = settings.TileSize,
             ObstacleLayer =  settings.ObstacleLayer,
         };
-        
-        Debug.Log($"ObstacleLayer: {settings.ObstacleLayer}");
         
         for (int y = 0; y < l; y++)
         {

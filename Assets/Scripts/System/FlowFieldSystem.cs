@@ -49,26 +49,30 @@ partial struct FlowFieldSystem : ISystem
         
         if (GridHelper.TryWorldToGrid(target.Position, gridData, out int2 gridPos))
         {
-            NativeArray<bool> isObstructed = new NativeArray<bool>(gridData.TileCount, Allocator.TempJob);
-            var checkObstacleJob = new CheckObstacleJob()
+            FlowFieldData flowField = new FlowFieldData(gridData.TileCount);
+            var createCostFieldJob = new CreateCostFieldJob()
             {
                 PhysicsWorld = physicsWorld,
                 GridPositions = gridData.GridPos,
                 GridData = gridData,
-                IsObstructed = isObstructed,
-            }.Schedule(isObstructed.Length, 64);
+                TargetPos = gridPos,
+                Cost = flowField.Cost.AsParallelWriter(),
+                BestCost = flowField.BestCost.AsParallelWriter()
+            }.Schedule(gridData.TileCount, 64);
+
+            // wait for the job to complete
+            createCostFieldJob.Complete();
             
-            FlowFieldData flowField = new FlowFieldData(gridData.TileCount);
+            CreateIntegrationField(gridData, gridPos, ref flowField);
+            
             var createFlowFieldJob = new CreateFlowFieldJob()
             {
                 GridData = gridData,
-                TargetPos = gridPos,
-                FlowField = flowField,
-                IsObstructed = isObstructed,
-            }.Schedule(checkObstacleJob);
+                BestCost = flowField.BestCost,
+                Flow = flowField.Flow.AsParallelWriter()
+            }.Schedule(gridData.TileCount, 64);
             
             createFlowFieldJob.Complete();
-            isObstructed.Dispose();
 
             if (SystemAPI.TryGetSingleton(out FlowFieldData oldData))
             {
@@ -79,16 +83,69 @@ partial struct FlowFieldSystem : ISystem
             state.EntityManager.CreateSingleton(flowField);
         }
     }
+    
+    [BurstCompile]
+    private void CreateIntegrationField(GridData gridData, int2 target, ref FlowFieldData flowField)
+    {
+        var neighbors = new NativeArray<int2>(4, Allocator.Temp);
+        
+        NativeQueue<int2> open = new NativeQueue<int2>(Allocator.Temp);
+        open.Enqueue(target);
+        
+        while (open.Count > 0)
+        {
+            int2 currPos = open.Dequeue();
+            GetCardinalNeighbors(currPos, gridData.GridSize, ref neighbors);
+            
+            for (int i = 0; i < neighbors.Length; i++)
+            {
+                // neighbor is outside of grid
+                if (neighbors[i].Equals(new int2(-1, -1))) continue;
+                
+                int2 neighborPos = neighbors[i];
+
+                int currBest = flowField.BestCost.SafeRead(currPos);
+                int neighborCost = flowField.Cost.SafeRead(neighborPos);
+                int neighborBest = flowField.BestCost.SafeRead(neighborPos);
+                
+                if (neighborCost >= byte.MaxValue) continue;
+                    
+                int bestCost = currBest + neighborCost;
+                if (bestCost < neighborBest)
+                {
+                    flowField.BestCost.SafeUpdate(neighborPos, (Int16)bestCost);
+                    open.Enqueue(neighbors[i]);
+                }
+            }
+        }
+    }
+    
+    [BurstCompile]
+    private void GetCardinalNeighbors(int2 gridPos, int2 gridSize, ref NativeArray<int2> neighbors)
+    {
+        var north = gridPos + new int2(0, 1);
+        var south = gridPos + new int2(0, -1);
+        var east = gridPos + new int2(1, 0);
+        var west = gridPos + new int2(-1, 0);
+
+        neighbors[0] = GridHelper.IsInsideGrid(north, gridSize) ? north : new int2(-1, -1);
+        neighbors[1] = GridHelper.IsInsideGrid(south, gridSize) ? south : new int2(-1, -1);
+        neighbors[2] = GridHelper.IsInsideGrid(east, gridSize) ? east : new int2(-1, -1);
+        neighbors[3] = GridHelper.IsInsideGrid(west, gridSize) ? west : new int2(-1, -1);
+    }
 }
 
 [BurstCompile]
-public struct CheckObstacleJob : IJobParallelFor
+public struct CreateCostFieldJob : IJobParallelFor
 {
     [ReadOnly] public PhysicsWorldSingleton PhysicsWorld;
     [ReadOnly] public NativeArray<int2> GridPositions;
     [ReadOnly] public GridData GridData;
+    [ReadOnly] public int2 TargetPos;
     
-    public NativeArray<bool> IsObstructed;
+    // public FlowFieldData FlowField;
+    public NativeParallelHashMap<int2, Int16>.ParallelWriter BestCost;
+    public NativeParallelHashMap<int2, byte>.ParallelWriter Cost;
     
     public void Execute(int index)
     {
@@ -106,112 +163,59 @@ public struct CheckObstacleJob : IJobParallelFor
                 CollidesWith = 1u << GridData.ObstacleLayer,
             }); 
         
-        IsObstructed[index] = isObstructed;
+        int2 currPos = GridData.GridPos[index];
+        if (TargetPos.Equals(currPos))
+        {
+            Cost.TryAdd(currPos, 0);
+            BestCost.TryAdd(currPos, 0);
+            return;
+        }
+        
+        byte cost = isObstructed ? (byte)255 : (byte)1;
+        Cost.TryAdd(currPos, cost);
+        BestCost.TryAdd(currPos, Int16.MaxValue);
     }
 }
 
 [BurstCompile]
-public struct CreateFlowFieldJob : IJob
+public struct CreateFlowFieldJob : IJobParallelFor
 {
-    [ReadOnly] public int2 TargetPos;
     [ReadOnly] public GridData GridData;
-    [ReadOnly] public NativeArray<bool> IsObstructed;
+    [ReadOnly] public NativeParallelHashMap<int2, Int16> BestCost;
     
-    public FlowFieldData FlowField;
-    
-    [BurstCompile]
-    public void Execute()
-    {
-        CreateCostField();
-        CreateIntegrationField();
-        CreateFlowField();
-    }
+    public NativeParallelHashMap<int2, float3>.ParallelWriter Flow;
     
     [BurstCompile]
-    private void CreateCostField()
+    public void Execute(int index)
     {
-        for (int i = 0; i < GridData.GridPos.Length; i++)
-        {
-            int2 currPos = GridData.GridPos[i];
-            if (TargetPos.Equals(currPos))
-            {
-                FlowField.Cost.SafeAdd(currPos, (byte)0);
-                FlowField.BestCost.SafeAdd(currPos, (Int16)0);
-                continue;
-            }
-            
-            byte cost = IsObstructed[i] ? (byte)255 : (byte)1;
-            FlowField.Cost.SafeAdd(currPos, cost);
-            FlowField.BestCost.SafeAdd(currPos, Int16.MaxValue);
-        }
-    }
-    
+        NativeArray<int2> neighbors = new NativeArray<int2>(8, Allocator.Temp);
+        int2 currPos = GridData.GridPos[index];
 
-    [BurstCompile]
-    private void CreateIntegrationField()
-    {
-        var neighbors = new NativeArray<int2>(4, Allocator.Temp);
+        if (BestCost[currPos] == 0)
+        {
+            Flow.TryAdd(currPos, new float3(0, 0, 0));
+            return;
+        }
         
-        NativeQueue<int2> open = new NativeQueue<int2>(Allocator.Temp);
-        open.Enqueue(TargetPos);
+        GetAllNeighbors(currPos, GridData.GridSize, ref neighbors);
+        Int16 min = Int16.MaxValue;
+        int2 minPos = neighbors[0];
         
-        while (open.Count > 0)
+        foreach (var neighbor in neighbors)
         {
-            int2 currPos = open.Dequeue();
-            GridHelper.GetCardinalNeighbors(currPos, GridData.GridSize, ref neighbors);
+            // neighbor is outside of grid
+            if (neighbor.Equals(new int2(-1, -1))) continue;
             
-            for (int i = 0; i < neighbors.Length; i++)
+            Int16 neighborBest = BestCost.SafeRead(neighbor);
+            if (neighborBest < min)
             {
-                int2 neighborPos = neighbors[i];
-
-                int currBest = FlowField.BestCost.SafeRead(currPos);
-                int neighborCost = FlowField.Cost.SafeRead(neighborPos);
-                int neighborBest = FlowField.BestCost.SafeRead(neighborPos);
-                
-                if (neighborCost >= byte.MaxValue) continue;
-                    
-                int bestCost = currBest + neighborCost;
-                if (bestCost < neighborBest)
-                {
-                    FlowField.BestCost.SafeUpdate(neighborPos, (Int16)bestCost);
-                    open.Enqueue(neighbors[i]);
-                }
+                minPos = neighbor;
+                min = neighborBest;
             }
         }
-    }
 
-    [BurstCompile]
-    private void CreateFlowField()
-    {
-        NativeArray<int2> neighbors = new NativeArray<int2>(4, Allocator.Temp);
-
-        for (int i = 0; i < GridData.TileCount; i++)
-        {
-            int2 currPos = GridData.GridPos[i];
-
-            if (FlowField.BestCost[currPos] == 0)
-            {
-                FlowField.Flow.SafeAdd(currPos, new float3(0, 0, 0));
-                continue;
-            }
-            
-            GridHelper.GetCardinalNeighbors(currPos, GridData.GridSize, ref neighbors);
-            Int16 min = Int16.MaxValue;
-            int2 minPos = neighbors[0];
-            
-            foreach (var neighbor in neighbors)
-            {
-                Int16 neighborBest = FlowField.BestCost.SafeRead(neighbor);
-                if (neighborBest < min)
-                {
-                    minPos = neighbor;
-                    min = neighborBest;
-                }
-            }
-
-            float3 dir = GetDirection(currPos, minPos);
-            FlowField.Flow.SafeAdd(currPos, dir);
-        }
+        float3 dir = GetDirection(currPos, minPos);
+        Flow.TryAdd(currPos, dir);
     }
     
     [BurstCompile]
@@ -220,5 +224,29 @@ public struct CreateFlowFieldJob : IJob
         int2 dir = to - from;
         float3 result = new float3(dir.x, 0, dir.y);
         return result;
+    }
+    
+    [BurstCompile]
+    private void GetAllNeighbors(int2 gridPos, int2 gridSize, ref NativeArray<int2> neighbors)
+    {
+        var north = gridPos + new int2(0, 1);
+        var south = gridPos + new int2(0, -1);
+        var east = gridPos + new int2(1, 0);
+        var west = gridPos + new int2(-1, 0);
+        
+        var ne = gridPos + new int2(1, 1);
+        var nw = gridPos + new int2(-1, 1);
+        var se = gridPos + new int2(1, -1);
+        var sw = gridPos + new int2(-1, -1);
+
+        neighbors[0] = GridHelper.IsInsideGrid(north, gridSize) ? north : new int2(-1, -1);
+        neighbors[1] = GridHelper.IsInsideGrid(south, gridSize) ? south : new int2(-1, -1);
+        neighbors[2] = GridHelper.IsInsideGrid(east, gridSize) ? east : new int2(-1, -1);
+        neighbors[3] = GridHelper.IsInsideGrid(west, gridSize) ? west : new int2(-1, -1);
+        
+        neighbors[4] = GridHelper.IsInsideGrid(ne, gridSize) ? ne : new int2(-1, -1);
+        neighbors[5] = GridHelper.IsInsideGrid(nw, gridSize) ? nw : new int2(-1, -1);
+        neighbors[6] = GridHelper.IsInsideGrid(se, gridSize) ? se : new int2(-1, -1);
+        neighbors[7] = GridHelper.IsInsideGrid(sw, gridSize) ? sw : new int2(-1, -1);
     }
 }

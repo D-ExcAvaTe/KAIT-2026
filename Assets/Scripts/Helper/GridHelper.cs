@@ -4,14 +4,6 @@ using Unity.Mathematics;
 
 public static class GridHelper
 {
-    private static readonly int2[] CARDINALS_DIR = new int2[]
-    {
-        new int2(0, 1),
-        new int2(1, 0),
-        new int2(0, -1),
-        new int2(-1, 0),
-    };
-    
     public static float3 GridToWorld(int2 gridPos, GridData gridData)
     {
         float tileSize = gridData.TileSize;
@@ -50,17 +42,5 @@ public static class GridHelper
     {
         return gridPos.x >= 0 && gridPos.x < gridSize.x &&
                gridPos.y >= 0 && gridPos.y < gridSize.y;
-    }
-    
-    public static void GetCardinalNeighbors(int2 gridPos, int2 gridSize, ref NativeArray<int2> neighbors)
-    {
-        for (int i = 0; i < CARDINALS_DIR.Length; i++)
-        {
-            int2 neighborPos = gridPos + CARDINALS_DIR[i];
-            if (IsInsideGrid(neighborPos, gridSize))
-            {
-                neighbors[i] = neighborPos;
-            }
-        }
     }
 }
