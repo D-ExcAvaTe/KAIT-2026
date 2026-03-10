@@ -16,6 +16,16 @@ public static class GridHelper
         );
         return worldPos;
     }
+    
+    public static float3 GridToWorld(int2 gridPos, GridSettingsSO settings)
+    {
+        GridData data = new GridData()
+        {
+            TileSize = settings.TileSize,
+            GridSize = settings.Size,
+        };
+        return GridToWorld(gridPos, data);
+    }
 
     public static bool TryWorldToGrid(float3 worldPos, GridData gridData, out int2 gridPos)
     {

@@ -1,35 +1,40 @@
-using Unity.Entities;
+using System;
 using Unity.Mathematics;
 using UnityEngine;
 
 public class GridVisualizer : MonoBehaviour
 {
-
-    private bool m_shouldDraw = true;
-    private GridData m_gridData;
-
-    [ContextMenu("Draw")]
-    private void DrawGrid()
-    {
-        EntityManager entityManager = World.DefaultGameObjectInjectionWorld.EntityManager;
-        EntityQuery query = entityManager.CreateEntityQuery(typeof(GridData));
-
-        if (!query.HasSingleton<GridData>()) return;
-        m_gridData = query.GetSingleton<GridData>();
-        m_shouldDraw = true;
-    }
+    [SerializeField] private bool m_shouldDraw = true;
+    [SerializeField] private GridSettingsSO m_gridSettings;
 
     private void OnDrawGizmos()
     {
+        if (Application.isPlaying) return;
         if (!m_shouldDraw) return;
         
-        for (int i = 0; i < m_gridData.TileCount; i++)
-        {
-            Gizmos.color = Color.white;
-            float3 worldPos = GridHelper.GridToWorld(m_gridData.GridPos[i], m_gridData);
-            Gizmos.DrawWireCube(worldPos, Vector3.one * m_gridData.TileSize * 0.9f);
-        }
+        int w = m_gridSettings.Size.x;
+        int l = m_gridSettings.Size.y;
 
-        m_shouldDraw = false;
+        for (int y = 0; y < l; y++)
+        {
+            for (int x = 0; x < w; x++)
+            {
+                int2 pos = new int2(x, y);
+                float3 worldPos = GridHelper.GridToWorld(pos, m_gridSettings);
+                
+                var buffer = new Collider[10];
+
+                int isObstructed = Physics.OverlapBoxNonAlloc(
+                    worldPos,
+                    Vector3.one * m_gridSettings.TileSize / 2,
+                    buffer,
+                    quaternion.identity,
+                    mask: m_gridSettings.ObstacleLayer
+                    );
+
+                Gizmos.color = isObstructed > 0 ? Color.red : Color.white;
+                Gizmos.DrawWireCube(worldPos, Vector3.one * m_gridSettings.TileSize * 0.9f);
+            }
+        }
     }
 }
