@@ -1,7 +1,3 @@
-using Authoring;
-using TMPro;
-using Unity.Collections;
-using Unity.Entities;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Serialization;
@@ -27,7 +23,6 @@ public class TargetManager : MonoSyncer<TargetData>
     private void Start()
     {
         m_camera = Camera.main;
-        // UpdateAgentTargetPositionAndEnablePathfinding();
     }
 
     private void OnClick(InputAction.CallbackContext context)
@@ -37,11 +32,6 @@ public class TargetManager : MonoSyncer<TargetData>
             // Place the target a little higher off the ground
             m_targetGO.transform.position = new Vector3(worldPos.x, 1f, worldPos.z);
             SyncSingleton();
-            
-            // Raise event for system to update
-            EventFlags.TargetUpdated.RaiseOneFrame();
-            
-            // UpdateAgentTargetPositionAndEnablePathfinding();
         }
     }
 
@@ -62,24 +52,5 @@ public class TargetManager : MonoSyncer<TargetData>
         {
             Position = m_targetGO.transform.position
         };
-    }
-
-    private void UpdateAgentTargetPositionAndEnablePathfinding()
-    {
-        EntityManager entityManager = World.DefaultGameObjectInjectionWorld.EntityManager;
-        EntityQuery entityQuery = new EntityQueryBuilder(Allocator.Temp).WithAll<DotsNavAgent>().Build(entityManager);
-
-        NativeArray<Entity> entities = entityQuery.ToEntityArray(Allocator.Temp);
-        NativeArray<DotsNavAgent> navAgents = entityQuery.ToComponentDataArray<DotsNavAgent>(Allocator.Temp);
-
-        for (int i = 0; i < navAgents.Length; i++)
-        {
-            DotsNavAgent navAgent = navAgents[i];
-            navAgent.TargetPosition = m_targetGO.transform.position;
-            
-            navAgents[i] = navAgent;
-            entityManager.SetComponentEnabled<Pathfinder>(entities[i], true);
-        }
-        entityQuery.CopyFromComponentDataArray(navAgents);
     }
 }
