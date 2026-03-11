@@ -31,6 +31,9 @@ public class BoidSettings : ScriptableObject
     // You can tune them relative to each other without one randomly dominating the others.
     // -----------------------------------------------------------------------
 
+    [Header("Zone 0 — FlowField")]
+    public float flowFieldWeight = 1f;
+    
     [Header("Zone 1 — Separation (Close, 360°)")]
     public float separationRadius = 1.2f;
     public float separationWeight = 1.5f;

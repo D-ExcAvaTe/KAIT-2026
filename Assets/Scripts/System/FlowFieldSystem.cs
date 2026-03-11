@@ -5,6 +5,7 @@ using Unity.Entities;
 using Unity.Jobs;
 using Unity.Mathematics;
 using Unity.Physics;
+using UnityEditor.SceneManagement;
 
 [BurstCompile]
 [UpdateInGroup(typeof(FixedStepSimulationSystemGroup))]
@@ -18,15 +19,21 @@ partial struct FlowFieldSystem : ISystem
         state.RequireForUpdate<TargetData>();
         state.RequireForUpdate<PhysicsWorldSingleton>();
     }
-    
+
+
+    private double lastRuntime;
     [BurstCompile]
     public void OnUpdate(ref SystemState state)
     {
-        foreach (var (_, entity) in SystemAPI.Query<RefRO<FlowFieldGeneratorComponent>>().WithEntityAccess())
+        if (state.WorldUnmanaged.Time.ElapsedTime - lastRuntime >= 1f)
         {
+            lastRuntime = state.WorldUnmanaged.Time.ElapsedTime;
             GenerateFlowField(ref state);
-            SystemAPI.SetComponentEnabled<FlowFieldGeneratorComponent>(entity, false);
         }
+        // foreach (var (_, entity) in SystemAPI.Query<RefRO<FlowFieldGeneratorComponent>>().WithEntityAccess())
+        // {
+        //     SystemAPI.SetComponentEnabled<FlowFieldGeneratorComponent>(entity, false);
+        // }
     }
 
     public void OnDestroy(ref SystemState state)

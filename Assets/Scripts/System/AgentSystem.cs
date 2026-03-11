@@ -128,12 +128,12 @@ public partial struct MoveAgentFFJob : IJobEntity
             }
             
             float3 dir = FlowField.Flow.SafeRead(gridPos);
-            if (dir.Equals(new float3(0, 0, 0)))
-            {
-                agent.IsArrived = true;
-                transform.Position = GridHelper.GridToWorld(gridPos, GridData);
-                return;
-            }
+            // if (dir.Equals(new float3(0, 0, 0)))
+            // {
+            //     agent.IsArrived = true;
+            //     transform.Position = GridHelper.GridToWorld(gridPos, GridData);
+            //     return;
+            // }
 
             transform.Position += dir * agent.Speed * DeltaTime;
         }

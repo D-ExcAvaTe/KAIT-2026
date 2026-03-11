@@ -1,3 +1,4 @@
+using System.Numerics;
 using Unity.Burst;
 using Unity.Entities;
 using Unity.Transforms;
@@ -8,18 +9,32 @@ using Unity.Collections;
 partial struct BoidSteeringSystem : ISystem
 {
     [BurstCompile]
+    public void OnCreate( ref SystemState state)
+    {
+        state.RequireForUpdate<GridData>();
+        state.RequireForUpdate<FlowFieldData>();
+    }
+    [BurstCompile]
     public void OnUpdate(ref SystemState state)
     {
         if (!SystemAPI.TryGetSingleton<SpatialHashData>(out SpatialHashData hashData))
             return;
 
-        state.Dependency = new BoidMoveJob
+        
+        //ff thing
+        GridData data = SystemAPI.GetSingleton<GridData>();
+        FlowFieldData flowField = SystemAPI.GetSingleton<FlowFieldData>();
+        
+        new BoidMoveJob
         {
             deltaTime   = SystemAPI.Time.DeltaTime,
             hashMap     = hashData.hashMap,
             obstacleMap = hashData.obstacleMap,
-            cellSize    = hashData.cellSize
-        }.ScheduleParallel(state.Dependency);
+            cellSize    = hashData.cellSize,
+            FlowField =  flowField,
+            GridData = data
+        }.ScheduleParallel(state.Dependency).Complete();
+        
     }
 }
 
@@ -41,6 +56,11 @@ public struct ObstacleResult
     public float3 avoidanceForce;  // proactive steering force to steer around ahead obstacles
 }
 
+public struct FlowFieldResult
+{
+    public float3 direction;
+}
+
 // ============================================================
 // MAIN JOB
 // ============================================================
@@ -52,7 +72,10 @@ public unsafe partial struct BoidMoveJob : IJobEntity
     [ReadOnly] public NativeParallelMultiHashMap<long, BoidGridData> hashMap;
     [ReadOnly] public NativeParallelMultiHashMap<long, ObstacleGridData> obstacleMap;
     public float cellSize;
-
+    
+    [ReadOnly] public GridData GridData;
+    [ReadOnly] public FlowFieldData FlowField;
+    
     public void Execute(Entity entity, ref LocalTransform localTransform, ref BoidData boidData)
     {
         float3 myPos = localTransform.Position;
@@ -64,7 +87,7 @@ public unsafe partial struct BoidMoveJob : IJobEntity
         // ── Step 1: Query neighbors & obstacles ───────────────────────────
         FlockingResult flocking = CalculateFlockingForces(entity, myPos, myForward, boidData);
         ObstacleResult obsResult = CalculateObstacleInteractions(myPos, myForward, boidData);
-
+        FlowFieldResult ffResult = CalculateFlowFieldDirection(myPos, myForward);
         // ── Step 2: Hard collision resolution ────────────────────────────
         if (math.lengthsq(obsResult.hardClampOffset) > 0.001f)
         {
@@ -96,6 +119,8 @@ public unsafe partial struct BoidMoveJob : IJobEntity
             acceleration += SteerTowards(flocking.alignment, boidData) * boidData.alignmentWeight;
             acceleration += SteerTowards(flocking.cohesion, boidData) * boidData.cohesionWeight;
         }
+
+        acceleration += SteerTowards(ffResult.direction, boidData) * boidData.flowFieldWeight;
 
         if (math.lengthsq(obsResult.avoidanceForce) > 0.001f)
         {
@@ -382,5 +407,19 @@ public unsafe partial struct BoidMoveJob : IJobEntity
         } // end unsafe
 
         return result;
+    }
+
+    private FlowFieldResult CalculateFlowFieldDirection(float3 myPos, float3 myForward)
+    {
+        if (GridHelper.TryWorldToGrid(myPos, GridData, out int2 gridPos))
+        {
+            if (!GridHelper.IsInsideGrid(gridPos, GridData.GridSize))
+                return new FlowFieldResult { direction = new float3(-1, -1, -1) };
+
+
+            float3 dir = FlowField.Flow.SafeRead(gridPos);
+            return new FlowFieldResult { direction = dir };
+        }
+        return new FlowFieldResult { direction = new float3(-1, -1, -1) };
     }
 }

@@ -26,6 +26,8 @@ public class BoidAuthoring : MonoBehaviour
                 maxSteerForce = authoring.settings.maxSteerForce,
                 velocity      = new float3(0, 0, authoring.settings.maxSpeed),
 
+                flowFieldWeight = authoring.settings.flowFieldWeight,
+                
                 separationRadius = authoring.settings.separationRadius,
                 separationWeight = authoring.settings.separationWeight,
 
@@ -50,6 +52,7 @@ public struct BoidData : IComponentData
     public float maxSteerForce;   // caps how hard any single force can steer per frame
     public float3 velocity;
 
+    public float flowFieldWeight;
     public float separationRadius;
     public float separationWeight;
 
