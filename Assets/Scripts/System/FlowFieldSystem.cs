@@ -24,15 +24,16 @@ partial struct FlowFieldSystem : ISystem
     [BurstCompile]
     public void OnUpdate(ref SystemState state)
     {
-        if (state.WorldUnmanaged.Time.ElapsedTime - lastRuntime >= 1f)
-        {
-            lastRuntime = state.WorldUnmanaged.Time.ElapsedTime;
-            GenerateFlowField(ref state);
-        }
-        // foreach (var (_, entity) in SystemAPI.Query<RefRO<FlowFieldGeneratorComponent>>().WithEntityAccess())
+        // if (state.WorldUnmanaged.Time.ElapsedTime - lastRuntime >= 1f)
         // {
-        //     SystemAPI.SetComponentEnabled<FlowFieldGeneratorComponent>(entity, false);
+        //     lastRuntime = state.WorldUnmanaged.Time.ElapsedTime;
+        //     GenerateFlowField(ref state);
         // }
+        foreach (var (_, entity) in SystemAPI.Query<RefRO<FlowFieldGeneratorComponent>>().WithEntityAccess())
+        {
+            GenerateFlowField(ref state);
+            SystemAPI.SetComponentEnabled<FlowFieldGeneratorComponent>(entity, false);
+        }
     }
 
     public void OnDestroy(ref SystemState state)
