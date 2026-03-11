@@ -1,0 +1,1246 @@
+; FBX 7.3.0 project file
+; Created by the Blockbench FBX Exporter
+; ----------------------------------------------------
+; 
+
+FBXHeaderExtension:  {
+	FBXHeaderVersion: 1003
+	FBXVersion: 7300
+	EncryptionType: 0
+	CreationTimeStamp:  {
+		Version: 1000
+		Year: 2026
+		Month: 3
+		Day: 4
+		Hour: 11
+		Minute: 56
+		Second: 27
+		Millisecond: 421
+	}
+	Creator: "Blockbench 5.0.7"
+	SceneInfo: "SceneInfo::GlobalInfo", "UserData" {
+		Type: "UserData"
+		Version: 100
+		MetaData:  {
+			Version: 100
+			Title: ""
+			Subject: ""
+			Author: ""
+			Keywords: ""
+			Revision: ""
+			Comment: ""
+		}
+		Properties70:  {
+			P: "DocumentUrl", "KString", "Url", "", "C:\Users\Blockbench\foobar.fbx"
+			P: "SrcDocumentUrl", "KString", "Url", "", "C:\Users\Blockbench\foobar.fbx"
+			P: "Original", "Compound", "", ""
+			P: "Original|ApplicationVendor", "KString", "", "", "Blockbench"
+			P: "Original|ApplicationName", "KString", "", "", "Blockbench FBX Exporter"
+			P: "Original|ApplicationVersion", "KString", "", "", "5.0.7"
+			P: "Original|DateTime_GMT", "DateTime", "", "", "01/01/1970 00:00:00.000"
+			P: "Original|FileName", "KString", "", "", "/foobar.fbx"
+			P: "LastSaved", "Compound", "", ""
+			P: "LastSaved|ApplicationVendor", "KString", "", "", "Blockbench"
+			P: "LastSaved|ApplicationName", "KString", "", "", "Blockbench FBX Exporter"
+			P: "LastSaved|ApplicationVersion", "KString", "", "", "5.0.7"
+			P: "LastSaved|DateTime_GMT", "DateTime", "", "", "01/01/1970 00:00:00.000"
+			P: "Original|ApplicationNativeFile", "KString", "", "", ""
+		}
+	}
+}
+FileId: "iVFoobar"
+CreationTime: "2026-03-04 02:56:27:421"
+Creator: "Made with Blockbench"
+GlobalSettings:  {
+	Version: 1000
+	Properties70:  {
+		P: "UpAxis", "int", "Integer", "",1
+		P: "UpAxisSign", "int", "Integer", "",1
+		P: "FrontAxis", "int", "Integer", "",2
+		P: "FrontAxisSign", "int", "Integer", "",1
+		P: "CoordAxis", "int", "Integer", "",0
+		P: "CoordAxisSign", "int", "Integer", "",1
+		P: "OriginalUpAxis", "int", "Integer", "",-1
+		P: "OriginalUpAxisSign", "int", "Integer", "",1
+		P: "UnitScaleFactor", "double", "Number", "",1
+		P: "OriginalUnitScaleFactor", "double", "Number", "",1
+		P: "AmbientColor", "ColorRGB", "Color", "",0,0,0
+		P: "DefaultCamera", "KString", "", "", "Producer Perspective"
+		P: "TimeMode", "enum", "", "",0
+		P: "TimeSpanStart", "KTime", "Time", "",0
+		P: "TimeSpanStop", "KTime", "Time", "",46186158000
+		P: "CustomFrameRate", "double", "Number", "",24
+	}
+}
+
+; Documents Description
+;------------------------------------------------------------------
+
+Documents:  {
+	Count: 1
+	Document: 1292112287 {
+		Scene: "Scene"
+		Properties70:  {
+			P: "SourceObject", "object", "", ""
+			P: "ActiveAnimStackName", "KString", "", "", ""
+		}
+		RootNode: 0
+	}
+}
+
+; Document References
+;------------------------------------------------------------------
+
+References: 
+
+; Object definitions
+;------------------------------------------------------------------
+
+Definitions:  {
+	Version: 100
+	Count: 40
+	ObjectType: "GlobalSettings" {
+		Count: 1
+	}
+	ObjectType: "Model" {
+		Count: 12
+		PropertyTemplate: "FbxNode" {
+			Properties70:  {
+				P: "QuaternionInterpolate", "enum", "", "",0
+				P: "RotationOffset", "Vector3D", "Vector", "",0,0,0
+				P: "RotationPivot", "Vector3D", "Vector", "",0,0,0
+				P: "ScalingOffset", "Vector3D", "Vector", "",0,0,0
+				P: "ScalingPivot", "Vector3D", "Vector", "",0,0,0
+				P: "TranslationActive", "bool", "", "",0
+				P: "TranslationMin", "Vector3D", "Vector", "",0,0,0
+				P: "TranslationMax", "Vector3D", "Vector", "",0,0,0
+				P: "TranslationMinX", "bool", "", "",0
+				P: "TranslationMinY", "bool", "", "",0
+				P: "TranslationMinZ", "bool", "", "",0
+				P: "TranslationMaxX", "bool", "", "",0
+				P: "TranslationMaxY", "bool", "", "",0
+				P: "TranslationMaxZ", "bool", "", "",0
+				P: "RotationOrder", "enum", "", "",5
+				P: "RotationSpaceForLimitOnly", "bool", "", "",0
+				P: "RotationStiffnessX", "double", "Number", "",0
+				P: "RotationStiffnessY", "double", "Number", "",0
+				P: "RotationStiffnessZ", "double", "Number", "",0
+				P: "AxisLen", "double", "Number", "",10
+				P: "PreRotation", "Vector3D", "Vector", "",0,0,0
+				P: "PostRotation", "Vector3D", "Vector", "",0,0,0
+				P: "RotationActive", "bool", "", "",0
+				P: "RotationMin", "Vector3D", "Vector", "",0,0,0
+				P: "RotationMax", "Vector3D", "Vector", "",0,0,0
+				P: "RotationMinX", "bool", "", "",0
+				P: "RotationMinY", "bool", "", "",0
+				P: "RotationMinZ", "bool", "", "",0
+				P: "RotationMaxX", "bool", "", "",0
+				P: "RotationMaxY", "bool", "", "",0
+				P: "RotationMaxZ", "bool", "", "",0
+				P: "InheritType", "enum", "", "",0
+				P: "ScalingActive", "bool", "", "",0
+				P: "ScalingMin", "Vector3D", "Vector", "",0,0,0
+				P: "ScalingMax", "Vector3D", "Vector", "",1,1,1
+				P: "ScalingMinX", "bool", "", "",0
+				P: "ScalingMinY", "bool", "", "",0
+				P: "ScalingMinZ", "bool", "", "",0
+				P: "ScalingMaxX", "bool", "", "",0
+				P: "ScalingMaxY", "bool", "", "",0
+				P: "ScalingMaxZ", "bool", "", "",0
+				P: "GeometricTranslation", "Vector3D", "Vector", "",0,0,0
+				P: "GeometricRotation", "Vector3D", "Vector", "",0,0,0
+				P: "GeometricScaling", "Vector3D", "Vector", "",1,1,1
+				P: "MinDampRangeX", "double", "Number", "",0
+				P: "MinDampRangeY", "double", "Number", "",0
+				P: "MinDampRangeZ", "double", "Number", "",0
+				P: "MaxDampRangeX", "double", "Number", "",0
+				P: "MaxDampRangeY", "double", "Number", "",0
+				P: "MaxDampRangeZ", "double", "Number", "",0
+				P: "MinDampStrengthX", "double", "Number", "",0
+				P: "MinDampStrengthY", "double", "Number", "",0
+				P: "MinDampStrengthZ", "double", "Number", "",0
+				P: "MaxDampStrengthX", "double", "Number", "",0
+				P: "MaxDampStrengthY", "double", "Number", "",0
+				P: "MaxDampStrengthZ", "double", "Number", "",0
+				P: "PreferedAngleX", "double", "Number", "",0
+				P: "PreferedAngleY", "double", "Number", "",0
+				P: "PreferedAngleZ", "double", "Number", "",0
+				P: "LookAtProperty", "object", "", ""
+				P: "UpVectorProperty", "object", "", ""
+				P: "Show", "bool", "", "",1
+				P: "NegativePercentShapeSupport", "bool", "", "",1
+				P: "DefaultAttributeIndex", "int", "Integer", "",-1
+				P: "Freeze", "bool", "", "",0
+				P: "LODBox", "bool", "", "",0
+				P: "Lcl Translation", "Lcl Translation", "", "A",0,0,0
+				P: "Lcl Rotation", "Lcl Rotation", "", "A",0,0,0
+				P: "Lcl Scaling", "Lcl Scaling", "", "A",1,1,1
+				P: "Visibility", "Visibility", "", "A",1
+				P: "Visibility Inheritance", "Visibility Inheritance", "", "",1
+			}
+		}
+	}
+	ObjectType: "Geometry" {
+		Count: 6
+		PropertyTemplate: "FbxMesh" {
+			Properties70:  {
+				P: "Color", "ColorRGB", "Color", "",0.8,0.8,0.8
+				P: "BBoxMin", "Vector3D", "Vector", "",0,0,0
+				P: "BBoxMax", "Vector3D", "Vector", "",0,0,0
+				P: "Primary Visibility", "bool", "", "",1
+				P: "Casts Shadows", "bool", "", "",1
+				P: "Receive Shadows", "bool", "", "",1
+			}
+		}
+	}
+	ObjectType: "Material" {
+		Count: 1
+		PropertyTemplate: "FbxSurfaceLambert" {
+			Properties70:  {
+				P: "ShadingModel", "KString", "", "", "Lambert"
+				P: "MultiLayer", "bool", "", "",0
+				P: "EmissiveColor", "Color", "", "A",0,0,0
+				P: "EmissiveFactor", "Number", "", "A",1
+				P: "AmbientColor", "Color", "", "A",0.2,0.2,0.2
+				P: "AmbientFactor", "Number", "", "A",1
+				P: "DiffuseColor", "Color", "", "A",0.8,0.8,0.8
+				P: "DiffuseFactor", "Number", "", "A",1
+				P: "Bump", "Vector3D", "Vector", "",0,0,0
+				P: "NormalMap", "Vector3D", "Vector", "",0,0,0
+				P: "BumpFactor", "double", "Number", "",1
+				P: "TransparentColor", "Color", "", "A",0,0,0
+				P: "TransparencyFactor", "Number", "", "A",0
+				P: "DisplacementColor", "ColorRGB", "Color", "",0,0,0
+				P: "DisplacementFactor", "double", "Number", "",1
+				P: "VectorDisplacementColor", "ColorRGB", "Color", "",0,0,0
+				P: "VectorDisplacementFactor", "double", "Number", "",1
+			}
+		}
+	}
+	ObjectType: "Texture" {
+		Count: 1
+		PropertyTemplate: "FbxFileTexture" {
+			Properties70:  {
+				P: "TextureTypeUse", "enum", "", "",0
+				P: "Texture alpha", "Number", "", "A",1
+				P: "CurrentMappingType", "enum", "", "",0
+				P: "WrapModeU", "enum", "", "",0
+				P: "WrapModeV", "enum", "", "",0
+				P: "UVSwap", "bool", "", "",0
+				P: "PremultiplyAlpha", "bool", "", "",1
+				P: "Translation", "Vector", "", "A",0,0,0
+				P: "Rotation", "Vector", "", "A",0,0,0
+				P: "Scaling", "Vector", "", "A",1,1,1
+				P: "TextureRotationPivot", "Vector3D", "Vector", "",0,0,0
+				P: "TextureScalingPivot", "Vector3D", "Vector", "",0,0,0
+				P: "CurrentTextureBlendMode", "enum", "", "",1
+				P: "UVSet", "KString", "", "", "default"
+				P: "UseMaterial", "bool", "", "",0
+				P: "UseMipMap", "bool", "", "",0
+			}
+		}
+	}
+	ObjectType: "Video" {
+		Count: 1
+		PropertyTemplate: "FbxVideo" {
+			Properties70:  {
+				P: "ImageSequence", "bool", "", "",0
+				P: "ImageSequenceOffset", "int", "Integer", "",0
+				P: "FrameRate", "double", "Number", "",0
+				P: "LastFrame", "int", "Integer", "",0
+				P: "Width", "int", "Integer", "",0
+				P: "Height", "int", "Integer", "",0
+				P: "Path", "KString", "XRefUrl", "", ""
+				P: "StartFrame", "int", "Integer", "",0
+				P: "StopFrame", "int", "Integer", "",0
+				P: "PlaySpeed", "double", "Number", "",0
+				P: "Offset", "KTime", "Time", "",0
+				P: "InterlaceMode", "enum", "", "",0
+				P: "FreeRunning", "bool", "", "",0
+				P: "Loop", "bool", "", "",0
+				P: "AccessMode", "enum", "", "",0
+			}
+		}
+	}
+	ObjectType: "AnimationStack" {
+		Count: 1
+		PropertyTemplate: "FbxAnimStack" {
+			Properties70:  {
+				P: "Description", "KString", "", "", ""
+				P: "LocalStart", "KTime", "Time", "",0
+				P: "LocalStop", "KTime", "Time", "",0
+				P: "ReferenceStart", "KTime", "Time", "",0
+				P: "ReferenceStop", "KTime", "Time", "",0
+			}
+		}
+	}
+	ObjectType: "AnimationLayer" {
+		Count: 1
+		PropertyTemplate: "FbxAnimLayer" {
+			Properties70:  {
+				P: "Weight", "Number", "", "A",100
+				P: "Mute", "bool", "", "",0
+				P: "Solo", "bool", "", "",0
+				P: "Lock", "bool", "", "",0
+				P: "Color", "ColorRGB", "Color", "",0.8,0.8,0.8
+				P: "BlendMode", "enum", "", "",0
+				P: "RotationAccumulationMode", "enum", "", "",0
+				P: "ScaleAccumulationMode", "enum", "", "",0
+				P: "BlendModeBypass", "ULongLong", "", "",0
+			}
+		}
+	}
+	ObjectType: "AnimationCurveNode" {
+		Count: 4
+		PropertyTemplate: "FbxAnimCurveNode" {
+			Properties70:  {
+				P: "d", "Compound", "", ""
+			}
+		}
+	}
+	ObjectType: "AnimationCurve" {
+		Count: 12
+	}
+}
+
+; Object properties
+;------------------------------------------------------------------
+
+Objects:  {
+	Model: 77445882, "Model::head", "Null" {
+		Version: 232
+		Properties70:  {
+			P: "RotationActive", "bool", "", "",1
+			P: "InheritType", "enum", "", "",1
+			P: "ScalingMax", "Vector3D", "Vector", "",0,0,0
+			P: "Lcl Translation", "Lcl Translation", "", "A",0,29.6875,0
+			P: "RotationPivot", "Vector3D", "Vector", "",0,0,0
+			P: "Lcl Rotation", "Lcl Rotation", "", "A",0,0,0
+			P: "RotationOrder", "enum", "", "",0
+		}
+		Shading: Y
+		Culling: "CullingOff"
+	}
+	Model: 72254181, "Model::leg-l", "Null" {
+		Version: 232
+		Properties70:  {
+			P: "RotationActive", "bool", "", "",1
+			P: "InheritType", "enum", "", "",1
+			P: "ScalingMax", "Vector3D", "Vector", "",0,0,0
+			P: "Lcl Translation", "Lcl Translation", "", "A",5.625,12.5,0
+			P: "RotationPivot", "Vector3D", "Vector", "",0,0,0
+			P: "Lcl Rotation", "Lcl Rotation", "", "A",0,0,0
+			P: "RotationOrder", "enum", "", "",0
+		}
+		Shading: Y
+		Culling: "CullingOff"
+	}
+	Model: 74250973, "Model::leg-r", "Null" {
+		Version: 232
+		Properties70:  {
+			P: "RotationActive", "bool", "", "",1
+			P: "InheritType", "enum", "", "",1
+			P: "ScalingMax", "Vector3D", "Vector", "",0,0,0
+			P: "Lcl Translation", "Lcl Translation", "", "A",5.625,12.5,0
+			P: "RotationPivot", "Vector3D", "Vector", "",0,0,0
+			P: "Lcl Rotation", "Lcl Rotation", "", "A",0,0,0
+			P: "RotationOrder", "enum", "", "",0
+		}
+		Shading: Y
+		Culling: "CullingOff"
+	}
+	Model: 79649429, "Model::arm-r", "Null" {
+		Version: 232
+		Properties70:  {
+			P: "RotationActive", "bool", "", "",1
+			P: "InheritType", "enum", "", "",1
+			P: "ScalingMax", "Vector3D", "Vector", "",0,0,0
+			P: "Lcl Translation", "Lcl Translation", "", "A",9.375,25,0
+			P: "RotationPivot", "Vector3D", "Vector", "",0,0,0
+			P: "Lcl Rotation", "Lcl Rotation", "", "A",0,0,0
+			P: "RotationOrder", "enum", "", "",0
+		}
+		Shading: Y
+		Culling: "CullingOff"
+	}
+	Model: 73369276, "Model::arm-l", "Null" {
+		Version: 232
+		Properties70:  {
+			P: "RotationActive", "bool", "", "",1
+			P: "InheritType", "enum", "", "",1
+			P: "ScalingMax", "Vector3D", "Vector", "",0,0,0
+			P: "Lcl Translation", "Lcl Translation", "", "A",-9.375,25,0
+			P: "RotationPivot", "Vector3D", "Vector", "",0,0,0
+			P: "Lcl Rotation", "Lcl Rotation", "", "A",0,0,0
+			P: "RotationOrder", "enum", "", "",0
+		}
+		Shading: Y
+		Culling: "CullingOff"
+	}
+	Model: 78915045, "Model::body", "Null" {
+		Version: 232
+		Properties70:  {
+			P: "RotationActive", "bool", "", "",1
+			P: "InheritType", "enum", "", "",1
+			P: "ScalingMax", "Vector3D", "Vector", "",0,0,0
+			P: "Lcl Translation", "Lcl Translation", "", "A",0,3.125,0
+			P: "RotationPivot", "Vector3D", "Vector", "",0,0,0
+			P: "Lcl Rotation", "Lcl Rotation", "", "A",0,0,0
+			P: "RotationOrder", "enum", "", "",0
+		}
+		Shading: Y
+		Culling: "CullingOff"
+	}
+	Model: 74697006, "Model::leg-r_1", "Mesh" {
+		Version: 232
+		Properties70:  {
+			P: "RotationActive", "bool", "", "",1
+			P: "InheritType", "enum", "", "",1
+			P: "ScalingMax", "Vector3D", "Vector", "",0,0,0
+			P: "Lcl Translation", "Lcl Translation", "", "A",0,0,0
+			P: "RotationPivot", "Vector3D", "Vector", "",0,0,0
+			P: "Lcl Rotation", "Lcl Rotation", "", "A",0,0,0
+			P: "RotationOrder", "enum", "", "",5
+			P: "DefaultAttributeIndex", "int", "Integer", "",0
+		}
+		Shading: Y
+		Culling: "CullingOff"
+	}
+	Geometry: 71986790, "Geometry::leg-r_1", "Mesh" {
+		Vertices: *24 {
+			a: 3.125,0,3.125,3.125,0,-3.125,3.125,-12.5,3.125,3.125,-12.5,-3.125,-3.125,0,3.125,-3.125,0,-3.125,-3.125,-12.5,3.125,-3.125,-12.5,-3.125
+		}
+		PolygonVertexIndex: *24 {
+			a: 1,0,2,-4,6,4,5,-8,4,0,1,-6,3,2,6,-8,2,0,4,-7,5,1,3,-8
+		}
+		GeometryVersion: 124
+		LayerElementNormal: 0 {
+			Version: 101
+			Name: ""
+			MappingInformationType: "ByPolygon"
+			ReferenceInformationType: "Direct"
+			Normals: *18 {
+				a: 1,0,0,-1,0,0,0,1,0,0,-1,0,0,0,1,0,0,-1
+			}
+		}
+		LayerElementUV: 0 {
+			Version: 101
+			Name: ""
+			MappingInformationType: "ByPolygonVertex"
+			ReferenceInformationType: "Direct"
+			UV: *48 {
+				a: 0.09375,0.53125,0.0625,0.53125,0.0625,0.46875,0.09375,0.46875,0.15625,0.46875,0.15625,0.53125,0.125,0.53125,0.125,0.46875,0.5,0.65625,0.53125,0.65625,0.53125,0.6875,0.5,0.6875,0.53125,0.59375,0.53125,0.625,0.5,0.625,0.5,0.59375,0.21875,0.46875,0.21875,0.53125,0.1875,0.53125,0.1875,0.46875,0.28125,0.53125,0.25,0.53125,0.25,0.46875,0.28125,0.46875
+			}
+		}
+		LayerElementMaterial: 0 {
+			Version: 101
+			Name: ""
+			MappingInformationType: "AllSame"
+			ReferenceInformationType: "IndexToDirect"
+			Materials: *1 {
+				a: 0
+			}
+		}
+		Layer: 0 {
+			Version: 100
+			LayerElement:  {
+				Type: "LayerElementNormal"
+				TypedIndex: 0
+			}
+			LayerElement:  {
+				Type: "LayerElementMaterial"
+				TypedIndex: 0
+			}
+			LayerElement:  {
+				Type: "LayerElementUV"
+				TypedIndex: 0
+			}
+		}
+	}
+	Model: 76934831, "Model::leg-l_1", "Mesh" {
+		Version: 232
+		Properties70:  {
+			P: "RotationActive", "bool", "", "",1
+			P: "InheritType", "enum", "", "",1
+			P: "ScalingMax", "Vector3D", "Vector", "",0,0,0
+			P: "Lcl Translation", "Lcl Translation", "", "A",0,0,0
+			P: "RotationPivot", "Vector3D", "Vector", "",0,0,0
+			P: "Lcl Rotation", "Lcl Rotation", "", "A",0,0,0
+			P: "RotationOrder", "enum", "", "",5
+			P: "DefaultAttributeIndex", "int", "Integer", "",0
+		}
+		Shading: Y
+		Culling: "CullingOff"
+	}
+	Geometry: 77276589, "Geometry::leg-l_1", "Mesh" {
+		Vertices: *24 {
+			a: -8.125,0,3.125,-8.125,0,-3.125,-8.125,-12.5,3.125,-8.125,-12.5,-3.125,-14.374999999999998,0,3.125,-14.374999999999998,0,-3.125,-14.374999999999998,-12.5,3.125,-14.374999999999998,-12.5,-3.125
+		}
+		PolygonVertexIndex: *24 {
+			a: 1,0,2,-4,6,4,5,-8,4,0,1,-6,3,2,6,-8,2,0,4,-7,5,1,3,-8
+		}
+		GeometryVersion: 124
+		LayerElementNormal: 0 {
+			Version: 101
+			Name: ""
+			MappingInformationType: "ByPolygon"
+			ReferenceInformationType: "Direct"
+			Normals: *18 {
+				a: 1,0,0,-1,0,0,0,1,0,0,-1,0,0,0,1,0,0,-1
+			}
+		}
+		LayerElementUV: 0 {
+			Version: 101
+			Name: ""
+			MappingInformationType: "ByPolygonVertex"
+			ReferenceInformationType: "Direct"
+			UV: *48 {
+				a: 0.34375,0.53125,0.3125,0.53125,0.3125,0.46875,0.34375,0.46875,0.40625,0.46875,0.40625,0.53125,0.375,0.53125,0.375,0.46875,0.4375,0.46875,0.46875,0.46875,0.46875,0.5,0.4375,0.5,0.53125,0.53125,0.53125,0.5625,0.5,0.5625,0.5,0.53125,0.53125,0.8125,0.53125,0.875,0.5,0.875,0.5,0.8125,0.53125,0.78125,0.5,0.78125,0.5,0.71875,0.53125,0.71875
+			}
+		}
+		LayerElementMaterial: 0 {
+			Version: 101
+			Name: ""
+			MappingInformationType: "AllSame"
+			ReferenceInformationType: "IndexToDirect"
+			Materials: *1 {
+				a: 0
+			}
+		}
+		Layer: 0 {
+			Version: 100
+			LayerElement:  {
+				Type: "LayerElementNormal"
+				TypedIndex: 0
+			}
+			LayerElement:  {
+				Type: "LayerElementMaterial"
+				TypedIndex: 0
+			}
+			LayerElement:  {
+				Type: "LayerElementUV"
+				TypedIndex: 0
+			}
+		}
+	}
+	Model: 70521131, "Model::body_1", "Mesh" {
+		Version: 232
+		Properties70:  {
+			P: "RotationActive", "bool", "", "",1
+			P: "InheritType", "enum", "", "",1
+			P: "ScalingMax", "Vector3D", "Vector", "",0,0,0
+			P: "Lcl Translation", "Lcl Translation", "", "A",0,0,0
+			P: "RotationPivot", "Vector3D", "Vector", "",0,0,0
+			P: "Lcl Rotation", "Lcl Rotation", "", "A",0,0,0
+			P: "RotationOrder", "enum", "", "",5
+			P: "DefaultAttributeIndex", "int", "Integer", "",0
+		}
+		Shading: Y
+		Culling: "CullingOff"
+	}
+	Geometry: 70965848, "Geometry::body_1", "Mesh" {
+		Vertices: *24 {
+			a: 9.375,21.875,9.375,9.375,21.875,-9.375,9.375,3.125,9.375,9.375,3.125,-9.375,-9.375,21.875,9.375,-9.375,21.875,-9.375,-9.375,3.125,9.375,-9.375,3.125,-9.375
+		}
+		PolygonVertexIndex: *24 {
+			a: 1,0,2,-4,6,4,5,-8,4,0,1,-6,3,2,6,-8,2,0,4,-7,5,1,3,-8
+		}
+		GeometryVersion: 124
+		LayerElementNormal: 0 {
+			Version: 101
+			Name: ""
+			MappingInformationType: "ByPolygon"
+			ReferenceInformationType: "Direct"
+			Normals: *18 {
+				a: 1,0,0,-1,0,0,0,1,0,0,-1,0,0,0,1,0,0,-1
+			}
+		}
+		LayerElementUV: 0 {
+			Version: 101
+			Name: ""
+			MappingInformationType: "ByPolygonVertex"
+			ReferenceInformationType: "Direct"
+			UV: *48 {
+				a: 0.09375,0.78125,0,0.78125,0,0.6875,0.09375,0.6875,0.21875,0.6875,0.21875,0.78125,0.125,0.78125,0.125,0.6875,0.25,0.6875,0.34375,0.6875,0.34375,0.78125,0.25,0.78125,0.09375,0.5625,0.09375,0.65625,0,0.65625,0,0.5625,0.21875,0.5625,0.21875,0.65625,0.125,0.65625,0.125,0.5625,0.34375,0.65625,0.25,0.65625,0.25,0.5625,0.34375,0.5625
+			}
+		}
+		LayerElementMaterial: 0 {
+			Version: 101
+			Name: ""
+			MappingInformationType: "AllSame"
+			ReferenceInformationType: "IndexToDirect"
+			Materials: *1 {
+				a: 0
+			}
+		}
+		Layer: 0 {
+			Version: 100
+			LayerElement:  {
+				Type: "LayerElementNormal"
+				TypedIndex: 0
+			}
+			LayerElement:  {
+				Type: "LayerElementMaterial"
+				TypedIndex: 0
+			}
+			LayerElement:  {
+				Type: "LayerElementUV"
+				TypedIndex: 0
+			}
+		}
+	}
+	Model: 71047492, "Model::arm-r_1", "Mesh" {
+		Version: 232
+		Properties70:  {
+			P: "RotationActive", "bool", "", "",1
+			P: "InheritType", "enum", "", "",1
+			P: "ScalingMax", "Vector3D", "Vector", "",0,0,0
+			P: "Lcl Translation", "Lcl Translation", "", "A",0,0,0
+			P: "RotationPivot", "Vector3D", "Vector", "",0,0,0
+			P: "Lcl Rotation", "Lcl Rotation", "", "A",0,0,0
+			P: "RotationOrder", "enum", "", "",5
+			P: "DefaultAttributeIndex", "int", "Integer", "",0
+		}
+		Shading: Y
+		Culling: "CullingOff"
+	}
+	Geometry: 78825616, "Geometry::arm-r_1", "Mesh" {
+		Vertices: *24 {
+			a: 6.25,0,3.125,6.25,0,-3.125,6.25,-18.75,3.125,6.25,-18.75,-3.125,0,0,3.125,0,0,-3.125,0,-18.75,3.125,0,-18.75,-3.125
+		}
+		PolygonVertexIndex: *24 {
+			a: 1,0,2,-4,6,4,5,-8,4,0,1,-6,3,2,6,-8,2,0,4,-7,5,1,3,-8
+		}
+		GeometryVersion: 124
+		LayerElementNormal: 0 {
+			Version: 101
+			Name: ""
+			MappingInformationType: "ByPolygon"
+			ReferenceInformationType: "Direct"
+			Normals: *18 {
+				a: 1,0,0,-1,0,0,0,1,0,0,-1,0,0,0,1,0,0,-1
+			}
+		}
+		LayerElementUV: 0 {
+			Version: 101
+			Name: ""
+			MappingInformationType: "ByPolygonVertex"
+			ReferenceInformationType: "Direct"
+			UV: *48 {
+				a: 0.40625,0.78125,0.375,0.78125,0.375,0.6875,0.40625,0.6875,0.40625,0.5625,0.40625,0.65625,0.375,0.65625,0.375,0.5625,0.5,0.46875,0.53125,0.46875,0.53125,0.5,0.5,0.5,0.5625,0.96875,0.5625,1,0.53125,1,0.53125,0.96875,0.4375,0.90625,0.4375,1,0.40625,1,0.40625,0.90625,0.46875,0.875,0.4375,0.875,0.4375,0.78125,0.46875,0.78125
+			}
+		}
+		LayerElementMaterial: 0 {
+			Version: 101
+			Name: ""
+			MappingInformationType: "AllSame"
+			ReferenceInformationType: "IndexToDirect"
+			Materials: *1 {
+				a: 0
+			}
+		}
+		Layer: 0 {
+			Version: 100
+			LayerElement:  {
+				Type: "LayerElementNormal"
+				TypedIndex: 0
+			}
+			LayerElement:  {
+				Type: "LayerElementMaterial"
+				TypedIndex: 0
+			}
+			LayerElement:  {
+				Type: "LayerElementUV"
+				TypedIndex: 0
+			}
+		}
+	}
+	Model: 76135147, "Model::arm-l_1", "Mesh" {
+		Version: 232
+		Properties70:  {
+			P: "RotationActive", "bool", "", "",1
+			P: "InheritType", "enum", "", "",1
+			P: "ScalingMax", "Vector3D", "Vector", "",0,0,0
+			P: "Lcl Translation", "Lcl Translation", "", "A",0,0,0
+			P: "RotationPivot", "Vector3D", "Vector", "",0,0,0
+			P: "Lcl Rotation", "Lcl Rotation", "", "A",0,0,0
+			P: "RotationOrder", "enum", "", "",5
+			P: "DefaultAttributeIndex", "int", "Integer", "",0
+		}
+		Shading: Y
+		Culling: "CullingOff"
+	}
+	Geometry: 71903342, "Geometry::arm-l_1", "Mesh" {
+		Vertices: *24 {
+			a: 0,0,3.125,0,0,-3.125,0,-18.75,3.125,0,-18.75,-3.125,-6.25,0,3.125,-6.25,0,-3.125,-6.25,-18.75,3.125,-6.25,-18.75,-3.125
+		}
+		PolygonVertexIndex: *24 {
+			a: 1,0,2,-4,6,4,5,-8,4,0,1,-6,3,2,6,-8,2,0,4,-7,5,1,3,-8
+		}
+		GeometryVersion: 124
+		LayerElementNormal: 0 {
+			Version: 101
+			Name: ""
+			MappingInformationType: "ByPolygon"
+			ReferenceInformationType: "Direct"
+			Normals: *18 {
+				a: 1,0,0,-1,0,0,0,1,0,0,-1,0,0,0,1,0,0,-1
+			}
+		}
+		LayerElementUV: 0 {
+			Version: 101
+			Name: ""
+			MappingInformationType: "ByPolygonVertex"
+			ReferenceInformationType: "Direct"
+			UV: *48 {
+				a: 0.46875,0.75,0.4375,0.75,0.4375,0.65625,0.46875,0.65625,0.46875,0.53125,0.46875,0.625,0.4375,0.625,0.4375,0.53125,0.53125,0.90625,0.5625,0.90625,0.5625,0.9375,0.53125,0.9375,0.09375,0.40625,0.09375,0.4375,0.0625,0.4375,0.0625,0.40625,0.03125,0.4375,0.03125,0.53125,0,0.53125,0,0.4375,0.5,1,0.46875,1,0.46875,0.90625,0.5,0.90625
+			}
+		}
+		LayerElementMaterial: 0 {
+			Version: 101
+			Name: ""
+			MappingInformationType: "AllSame"
+			ReferenceInformationType: "IndexToDirect"
+			Materials: *1 {
+				a: 0
+			}
+		}
+		Layer: 0 {
+			Version: 100
+			LayerElement:  {
+				Type: "LayerElementNormal"
+				TypedIndex: 0
+			}
+			LayerElement:  {
+				Type: "LayerElementMaterial"
+				TypedIndex: 0
+			}
+			LayerElement:  {
+				Type: "LayerElementUV"
+				TypedIndex: 0
+			}
+		}
+	}
+	Model: 74466716, "Model::head_1", "Mesh" {
+		Version: 232
+		Properties70:  {
+			P: "RotationActive", "bool", "", "",1
+			P: "InheritType", "enum", "", "",1
+			P: "ScalingMax", "Vector3D", "Vector", "",0,0,0
+			P: "Lcl Translation", "Lcl Translation", "", "A",0,0,0
+			P: "RotationPivot", "Vector3D", "Vector", "",0,0,0
+			P: "Lcl Rotation", "Lcl Rotation", "", "A",0,0,0
+			P: "RotationOrder", "enum", "", "",0
+			P: "DefaultAttributeIndex", "int", "Integer", "",0
+		}
+		Shading: Y
+		Culling: "CullingOff"
+	}
+	Geometry: 75247408, "Geometry::head_1", "Mesh" {
+		Vertices: *24 {
+			a: 10.9375,17.1875,10.9375,10.9375,17.1875,-10.9375,10.9375,-4.6875,10.9375,10.9375,-4.6875,-10.9375,-10.9375,17.1875,-10.9375,-10.9375,17.1875,10.9375,-10.9375,-4.6875,-10.9375,-10.9375,-4.6875,10.9375
+		}
+		PolygonVertexIndex: *24 {
+			a: 3,6,4,-2,2,3,1,-1,7,2,0,-6,6,7,5,-5,5,0,1,-5,6,3,2,-8
+		}
+		GeometryVersion: 124
+		LayerElementNormal: 0 {
+			Version: 101
+			Name: ""
+			MappingInformationType: "ByPolygon"
+			ReferenceInformationType: "Direct"
+			Normals: *18 {
+				a: 0,0,-1,1,0,0,0,0,1,-1,0,0,0,1,0,0,-1,0
+			}
+		}
+		LayerElementUV: 0 {
+			Version: 101
+			Name: ""
+			MappingInformationType: "ByPolygonVertex"
+			ReferenceInformationType: "Direct"
+			UV: *48 {
+				a: 0.09375,0.8125,0.1875,0.8125,0.1875,0.90625,0.09375,0.90625,0,0.8125,0.09375,0.8125,0.09375,0.90625,0,0.90625,0.28125,0.8125,0.375,0.8125,0.375,0.90625,0.28125,0.90625,0.1875,0.8125,0.28125,0.8125,0.28125,0.90625,0.1875,0.90625,0.1875,1,0.09375,1,0.09375,0.90625,0.1875,0.90625,0.28125,0.90625,0.1875,0.90625,0.1875,1,0.28125,1
+			}
+		}
+		LayerElementMaterial: 0 {
+			Version: 101
+			Name: ""
+			MappingInformationType: "AllSame"
+			ReferenceInformationType: "IndexToDirect"
+			Materials: *1 {
+				a: 0
+			}
+		}
+		Layer: 0 {
+			Version: 100
+			LayerElement:  {
+				Type: "LayerElementNormal"
+				TypedIndex: 0
+			}
+			LayerElement:  {
+				Type: "LayerElementMaterial"
+				TypedIndex: 0
+			}
+			LayerElement:  {
+				Type: "LayerElementUV"
+				TypedIndex: 0
+			}
+		}
+	}
+	Material: 77648417, "Material::base.png", "" {
+		Version: 102
+		ShadingModel: "lambert"
+		MultiLayer: 0
+		Properties70:  {
+			P: "Emissive", "Vector3D", "Vector", "",0,0,0
+			P: "Ambient", "Vector3D", "Vector", "",0.2,0.2,0.2
+			P: "Diffuse", "Vector3D", "Vector", "",0.8,0.8,0.8
+			P: "Opacity", "double", "Number", "",1
+		}
+	}
+	Texture: 74946053, "Texture::base.png", "" {
+		Type: "TextureVideoClip"
+		Version: 202
+		TextureName: "Texture::base.png"
+		Media: "Video::base.png"
+		FileName: "/Users/ExcAvaTe/Downloads/base.png"
+		RelativeFilename: "base.png"
+		ModelUVTranslation: 0,0
+		ModelUVScaling: 1,1
+		Texture_Alpha_Source: "None"
+		Cropping: 0,0,0,0
+	}
+	Video: 73600359, "Video::base.png", "Clip" {
+		Type: "Clip"
+		Properties70:  {
+			P: "Path", "KString", "XRefUrl", "", "/Users/ExcAvaTe/Downloads/base.png"
+		}
+		UseMipMap: 0
+		Filename: "/Users/ExcAvaTe/Downloads/base.png"
+		RelativeFilename: "base.png"
+		Content: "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"
+	}
+	AnimationStack: 78313626, "AnimStack::walk", "" {
+		Properties70:  {
+			P: "LocalStop", "KTime", "Time", "",17319809250
+			P: "ReferenceStop", "KTime", "Time", "",17319809250
+		}
+	}
+	AnimationLayer: 71648175, "AnimLayer::walk", "" {
+	}
+	AnimationCurveNode: 75730403, "AnimCurveNode::walk.R", "" {
+		Properties70:  {
+			P: "d|X", "Number", "", "A",1
+			P: "d|Y", "Number", "", "A",1
+			P: "d|Z", "Number", "", "A",1
+		}
+	}
+	AnimationCurve: 78554329, "AnimCurve::walk.RX", "" {
+		Default: 0
+		KeyVer: 4008
+		KeyTime: *5 {
+			a: 0,3848846592,7697693184,11546539008,15395386368
+		}
+		KeyValueFloat: *5 {
+			a: 0,30,0,-30,0
+		}
+		KeyAttrFlags: *1 {
+			a: 24836
+		}
+		KeyAttrDataFloat: *4 {
+			a: 0,0,255790911,0
+		}
+		KeyAttrRefCount: *1 {
+			a: 5
+		}
+	}
+	AnimationCurve: 79802071, "AnimCurve::walk.RY", "" {
+		Default: 0
+		KeyVer: 4008
+		KeyTime: *5 {
+			a: 0,3848846592,7697693184,11546539008,15395386368
+		}
+		KeyValueFloat: *5 {
+			a: 0,0,0,0,0
+		}
+		KeyAttrFlags: *1 {
+			a: 24836
+		}
+		KeyAttrDataFloat: *4 {
+			a: 0,0,255790911,0
+		}
+		KeyAttrRefCount: *1 {
+			a: 5
+		}
+	}
+	AnimationCurve: 77051074, "AnimCurve::walk.RZ", "" {
+		Default: 0
+		KeyVer: 4008
+		KeyTime: *5 {
+			a: 0,3848846592,7697693184,11546539008,15395386368
+		}
+		KeyValueFloat: *5 {
+			a: 0,0,0,0,0
+		}
+		KeyAttrFlags: *1 {
+			a: 24836
+		}
+		KeyAttrDataFloat: *4 {
+			a: 0,0,255790911,0
+		}
+		KeyAttrRefCount: *1 {
+			a: 5
+		}
+	}
+	AnimationCurveNode: 71597308, "AnimCurveNode::walk.R", "" {
+		Properties70:  {
+			P: "d|X", "Number", "", "A",1
+			P: "d|Y", "Number", "", "A",1
+			P: "d|Z", "Number", "", "A",1
+		}
+	}
+	AnimationCurve: 77390678, "AnimCurve::walk.RX", "" {
+		Default: 0
+		KeyVer: 4008
+		KeyTime: *5 {
+			a: 0,3848846592,7697693184,11546539008,15395386368
+		}
+		KeyValueFloat: *5 {
+			a: 0,-30,0,30,0
+		}
+		KeyAttrFlags: *1 {
+			a: 24836
+		}
+		KeyAttrDataFloat: *4 {
+			a: 0,0,255790911,0
+		}
+		KeyAttrRefCount: *1 {
+			a: 5
+		}
+	}
+	AnimationCurve: 77416676, "AnimCurve::walk.RY", "" {
+		Default: 0
+		KeyVer: 4008
+		KeyTime: *5 {
+			a: 0,3848846592,7697693184,11546539008,15395386368
+		}
+		KeyValueFloat: *5 {
+			a: 0,0,0,0,0
+		}
+		KeyAttrFlags: *1 {
+			a: 24836
+		}
+		KeyAttrDataFloat: *4 {
+			a: 0,0,255790911,0
+		}
+		KeyAttrRefCount: *1 {
+			a: 5
+		}
+	}
+	AnimationCurve: 72675628, "AnimCurve::walk.RZ", "" {
+		Default: 0
+		KeyVer: 4008
+		KeyTime: *5 {
+			a: 0,3848846592,7697693184,11546539008,15395386368
+		}
+		KeyValueFloat: *5 {
+			a: 0,0,0,0,0
+		}
+		KeyAttrFlags: *1 {
+			a: 24836
+		}
+		KeyAttrDataFloat: *4 {
+			a: 0,0,255790911,0
+		}
+		KeyAttrRefCount: *1 {
+			a: 5
+		}
+	}
+	AnimationCurveNode: 71065975, "AnimCurveNode::walk.R", "" {
+		Properties70:  {
+			P: "d|X", "Number", "", "A",1
+			P: "d|Y", "Number", "", "A",1
+			P: "d|Z", "Number", "", "A",1
+		}
+	}
+	AnimationCurve: 79563245, "AnimCurve::walk.RX", "" {
+		Default: 0
+		KeyVer: 4008
+		KeyTime: *5 {
+			a: 0,3848846592,7697693184,11546539008,15395386368
+		}
+		KeyValueFloat: *5 {
+			a: 0,30,0,-30,0
+		}
+		KeyAttrFlags: *1 {
+			a: 24836
+		}
+		KeyAttrDataFloat: *4 {
+			a: 0,0,255790911,0
+		}
+		KeyAttrRefCount: *1 {
+			a: 5
+		}
+	}
+	AnimationCurve: 72700775, "AnimCurve::walk.RY", "" {
+		Default: 0
+		KeyVer: 4008
+		KeyTime: *5 {
+			a: 0,3848846592,7697693184,11546539008,15395386368
+		}
+		KeyValueFloat: *5 {
+			a: 0,0,0,0,0
+		}
+		KeyAttrFlags: *1 {
+			a: 24836
+		}
+		KeyAttrDataFloat: *4 {
+			a: 0,0,255790911,0
+		}
+		KeyAttrRefCount: *1 {
+			a: 5
+		}
+	}
+	AnimationCurve: 78623231, "AnimCurve::walk.RZ", "" {
+		Default: 0
+		KeyVer: 4008
+		KeyTime: *5 {
+			a: 0,3848846592,7697693184,11546539008,15395386368
+		}
+		KeyValueFloat: *5 {
+			a: 0,0,0,0,0
+		}
+		KeyAttrFlags: *1 {
+			a: 24836
+		}
+		KeyAttrDataFloat: *4 {
+			a: 0,0,255790911,0
+		}
+		KeyAttrRefCount: *1 {
+			a: 5
+		}
+	}
+	AnimationCurveNode: 74089503, "AnimCurveNode::walk.R", "" {
+		Properties70:  {
+			P: "d|X", "Number", "", "A",1
+			P: "d|Y", "Number", "", "A",1
+			P: "d|Z", "Number", "", "A",1
+		}
+	}
+	AnimationCurve: 78560761, "AnimCurve::walk.RX", "" {
+		Default: 0
+		KeyVer: 4008
+		KeyTime: *5 {
+			a: 0,3848846592,7697693184,11546539008,15395386368
+		}
+		KeyValueFloat: *5 {
+			a: 0,-30,0,30,0
+		}
+		KeyAttrFlags: *1 {
+			a: 24836
+		}
+		KeyAttrDataFloat: *4 {
+			a: 0,0,255790911,0
+		}
+		KeyAttrRefCount: *1 {
+			a: 5
+		}
+	}
+	AnimationCurve: 75890650, "AnimCurve::walk.RY", "" {
+		Default: 0
+		KeyVer: 4008
+		KeyTime: *5 {
+			a: 0,3848846592,7697693184,11546539008,15395386368
+		}
+		KeyValueFloat: *5 {
+			a: 0,0,0,0,0
+		}
+		KeyAttrFlags: *1 {
+			a: 24836
+		}
+		KeyAttrDataFloat: *4 {
+			a: 0,0,255790911,0
+		}
+		KeyAttrRefCount: *1 {
+			a: 5
+		}
+	}
+	AnimationCurve: 71266663, "AnimCurve::walk.RZ", "" {
+		Default: 0
+		KeyVer: 4008
+		KeyTime: *5 {
+			a: 0,3848846592,7697693184,11546539008,15395386368
+		}
+		KeyValueFloat: *5 {
+			a: 0,0,0,0,0
+		}
+		KeyAttrFlags: *1 {
+			a: 24836
+		}
+		KeyAttrDataFloat: *4 {
+			a: 0,0,255790911,0
+		}
+		KeyAttrRefCount: *1 {
+			a: 5
+		}
+	}
+}
+
+; Object connections
+;------------------------------------------------------------------
+
+Connections:  {
+
+	;Model::head, Model::RootNode
+	C: "OO",77445882,0
+
+	;Model::leg-l, Model::RootNode
+	C: "OO",72254181,0
+
+	;Model::leg-r, Model::RootNode
+	C: "OO",74250973,0
+
+	;Model::arm-r, Model::RootNode
+	C: "OO",79649429,0
+
+	;Model::arm-l, Model::RootNode
+	C: "OO",73369276,0
+
+	;Model::body, Model::RootNode
+	C: "OO",78915045,0
+
+	;Model::leg-r_1, Model::leg-r
+	C: "OO",74697006,74250973
+
+	;Geometry::leg-r_1, Model::leg-r_1
+	C: "OO",71986790,74697006
+
+	;Material::base.png, Model::leg-r_1
+	C: "OO",77648417,74697006
+
+	;Model::leg-l_1, Model::leg-l
+	C: "OO",76934831,72254181
+
+	;Geometry::leg-l_1, Model::leg-l_1
+	C: "OO",77276589,76934831
+
+	;Material::base.png, Model::leg-l_1
+	C: "OO",77648417,76934831
+
+	;Model::body_1, Model::body
+	C: "OO",70521131,78915045
+
+	;Geometry::body_1, Model::body_1
+	C: "OO",70965848,70521131
+
+	;Material::base.png, Model::body_1
+	C: "OO",77648417,70521131
+
+	;Model::arm-r_1, Model::arm-r
+	C: "OO",71047492,79649429
+
+	;Geometry::arm-r_1, Model::arm-r_1
+	C: "OO",78825616,71047492
+
+	;Material::base.png, Model::arm-r_1
+	C: "OO",77648417,71047492
+
+	;Model::arm-l_1, Model::arm-l
+	C: "OO",76135147,73369276
+
+	;Geometry::arm-l_1, Model::arm-l_1
+	C: "OO",71903342,76135147
+
+	;Material::base.png, Model::arm-l_1
+	C: "OO",77648417,76135147
+
+	;Model::head_1, Model::head
+	C: "OO",74466716,77445882
+
+	;Geometry::head_1, Model::head_1
+	C: "OO",75247408,74466716
+
+	;Material::base.png, Model::head_1
+	C: "OO",77648417,74466716
+
+	;Texture::base.png, Material::base.png
+	C: "OP",74946053,77648417, "DiffuseColor"
+
+	;Video::base.png, Texture::base.png
+	C: "OO",73600359,74946053
+
+	;AnimLayer::walk, AnimStack::walk
+	C: "OO",71648175,78313626
+
+	;AnimCurveNode::walk.R, Model::leg-l
+	C: "OP",75730403,72254181, "Lcl Rotation"
+
+	;AnimCurveNode::walk.R, AnimLayer::walk
+	C: "OO",75730403,71648175
+
+	;AnimCurve::walk.RX, AnimCurveNode::walk.R
+	C: "OP",78554329,75730403, "d|X"
+
+	;AnimCurve::walk.RY, AnimCurveNode::walk.R
+	C: "OP",79802071,75730403, "d|Y"
+
+	;AnimCurve::walk.RZ, AnimCurveNode::walk.R
+	C: "OP",77051074,75730403, "d|Z"
+
+	;AnimCurveNode::walk.R, Model::leg-r
+	C: "OP",71597308,74250973, "Lcl Rotation"
+
+	;AnimCurveNode::walk.R, AnimLayer::walk
+	C: "OO",71597308,71648175
+
+	;AnimCurve::walk.RX, AnimCurveNode::walk.R
+	C: "OP",77390678,71597308, "d|X"
+
+	;AnimCurve::walk.RY, AnimCurveNode::walk.R
+	C: "OP",77416676,71597308, "d|Y"
+
+	;AnimCurve::walk.RZ, AnimCurveNode::walk.R
+	C: "OP",72675628,71597308, "d|Z"
+
+	;AnimCurveNode::walk.R, Model::arm-r
+	C: "OP",71065975,79649429, "Lcl Rotation"
+
+	;AnimCurveNode::walk.R, AnimLayer::walk
+	C: "OO",71065975,71648175
+
+	;AnimCurve::walk.RX, AnimCurveNode::walk.R
+	C: "OP",79563245,71065975, "d|X"
+
+	;AnimCurve::walk.RY, AnimCurveNode::walk.R
+	C: "OP",72700775,71065975, "d|Y"
+
+	;AnimCurve::walk.RZ, AnimCurveNode::walk.R
+	C: "OP",78623231,71065975, "d|Z"
+
+	;AnimCurveNode::walk.R, Model::arm-l
+	C: "OP",74089503,73369276, "Lcl Rotation"
+
+	;AnimCurveNode::walk.R, AnimLayer::walk
+	C: "OO",74089503,71648175
+
+	;AnimCurve::walk.RX, AnimCurveNode::walk.R
+	C: "OP",78560761,74089503, "d|X"
+
+	;AnimCurve::walk.RY, AnimCurveNode::walk.R
+	C: "OP",75890650,74089503, "d|Y"
+
+	;AnimCurve::walk.RZ, AnimCurveNode::walk.R
+	C: "OP",71266663,74089503, "d|Z"
+}
+
+; Takes section
+;------------------------------------------------------------------
+
+Takes:  {
+	Current: ""
+	Take: "walk" {
+		FileName: "walk.tak"
+		LocalTime: 0,17319809250
+		ReferenceTime: 0,17319809250
+	}
+}
