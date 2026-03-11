@@ -22,13 +22,10 @@ partial struct FlowFieldSystem : ISystem
     [BurstCompile]
     public void OnUpdate(ref SystemState state)
     {
-        if (SystemAPI.TryGetSingletonRW(out RefRW<BenchmarkConfig> config))
+        foreach (var (_, entity) in SystemAPI.Query<RefRO<FlowFieldGeneratorComponent>>().WithEntityAccess())
         {
-            if (config.ValueRO.ShouldGenerateFlowField)
-            {
-                GenerateFlowField(ref state);
-                config.ValueRW.ShouldGenerateFlowField = false;
-            }
+            GenerateFlowField(ref state);
+            SystemAPI.SetComponentEnabled<FlowFieldGeneratorComponent>(entity, false);
         }
     }
 
