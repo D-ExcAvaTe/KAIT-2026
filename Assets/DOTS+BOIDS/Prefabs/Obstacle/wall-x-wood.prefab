@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 7959514615332390572}
   - component: {fileID: 4929047310208586327}
   - component: {fileID: 8301220570901043621}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: wall-x-wood
   m_TagString: Untagged
   m_Icon: {fileID: 0}
