@@ -2,6 +2,13 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using Unity.Entities;
 
+//Class ยำมั่วๆ เอามาเทสเฉยๆ "ชั่ ว ค ร า ว"
+//Class ยำมั่วๆ เอามาเทสเฉยๆ "ชั่ ว ค ร า ว"
+//Class ยำมั่วๆ เอามาเทสเฉยๆ "ชั่ ว ค ร า ว"
+//Class ยำมั่วๆ เอามาเทสเฉยๆ "ชั่ ว ค ร า ว"
+//Class ยำมั่วๆ เอามาเทสเฉยๆ "ชั่ ว ค ร า ว"
+//Class ยำมั่วๆ เอามาเทสเฉยๆ "ชั่ ว ค ร า ว"
+
 public class TimeDebugManager : MonoBehaviour
 {
     public void SetTimeScale(float timeScale)
@@ -23,7 +30,6 @@ public class TimeDebugManager : MonoBehaviour
         var world = World.DefaultGameObjectInjectionWorld;
         if (world == null) return;
 
-        // Read current state from ECS singleton and flip it
         var em = world.EntityManager;
         var query = em.CreateEntityQuery(typeof(DebugModeData));
         if (!query.HasSingleton<DebugModeData>()) return;
