@@ -5,12 +5,15 @@ EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Scenes:
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/SampleScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/new-dots-nav.unity
     guid: 1fa9f4b3fbfcc3749897c3c102834fdd
+  - enabled: 1
+    path: Assets/DOTS+BOIDS/Scenes/DOTS+BOIDS.unity
+    guid: 2d13365682e904f22befd385d9910927
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

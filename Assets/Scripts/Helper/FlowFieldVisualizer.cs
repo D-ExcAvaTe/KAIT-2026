@@ -80,6 +80,7 @@ public class FlowFieldVisualizer : MonoBehaviour
         }
     }
 
+    #if UNITY_EDITOR
     private void OnDrawGizmos()
     {
         if (!Application.isPlaying) return;
@@ -95,6 +96,7 @@ public class FlowFieldVisualizer : MonoBehaviour
             DrawGridMap();
             DrawPathfindingAgent();
         }
+        
         if (m_shouldRefresh)
         {
             for (int i = 0; i < m_gridData.TileCount; i++)
@@ -128,4 +130,5 @@ public class FlowFieldVisualizer : MonoBehaviour
             m_shouldRefresh = false;
         }
     }
+    #endif
 }
