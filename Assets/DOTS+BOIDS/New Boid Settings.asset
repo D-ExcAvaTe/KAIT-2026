@@ -17,7 +17,7 @@ MonoBehaviour:
   rotationSpeed: 4
   maxSteerForce: 5
   flockingFieldOfView: 180
-  flowFieldWeight: 5
+  flowFieldWeight: 4.5
   separationRadius: 1
   separationWeight: 8
   flockingRadius: 6
