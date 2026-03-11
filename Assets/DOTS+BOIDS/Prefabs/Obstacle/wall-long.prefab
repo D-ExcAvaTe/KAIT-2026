@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8329377529594485140}
   - component: {fileID: 5300851348839752487}
+  - component: {fileID: 9133737750353895223}
   m_Layer: 0
   m_Name: wall-long
   m_TagString: Untagged
@@ -51,8 +52,28 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   shape: 0
-  customSize: {x: 45, y: 2.5}
-  customRadius: 0
+  col: {fileID: 9133737750353895223}
+--- !u!65 &9133737750353895223
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 538834745357304346}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 18.11}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &1908621164560505996
 GameObject:
   m_ObjectHideFlags: 0

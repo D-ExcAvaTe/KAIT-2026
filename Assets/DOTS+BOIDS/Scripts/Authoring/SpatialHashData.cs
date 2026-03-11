@@ -12,8 +12,8 @@ public struct BoidGridData
 public struct ObstacleGridData
 {
     public float3            position;
-    public float3            halfExtents; // Rectangle
-    public float             radius;      // Circle
+    public float3            halfExtents; // Rectangle Obstacle
+    public float             radius;      // Circle Obstacle
     public ObstacleShapeType shape;
 }
 

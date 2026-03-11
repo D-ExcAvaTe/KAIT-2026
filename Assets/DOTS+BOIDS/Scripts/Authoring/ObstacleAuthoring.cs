@@ -1,3 +1,4 @@
+using System;
 using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
@@ -17,14 +18,32 @@ public class ObstacleAuthoring : MonoBehaviour
 {
     [Header("Shape")]
     public ObstacleShape shape = ObstacleShape.Rectangle;
+    //
+    // [Header("Rectangle Settings")]
+    // [Tooltip("XZ size. Leave (0,0) to auto-read from this GameObject's scale.")]
+    // public Vector2 customSize = Vector2.zero;
+    //
+    // [Header("Circle Settings")]
+    // [Tooltip("Radius. Leave 0 to auto-read from this GameObject's X scale / 2.")]
+    // public float customRadius = 0f;
 
-    [Header("Rectangle Settings")]
-    [Tooltip("XZ size. Leave (0,0) to auto-read from this GameObject's scale.")]
-    public Vector2 customSize = Vector2.zero;
+    public Collider col;
 
-    [Header("Circle Settings")]
-    [Tooltip("Radius. Leave 0 to auto-read from this GameObject's X scale / 2.")]
-    public float customRadius = 0f;
+    private void OnValidate()
+    {
+        col = GetComponent<Collider>();
+        if (col == null) return;
+
+        switch (col)
+        {
+            case  BoxCollider c:
+                shape = ObstacleShape.Rectangle;
+                break;
+            case SphereCollider c:
+                shape = ObstacleShape.Circle;
+                break;
+        }
+    }
 
     public class Baker : Baker<ObstacleAuthoring>
     {
@@ -36,22 +55,23 @@ public class ObstacleAuthoring : MonoBehaviour
             Entity entity = GetEntity(TransformUsageFlags.Renderable);
 
             float3 worldPos    = (float3)authoring.transform.position;
-            float3 halfExtents = float3.zero;
-            float  radius      = 0f;
+            float3 halfExtents = authoring.col.bounds.size*0.5f;
+            float radius = authoring.col.bounds.size.x / 2;
 
-            if (authoring.shape == ObstacleShape.Rectangle)
-            {
-                Vector2 size = authoring.customSize.sqrMagnitude > 0f
-                    ? authoring.customSize
-                    : new Vector2(authoring.transform.lossyScale.x, authoring.transform.lossyScale.z);
-                halfExtents = new float3(size.x * 0.5f, 0f, size.y * 0.5f);
-            }
-            else
-            {
-                radius = authoring.customRadius > 0f
-                    ? authoring.customRadius
-                    : authoring.transform.lossyScale.x * 0.5f;
-            }
+            // if (authoring.shape == ObstacleShape.Rectangle)
+            // {
+            //     Vector2 size = authoring.customSize.sqrMagnitude > 0f
+            //         ? authoring.customSize
+            //         : new Vector2(authoring.transform.lossyScale.x, authoring.transform.lossyScale.z);
+            //     halfExtents = new float3(size.x * 0.5f, 0f, size.y * 0.5f);
+            // }
+            // else
+            // {
+            //     radius = authoring.col.bounds;
+            //     // authoring.customRadius > 0f
+            //     // ? authoring.customRadius
+            //     // : authoring.transform.lossyScale.x * 0.5f;
+            // }
 
             AddComponent(entity, new ObstacleData
             {
