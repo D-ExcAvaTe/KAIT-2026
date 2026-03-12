@@ -1,6 +1,9 @@
+using System;
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using Unity.Entities;
+using UnityEngine.UI;
 
 //Class ยำมั่วๆ เอามาเทสเฉยๆ "ชั่ ว ค ร า ว"
 //Class ยำมั่วๆ เอามาเทสเฉยๆ "ชั่ ว ค ร า ว"
@@ -11,6 +14,11 @@ using Unity.Entities;
 
 public class TimeDebugManager : MonoBehaviour
 {
+    private void Start()
+    {
+        UpdateUI();
+    }
+
     public void SetTimeScale(float timeScale)
     {
         Time.timeScale = timeScale;
@@ -48,5 +56,17 @@ public class TimeDebugManager : MonoBehaviour
     {
         lightVisual.SetActive(!isDebug);
         lightDebug.SetActive(isDebug);
+    }
+
+    [Header("debug UI")] [SerializeField] private Slider hpBar;
+    [SerializeField] private TextMeshProUGUI phaseText, hpText, enemyCountText, timerText, waveText;
+    void UpdateUI()
+    {
+        GameStateManager.Instance.OnPhaseChanged    += phase => phaseText.text = phase.ToString();
+        GameStateManager.Instance.OnHPChanged       += (hp, max) => hpBar.value = hp / max;
+        GameStateManager.Instance.OnHPChanged       += (hp, max) => hpText.text = $"{hp} / {max}";
+        GameStateManager.Instance.OnEnemyCountChanged += (d, t) => enemyCountText.text = $"Enemies: {d}/{t}";
+        GameStateManager.Instance.OnWarmupTick      += t => timerText.text = $"{t:F1}";
+        GameStateManager.Instance.OnWaveChanged     += (w, total) => waveText.text = $"Wave {w+1}/{total}";
     }
 }
