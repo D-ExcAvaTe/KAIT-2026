@@ -14,6 +14,25 @@ partial struct BoidSpawnerSystem : ISystem
     {
         _random = Random.CreateFromIndex(12345u);
         state.RequireForUpdate<BoidSpawner>();
+        state.RequireForUpdate<BoidConfig>();
+
+        CreateConfigSingleton(ref state);
+    }
+
+    [BurstCompile]
+    private void CreateConfigSingleton(ref SystemState state)
+    {
+        var ecb = new EntityCommandBuffer();
+        foreach (var (config, entity) in SystemAPI.Query<RefRO<BoidConfig>>().WithEntityAccess())
+        {
+            if (SystemAPI.HasSingleton<BoidConfig>())
+            {
+                ecb.DestroyEntity(entity);
+                continue;
+            }
+            
+            state.EntityManager.CreateSingleton(config.ValueRO);
+        }
     }
 
     [BurstCompile]
