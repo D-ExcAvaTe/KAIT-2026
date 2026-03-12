@@ -13,26 +13,28 @@ partial struct BoidSteeringSystem : ISystem
     {
         state.RequireForUpdate<GridData>();
         state.RequireForUpdate<FlowFieldData>();
+        state.RequireForUpdate<BoidConfig>();
     }
     [BurstCompile]
     public void OnUpdate(ref SystemState state)
     {
-        if (!SystemAPI.TryGetSingleton<SpatialHashData>(out SpatialHashData hashData))
+        if (!SystemAPI.TryGetSingleton(out SpatialHashData hashData))
             return;
-
         
         //ff thing
         GridData data = SystemAPI.GetSingleton<GridData>();
         FlowFieldData flowField = SystemAPI.GetSingleton<FlowFieldData>();
+        BoidConfig boidConfig = SystemAPI.GetSingleton<BoidConfig>();
         
         new BoidMoveJob
         {
-            deltaTime   = SystemAPI.Time.DeltaTime,
             hashMap     = hashData.hashMap,
             obstacleMap = hashData.obstacleMap,
+            FlowField   = flowField,
+            GridData    = data,
+            Config      = boidConfig,
+            deltaTime   = SystemAPI.Time.DeltaTime,
             cellSize    = hashData.cellSize,
-            FlowField =  flowField,
-            GridData = data
         }.ScheduleParallel(state.Dependency).Complete();
         
     }
@@ -68,13 +70,15 @@ public struct FlowFieldResult
 [BurstCompile]
 public unsafe partial struct BoidMoveJob : IJobEntity
 {
-    public float deltaTime;
     [ReadOnly] public NativeParallelMultiHashMap<long, BoidGridData> hashMap;
     [ReadOnly] public NativeParallelMultiHashMap<long, ObstacleGridData> obstacleMap;
-    public float cellSize;
     
     [ReadOnly] public GridData GridData;
     [ReadOnly] public FlowFieldData FlowField;
+    [ReadOnly] public BoidConfig Config;
+    
+    public float cellSize;
+    public float deltaTime;
     
     public void Execute(Entity entity, ref LocalTransform localTransform, ref BoidData boidData)
     {
@@ -115,12 +119,12 @@ public unsafe partial struct BoidMoveJob : IJobEntity
 
         if (flocking.hasNeighbors)
         {
-            acceleration += SteerTowards(flocking.separation, boidData) * boidData.separationWeight;
-            acceleration += SteerTowards(flocking.alignment, boidData) * boidData.alignmentWeight;
-            acceleration += SteerTowards(flocking.cohesion, boidData) * boidData.cohesionWeight;
+            acceleration += SteerTowards(flocking.separation, boidData) * Config.separationWeight;
+            acceleration += SteerTowards(flocking.alignment, boidData) * Config.alignmentWeight;
+            acceleration += SteerTowards(flocking.cohesion, boidData) * Config.cohesionWeight;
         }
 
-        acceleration += SteerTowards(ffResult.direction, boidData) * boidData.flowFieldWeight;
+        acceleration += SteerTowards(ffResult.direction, boidData) * Config.flowFieldWeight;
 
         if (math.lengthsq(obsResult.avoidanceForce) > 0.001f)
         {
@@ -131,7 +135,7 @@ public unsafe partial struct BoidMoveJob : IJobEntity
             float3 avoidDir = obsResult.avoidanceForce / avoidMag;
             // Clamp to 1 so multiple nearby walls don't stack beyond full strength
             float avoidStrength = math.min(avoidMag, 1f);
-            acceleration += SteerTowards(avoidDir, boidData) * boidData.avoidanceWeight * avoidStrength;
+            acceleration += SteerTowards(avoidDir, boidData) * Config.avoidanceWeight * avoidStrength;
         }
 
         acceleration.y = 0f;
@@ -148,12 +152,12 @@ public unsafe partial struct BoidMoveJob : IJobEntity
         if (speed < 0.001f)
         {
             // Truly zero velocity — just push forward at minSpeed
-            newVelocity = myForward * boidData.minSpeed;
+            newVelocity = myForward * Config.minSpeed;
         }
         else
         {
             float3 dir = newVelocity / speed;
-            speed = math.clamp(speed, boidData.minSpeed, boidData.maxSpeed);
+            speed = math.clamp(speed, Config.minSpeed, Config.maxSpeed);
             newVelocity = dir * speed;
         }
 
@@ -166,7 +170,7 @@ public unsafe partial struct BoidMoveJob : IJobEntity
             localTransform.Rotation = math.slerp(
                 localTransform.Rotation,
                 quaternion.LookRotationSafe(newVelocity, math.up()),
-                deltaTime * boidData.rotationSpeed);
+                deltaTime * Config.rotationSpeed);
         }
     }
 
@@ -178,9 +182,9 @@ public unsafe partial struct BoidMoveJob : IJobEntity
     private float3 SteerTowards(float3 direction, in BoidData boidData)
     {
         if (math.lengthsq(direction) < 0.001f) return float3.zero;
-        float3 desired = math.normalize(direction) * boidData.maxSpeed;
+        float3 desired = math.normalize(direction) * Config.maxSpeed;
         float3 steer = desired - boidData.velocity;
-        return math.normalizesafe(steer) * math.min(math.length(steer), boidData.maxSteerForce);
+        return math.normalizesafe(steer) * math.min(math.length(steer), Config.maxSteerForce);
     }
 
     // ============================================================
@@ -190,7 +194,7 @@ public unsafe partial struct BoidMoveJob : IJobEntity
     // so they just need to point in the right direction — magnitude is handled there.
     // ============================================================
     private FlockingResult CalculateFlockingForces(
-        Entity entity, float3 myPos, float3 myForward, in BoidData boidData)
+        Entity entity, float3 myPos, float3 myForward, in BoidData boidConfig)
     {
         FlockingResult result = new FlockingResult();
 
@@ -198,8 +202,9 @@ public unsafe partial struct BoidMoveJob : IJobEntity
         int flockCount = 0;
         float3 centerOfMass = float3.zero;
 
-        float sepRadiusSq = boidData.separationRadius * boidData.separationRadius;
-        float flockRadiusSq = boidData.flockingRadius * boidData.flockingRadius;
+        float sepRadiusSq = Config.separationRadius * Config.separationRadius;
+        float flockRadiusSq = Config.flockingRadius * Config.flockingRadius;
+        float fovThreshold = Config.flockingFOVThreshold;
 
         int cellX = (int)math.floor(myPos.x / cellSize);
         int cellZ = (int)math.floor(myPos.z / cellSize);
@@ -217,30 +222,27 @@ public unsafe partial struct BoidMoveJob : IJobEntity
                 {
                     if (otherBoid.entity == entity) continue;
 
-                    float3 toNeighbor = otherBoid.position - myPos;
-                    toNeighbor.y = 0f;
-                    float distanceSq = math.lengthsq(toNeighbor);
+                    float dx = otherBoid.position.x - myPos.x;
+                    float dz = otherBoid.position.z - myPos.z;
+                    float distanceSq = dx * dx + dz * dz;
 
                     if (distanceSq <= 0f || distanceSq >= flockRadiusSq) continue;
 
-                    float distance = math.sqrt(distanceSq);
-                    float3 toNeighborNorm = toNeighbor / distance;
-                    float forwardDot = math.dot(myForward, toNeighborNorm);
+                    bool inSepZone = distanceSq < sepRadiusSq;
+                    
+                    float distanceInv = math.rsqrt(distanceSq);        // finds 1 / distance
+                    float ndx = distanceInv * dx;                      // finds normalized x
+                    float ndz = distanceInv * dz;                      // finds normalized z
 
-                    // ZONE 1: SEPARATION — 360°, close range only
-                    // Accumulate normalized away-vectors (matching reference's avgAvoidanceHeading).
-                    // SteerTowards will normalize the sum, so we just want direction not magnitude.
-                    if (distanceSq < sepRadiusSq)
+                    if (inSepZone)
                     {
-                        result.separation += -toNeighborNorm; // point away from neighbor
+                        result.separation.x -= ndx;
+                        result.separation.z -= ndz;
                         separationCount++;
                     }
-
-                    // ZONE 2: ALIGNMENT & COHESION — FOV cone, medium range
-                    // Alignment: accumulate velocities → average = avg flock heading
-                    // Cohesion:  accumulate positions → average = centre of flockmates
-                    // Both match the reference's compute shader accumulation exactly.
-                    if (forwardDot > boidData.flockingFOVThreshold)
+                    
+                    float forwardDot = myForward.x * ndx + myForward.z * ndz;
+                    if (forwardDot > fovThreshold)
                     {
                         result.alignment += otherBoid.velocity;
                         centerOfMass += otherBoid.position;
@@ -253,16 +255,21 @@ public unsafe partial struct BoidMoveJob : IJobEntity
 
         // Average separation direction
         if (separationCount > 0)
-            result.separation /= separationCount;
+        {
+            float invSep = 1f / separationCount;
+            result.separation.x *= invSep;         // same thing as separation /= separationCount
+            result.separation.z *= invSep;         // but slightly faster
+        }
 
         // Average alignment heading and cohesion pull
         if (flockCount > 0)
         {
-            result.alignment /= flockCount;
-            // Cohesion = vector from me to average flock position (matching reference)
-            centerOfMass /= flockCount;
-            result.cohesion = centerOfMass - myPos;
-            result.cohesion.y = 0f;
+            float invFlock = 1f / flockCount;
+            result.alignment *= invFlock;
+            centerOfMass *= invFlock;
+            
+            result.cohesion.x = centerOfMass.x - myPos.x;
+            result.cohesion.z = centerOfMass.z - myPos.z;
         }
 
         result.hasNeighbors = (separationCount > 0 || flockCount > 0);
@@ -280,7 +287,7 @@ public unsafe partial struct BoidMoveJob : IJobEntity
     // Tier 2 — Proactive steering: smooth push-away before contact.
     // ============================================================
     private ObstacleResult CalculateObstacleInteractions(
-        float3 myPos, float3 myForward, in BoidData boidData)
+        float3 myPos, float3 myForward, in BoidData boidConfig)
     {
         ObstacleResult result = new ObstacleResult();
         float3 myPosFlat = new float3(myPos.x, 0f, myPos.z);
@@ -392,7 +399,7 @@ public unsafe partial struct BoidMoveJob : IJobEntity
                     // ── TIER 2: PROACTIVE STEERING ────────────────────────────────
                     // Smooth push-away that ramps from 0 (far) to 1 (touching surface).
                     // Always fires in range — no "facing" gate (that caused oscillation).
-                    float avoidDist = boidRadius + boidData.obstaclePerceptionRadius;
+                    float avoidDist = boidRadius + Config.obstaclePerceptionRadius;
 
                     if (surfaceDist < avoidDist)
                     {

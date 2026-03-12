@@ -1,10 +1,11 @@
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.InputSystem;
-using UnityEngine.Serialization;
 
 public class TargetManager : MonoSyncer<TargetData>
 {
-    [FormerlySerializedAs("targetGO")] [SerializeField] private GameObject m_targetGO;
+    [SerializeField] private GameObject m_targetGO;
+    [SerializeField] private UnityEvent m_onTargetUpdated = new UnityEvent();
 
     private Camera m_camera;
 
@@ -32,6 +33,8 @@ public class TargetManager : MonoSyncer<TargetData>
             // Place the target a little higher off the ground
             m_targetGO.transform.position = new Vector3(worldPos.x, 1f, worldPos.z);
             SyncSingleton();
+
+            m_onTargetUpdated?.Invoke();
         }
     }
 
