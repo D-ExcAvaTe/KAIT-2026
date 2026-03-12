@@ -204,7 +204,6 @@ public unsafe partial struct BoidMoveJob : IJobEntity
 
         float sepRadiusSq = Config.separationRadius * Config.separationRadius;
         float flockRadiusSq = Config.flockingRadius * Config.flockingRadius;
-        float fovThreshold = Config.flockingFOVThreshold;
 
         int cellX = (int)math.floor(myPos.x / cellSize);
         int cellZ = (int)math.floor(myPos.z / cellSize);
@@ -222,27 +221,30 @@ public unsafe partial struct BoidMoveJob : IJobEntity
                 {
                     if (otherBoid.entity == entity) continue;
 
-                    float dx = otherBoid.position.x - myPos.x;
-                    float dz = otherBoid.position.z - myPos.z;
-                    float distanceSq = dx * dx + dz * dz;
+                    float3 toNeighbor = otherBoid.position - myPos;
+                    toNeighbor.y = 0f;
+                    float distanceSq = math.lengthsq(toNeighbor);
 
                     if (distanceSq <= 0f || distanceSq >= flockRadiusSq) continue;
 
-                    bool inSepZone = distanceSq < sepRadiusSq;
-                    
-                    float distanceInv = math.rsqrt(distanceSq);        // finds 1 / distance
-                    float ndx = distanceInv * dx;                      // finds normalized x
-                    float ndz = distanceInv * dz;                      // finds normalized z
+                    float distance = math.sqrt(distanceSq);
+                    float3 toNeighborNorm = toNeighbor / distance;
+                    float forwardDot = math.dot(myForward, toNeighborNorm);
 
-                    if (inSepZone)
+                    // ZONE 1: SEPARATION — 360°, close range only
+                    // Accumulate normalized away-vectors (matching reference's avgAvoidanceHeading).
+                    // SteerTowards will normalize the sum, so we just want direction not magnitude.
+                    if (distanceSq < sepRadiusSq)
                     {
-                        result.separation.x -= ndx;
-                        result.separation.z -= ndz;
+                        result.separation += -toNeighborNorm; // point away from neighbor
                         separationCount++;
                     }
-                    
-                    float forwardDot = myForward.x * ndx + myForward.z * ndz;
-                    if (forwardDot > fovThreshold)
+
+                    // ZONE 2: ALIGNMENT & COHESION — FOV cone, medium range
+                    // Alignment: accumulate velocities → average = avg flock heading
+                    // Cohesion:  accumulate positions → average = centre of flockmates
+                    // Both match the reference's compute shader accumulation exactly.
+                    if (forwardDot > Config.flockingFOVThreshold)
                     {
                         result.alignment += otherBoid.velocity;
                         centerOfMass += otherBoid.position;
@@ -255,21 +257,16 @@ public unsafe partial struct BoidMoveJob : IJobEntity
 
         // Average separation direction
         if (separationCount > 0)
-        {
-            float invSep = 1f / separationCount;
-            result.separation.x *= invSep;         // same thing as separation /= separationCount
-            result.separation.z *= invSep;         // but slightly faster
-        }
+            result.separation /= separationCount;
 
         // Average alignment heading and cohesion pull
         if (flockCount > 0)
         {
-            float invFlock = 1f / flockCount;
-            result.alignment *= invFlock;
-            centerOfMass *= invFlock;
-            
-            result.cohesion.x = centerOfMass.x - myPos.x;
-            result.cohesion.z = centerOfMass.z - myPos.z;
+            result.alignment /= flockCount;
+            // Cohesion = vector from me to average flock position (matching reference)
+            centerOfMass /= flockCount;
+            result.cohesion = centerOfMass - myPos;
+            result.cohesion.y = 0f;
         }
 
         result.hasNeighbors = (separationCount > 0 || flockCount > 0);
