@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: GridSettings - Benchmark
   m_EditorClassIdentifier: 
   Size:
-    x: 5
-    y: 5
+    x: 100
+    y: 100
   TileSize: 1.5
   ObstacleLayer:
     serializedVersion: 2

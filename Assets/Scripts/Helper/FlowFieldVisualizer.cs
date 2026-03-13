@@ -28,15 +28,15 @@ public class FlowFieldVisualizer : MonoBehaviour
 
     private void Start()
     {
-        m_dataQuery = World.DefaultGameObjectInjectionWorld.EntityManager.CreateEntityQuery(typeof(GridData));
-        m_flowQuery = World.DefaultGameObjectInjectionWorld.EntityManager.CreateEntityQuery(typeof(FlowFieldData));
-
         GetData();
     }
     
     [ContextMenu("GetData")]
     private void GetData()
     {
+        m_dataQuery = World.DefaultGameObjectInjectionWorld.EntityManager.CreateEntityQuery(typeof(GridData));
+        m_flowQuery = World.DefaultGameObjectInjectionWorld.EntityManager.CreateEntityQuery(typeof(FlowFieldData));
+
         m_dataQuery.TryGetSingleton(out m_gridData);
         m_flowQuery.TryGetSingleton(out m_flowFieldData);
     }
