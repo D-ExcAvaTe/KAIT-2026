@@ -1103,7 +1103,7 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
             ""id"": ""b1770238-6fe1-43b5-b40c-053c15ba8291"",
             ""actions"": [
                 {
-                    ""name"": ""PanCamera"",
+                    ""name"": ""Drag"",
                     ""type"": ""Button"",
                     ""id"": ""d20038f0-d254-4673-a5a9-65267416129d"",
                     ""expectedControlType"": """",
@@ -1112,7 +1112,7 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
                     ""initialStateCheck"": false
                 },
                 {
-                    ""name"": ""ToggleDebug"",
+                    ""name"": ""ToggleDebugMode"",
                     ""type"": ""Button"",
                     ""id"": ""c0a92671-923e-4d6c-8f0f-45dcb8faf5c6"",
                     ""expectedControlType"": """",
@@ -1128,53 +1128,17 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
                     ""processors"": """",
                     ""interactions"": """",
                     ""initialStateCheck"": false
-                },
-                {
-                    ""name"": ""PlaceConfirm"",
-                    ""type"": ""Button"",
-                    ""id"": ""dd59f5eb-eaa5-4282-91ff-54d5f2a307dd"",
-                    ""expectedControlType"": """",
-                    ""processors"": """",
-                    ""interactions"": """",
-                    ""initialStateCheck"": false
-                },
-                {
-                    ""name"": ""Cancel"",
-                    ""type"": ""Button"",
-                    ""id"": ""eb593565-45a7-4c82-ad73-8b465b5bc81f"",
-                    ""expectedControlType"": """",
-                    ""processors"": """",
-                    ""interactions"": """",
-                    ""initialStateCheck"": false
-                },
-                {
-                    ""name"": ""ChangeTarget"",
-                    ""type"": ""Button"",
-                    ""id"": ""a9730c23-b21b-4ff3-965c-26d8f6499276"",
-                    ""expectedControlType"": """",
-                    ""processors"": """",
-                    ""interactions"": """",
-                    ""initialStateCheck"": false
-                },
-                {
-                    ""name"": ""Zoom"",
-                    ""type"": ""Value"",
-                    ""id"": ""7c9ca3ee-c497-4b39-9392-bae3535948e5"",
-                    ""expectedControlType"": """",
-                    ""processors"": """",
-                    ""interactions"": """",
-                    ""initialStateCheck"": true
                 }
             ],
             ""bindings"": [
                 {
                     ""name"": """",
                     ""id"": ""1fc1088f-849b-465b-9d8b-13218070e133"",
-                    ""path"": ""<Mouse>/leftButton"",
+                    ""path"": ""<Mouse>/rightButton"",
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": "";Keyboard&Mouse"",
-                    ""action"": ""PanCamera"",
+                    ""action"": ""Drag"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
@@ -1185,62 +1149,18 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": "";Keyboard&Mouse"",
-                    ""action"": ""ToggleDebug"",
+                    ""action"": ""ToggleDebugMode"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 },
                 {
                     ""name"": """",
                     ""id"": ""db437d76-be54-42c6-ab57-336ffb8955bf"",
-                    ""path"": ""<Mouse>/rightButton"",
-                    ""interactions"": """",
-                    ""processors"": """",
-                    ""groups"": "";Keyboard&Mouse"",
-                    ""action"": ""Select"",
-                    ""isComposite"": false,
-                    ""isPartOfComposite"": false
-                },
-                {
-                    ""name"": """",
-                    ""id"": ""3bcb9658-3115-4306-bab6-ded2e0dc9b9d"",
                     ""path"": ""<Mouse>/leftButton"",
                     ""interactions"": """",
                     ""processors"": """",
                     ""groups"": "";Keyboard&Mouse"",
-                    ""action"": ""PlaceConfirm"",
-                    ""isComposite"": false,
-                    ""isPartOfComposite"": false
-                },
-                {
-                    ""name"": """",
-                    ""id"": ""bd118c2f-0d41-425b-a803-b84cfc5b78c2"",
-                    ""path"": ""<Mouse>/rightButton"",
-                    ""interactions"": """",
-                    ""processors"": """",
-                    ""groups"": "";Keyboard&Mouse"",
-                    ""action"": ""Cancel"",
-                    ""isComposite"": false,
-                    ""isPartOfComposite"": false
-                },
-                {
-                    ""name"": """",
-                    ""id"": ""c8aa0536-56c2-4b01-8ca6-fc6864443843"",
-                    ""path"": ""<Mouse>/middleButton"",
-                    ""interactions"": """",
-                    ""processors"": """",
-                    ""groups"": "";Keyboard&Mouse"",
-                    ""action"": ""ChangeTarget"",
-                    ""isComposite"": false,
-                    ""isPartOfComposite"": false
-                },
-                {
-                    ""name"": """",
-                    ""id"": ""33b9d5bd-661a-47ad-8bf7-fd3800276248"",
-                    ""path"": ""<Mouse>/scroll/y"",
-                    ""interactions"": """",
-                    ""processors"": """",
-                    ""groups"": "";Keyboard&Mouse"",
-                    ""action"": ""Zoom"",
+                    ""action"": ""Select"",
                     ""isComposite"": false,
                     ""isPartOfComposite"": false
                 }
@@ -1336,13 +1256,9 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
         m_UI_TrackedDeviceOrientation = m_UI.FindAction("TrackedDeviceOrientation", throwIfNotFound: true);
         // Gameplay
         m_Gameplay = asset.FindActionMap("Gameplay", throwIfNotFound: true);
-        m_Gameplay_PanCamera = m_Gameplay.FindAction("PanCamera", throwIfNotFound: true);
-        m_Gameplay_ToggleDebug = m_Gameplay.FindAction("ToggleDebug", throwIfNotFound: true);
+        m_Gameplay_Drag = m_Gameplay.FindAction("Drag", throwIfNotFound: true);
+        m_Gameplay_ToggleDebugMode = m_Gameplay.FindAction("ToggleDebugMode", throwIfNotFound: true);
         m_Gameplay_Select = m_Gameplay.FindAction("Select", throwIfNotFound: true);
-        m_Gameplay_PlaceConfirm = m_Gameplay.FindAction("PlaceConfirm", throwIfNotFound: true);
-        m_Gameplay_Cancel = m_Gameplay.FindAction("Cancel", throwIfNotFound: true);
-        m_Gameplay_ChangeTarget = m_Gameplay.FindAction("ChangeTarget", throwIfNotFound: true);
-        m_Gameplay_Zoom = m_Gameplay.FindAction("Zoom", throwIfNotFound: true);
     }
 
     ~@InputSystem_Actions()
@@ -1815,13 +1731,9 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
     // Gameplay
     private readonly InputActionMap m_Gameplay;
     private List<IGameplayActions> m_GameplayActionsCallbackInterfaces = new List<IGameplayActions>();
-    private readonly InputAction m_Gameplay_PanCamera;
-    private readonly InputAction m_Gameplay_ToggleDebug;
+    private readonly InputAction m_Gameplay_Drag;
+    private readonly InputAction m_Gameplay_ToggleDebugMode;
     private readonly InputAction m_Gameplay_Select;
-    private readonly InputAction m_Gameplay_PlaceConfirm;
-    private readonly InputAction m_Gameplay_Cancel;
-    private readonly InputAction m_Gameplay_ChangeTarget;
-    private readonly InputAction m_Gameplay_Zoom;
     /// <summary>
     /// Provides access to input actions defined in input action map "Gameplay".
     /// </summary>
@@ -1834,33 +1746,17 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
         /// </summary>
         public GameplayActions(@InputSystem_Actions wrapper) { m_Wrapper = wrapper; }
         /// <summary>
-        /// Provides access to the underlying input action "Gameplay/PanCamera".
+        /// Provides access to the underlying input action "Gameplay/Drag".
         /// </summary>
-        public InputAction @PanCamera => m_Wrapper.m_Gameplay_PanCamera;
+        public InputAction @Drag => m_Wrapper.m_Gameplay_Drag;
         /// <summary>
-        /// Provides access to the underlying input action "Gameplay/ToggleDebug".
+        /// Provides access to the underlying input action "Gameplay/ToggleDebugMode".
         /// </summary>
-        public InputAction @ToggleDebug => m_Wrapper.m_Gameplay_ToggleDebug;
+        public InputAction @ToggleDebugMode => m_Wrapper.m_Gameplay_ToggleDebugMode;
         /// <summary>
         /// Provides access to the underlying input action "Gameplay/Select".
         /// </summary>
         public InputAction @Select => m_Wrapper.m_Gameplay_Select;
-        /// <summary>
-        /// Provides access to the underlying input action "Gameplay/PlaceConfirm".
-        /// </summary>
-        public InputAction @PlaceConfirm => m_Wrapper.m_Gameplay_PlaceConfirm;
-        /// <summary>
-        /// Provides access to the underlying input action "Gameplay/Cancel".
-        /// </summary>
-        public InputAction @Cancel => m_Wrapper.m_Gameplay_Cancel;
-        /// <summary>
-        /// Provides access to the underlying input action "Gameplay/ChangeTarget".
-        /// </summary>
-        public InputAction @ChangeTarget => m_Wrapper.m_Gameplay_ChangeTarget;
-        /// <summary>
-        /// Provides access to the underlying input action "Gameplay/Zoom".
-        /// </summary>
-        public InputAction @Zoom => m_Wrapper.m_Gameplay_Zoom;
         /// <summary>
         /// Provides access to the underlying input action map instance.
         /// </summary>
@@ -1887,27 +1783,15 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
         {
             if (instance == null || m_Wrapper.m_GameplayActionsCallbackInterfaces.Contains(instance)) return;
             m_Wrapper.m_GameplayActionsCallbackInterfaces.Add(instance);
-            @PanCamera.started += instance.OnPanCamera;
-            @PanCamera.performed += instance.OnPanCamera;
-            @PanCamera.canceled += instance.OnPanCamera;
-            @ToggleDebug.started += instance.OnToggleDebug;
-            @ToggleDebug.performed += instance.OnToggleDebug;
-            @ToggleDebug.canceled += instance.OnToggleDebug;
+            @Drag.started += instance.OnDrag;
+            @Drag.performed += instance.OnDrag;
+            @Drag.canceled += instance.OnDrag;
+            @ToggleDebugMode.started += instance.OnToggleDebugMode;
+            @ToggleDebugMode.performed += instance.OnToggleDebugMode;
+            @ToggleDebugMode.canceled += instance.OnToggleDebugMode;
             @Select.started += instance.OnSelect;
             @Select.performed += instance.OnSelect;
             @Select.canceled += instance.OnSelect;
-            @PlaceConfirm.started += instance.OnPlaceConfirm;
-            @PlaceConfirm.performed += instance.OnPlaceConfirm;
-            @PlaceConfirm.canceled += instance.OnPlaceConfirm;
-            @Cancel.started += instance.OnCancel;
-            @Cancel.performed += instance.OnCancel;
-            @Cancel.canceled += instance.OnCancel;
-            @ChangeTarget.started += instance.OnChangeTarget;
-            @ChangeTarget.performed += instance.OnChangeTarget;
-            @ChangeTarget.canceled += instance.OnChangeTarget;
-            @Zoom.started += instance.OnZoom;
-            @Zoom.performed += instance.OnZoom;
-            @Zoom.canceled += instance.OnZoom;
         }
 
         /// <summary>
@@ -1919,27 +1803,15 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
         /// <seealso cref="GameplayActions" />
         private void UnregisterCallbacks(IGameplayActions instance)
         {
-            @PanCamera.started -= instance.OnPanCamera;
-            @PanCamera.performed -= instance.OnPanCamera;
-            @PanCamera.canceled -= instance.OnPanCamera;
-            @ToggleDebug.started -= instance.OnToggleDebug;
-            @ToggleDebug.performed -= instance.OnToggleDebug;
-            @ToggleDebug.canceled -= instance.OnToggleDebug;
+            @Drag.started -= instance.OnDrag;
+            @Drag.performed -= instance.OnDrag;
+            @Drag.canceled -= instance.OnDrag;
+            @ToggleDebugMode.started -= instance.OnToggleDebugMode;
+            @ToggleDebugMode.performed -= instance.OnToggleDebugMode;
+            @ToggleDebugMode.canceled -= instance.OnToggleDebugMode;
             @Select.started -= instance.OnSelect;
             @Select.performed -= instance.OnSelect;
             @Select.canceled -= instance.OnSelect;
-            @PlaceConfirm.started -= instance.OnPlaceConfirm;
-            @PlaceConfirm.performed -= instance.OnPlaceConfirm;
-            @PlaceConfirm.canceled -= instance.OnPlaceConfirm;
-            @Cancel.started -= instance.OnCancel;
-            @Cancel.performed -= instance.OnCancel;
-            @Cancel.canceled -= instance.OnCancel;
-            @ChangeTarget.started -= instance.OnChangeTarget;
-            @ChangeTarget.performed -= instance.OnChangeTarget;
-            @ChangeTarget.canceled -= instance.OnChangeTarget;
-            @Zoom.started -= instance.OnZoom;
-            @Zoom.performed -= instance.OnZoom;
-            @Zoom.canceled -= instance.OnZoom;
         }
 
         /// <summary>
@@ -2202,19 +2074,19 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
     public interface IGameplayActions
     {
         /// <summary>
-        /// Method invoked when associated input action "PanCamera" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// Method invoked when associated input action "Drag" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>
         /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
-        void OnPanCamera(InputAction.CallbackContext context);
+        void OnDrag(InputAction.CallbackContext context);
         /// <summary>
-        /// Method invoked when associated input action "ToggleDebug" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
+        /// Method invoked when associated input action "ToggleDebugMode" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>
         /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
-        void OnToggleDebug(InputAction.CallbackContext context);
+        void OnToggleDebugMode(InputAction.CallbackContext context);
         /// <summary>
         /// Method invoked when associated input action "Select" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
         /// </summary>
@@ -2222,33 +2094,5 @@ public partial class @InputSystem_Actions: IInputActionCollection2, IDisposable
         /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
         /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
         void OnSelect(InputAction.CallbackContext context);
-        /// <summary>
-        /// Method invoked when associated input action "PlaceConfirm" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
-        /// </summary>
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
-        void OnPlaceConfirm(InputAction.CallbackContext context);
-        /// <summary>
-        /// Method invoked when associated input action "Cancel" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
-        /// </summary>
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
-        void OnCancel(InputAction.CallbackContext context);
-        /// <summary>
-        /// Method invoked when associated input action "ChangeTarget" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
-        /// </summary>
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
-        void OnChangeTarget(InputAction.CallbackContext context);
-        /// <summary>
-        /// Method invoked when associated input action "Zoom" is either <see cref="UnityEngine.InputSystem.InputAction.started" />, <see cref="UnityEngine.InputSystem.InputAction.performed" /> or <see cref="UnityEngine.InputSystem.InputAction.canceled" />.
-        /// </summary>
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.started" />
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.performed" />
-        /// <seealso cref="UnityEngine.InputSystem.InputAction.canceled" />
-        void OnZoom(InputAction.CallbackContext context);
     }
 }

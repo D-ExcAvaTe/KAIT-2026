@@ -97,7 +97,7 @@ Material:
     - _BumpScale: 1
     - _CameraFadingEnabled: 1
     - _CameraFarFadeDistance: 10
-    - _CameraNearFadeDistance: 1
+    - _CameraNearFadeDistance: 0
     - _ClearCoatMask: 0
     - _ClearCoatSmoothness: 0
     - _ColorMode: 0
@@ -105,10 +105,10 @@ Material:
     - _Cutoff: 0.5
     - _DetailAlbedoMapScale: 1
     - _DetailNormalMapScale: 1
-    - _DistortionBlend: 0.5
+    - _DistortionBlend: 0.19
     - _DistortionEnabled: 0
-    - _DistortionStrength: 1
-    - _DistortionStrengthScaled: 0.1
+    - _DistortionStrength: 70.53
+    - _DistortionStrengthScaled: 7.053
     - _DstBlend: 10
     - _DstBlendAlpha: 10
     - _EmissionEnabled: 0
@@ -140,7 +140,7 @@ Material:
     m_Colors:
     - _BaseColor: {r: 0.015686272, g: 0.1374766, b: 0.21568628, a: 1}
     - _BaseColorAddSubDiff: {r: 0, g: 0, b: 0, a: 0}
-    - _CameraFadeParams: {r: 1, g: 0.11111111, b: 0, a: 0}
+    - _CameraFadeParams: {r: 0, g: 0.1, b: 0, a: 0}
     - _Color: {r: 0.015686272, g: 0.13747656, b: 0.2156862, a: 1}
     - _ColorAddSubDiff: {r: 0, g: 0, b: 0, a: 0}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}

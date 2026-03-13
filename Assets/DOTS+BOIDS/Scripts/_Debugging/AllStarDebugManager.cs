@@ -12,7 +12,7 @@ using UnityEngine.UI;
 //Class ยำมั่วๆ เอามาเทสเฉยๆ "ชั่ ว ค ร า ว"
 //Class ยำมั่วๆ เอามาเทสเฉยๆ "ชั่ ว ค ร า ว"
 
-public class TimeDebugManager : MonoBehaviour
+public class AllStarDebugManager : MonoBehaviour
 {
     private void Start()
     {
@@ -68,5 +68,11 @@ public class TimeDebugManager : MonoBehaviour
         GameStateManager.Instance.OnEnemyCountChanged += (d, t) => enemyCountText.text = $"Enemies: {d}/{t}";
         GameStateManager.Instance.OnWarmupTick      += t => timerText.text = $"{t:F1}";
         GameStateManager.Instance.OnWaveChanged     += (w, total) => waveText.text = $"Wave {w+1}/{total}";
+    }
+
+    [SerializeField] private TowerConfigSO debugTowerConfig;
+    public void PlaceDebugTower()
+    {
+        TowerPlacementManager.Instance.StartPlacement(debugTowerConfig);
     }
 }

@@ -20,7 +20,7 @@ MonoBehaviour:
   flowFieldWeight: 4.5
   separationRadius: 1
   separationWeight: 8
-  flockingRadius: 6
+  flockingRadius: 3
   alignmentWeight: 5
   cohesionWeight: 2
   obstaclePerceptionRadius: 5

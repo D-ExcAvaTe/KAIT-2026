@@ -5,43 +5,45 @@ using UnityEngine.InputSystem;
 public class CameraDrag : MonoBehaviour
 {
     [Header("References")]
-    [SerializeField] private Camera mainCam;
-    [SerializeField] private Transform camTransform; // child camera
+    [SerializeField] private Camera    mainCam;
+    [SerializeField] private Transform camTransform;
 
     [Header("Zoom Settings")]
     [SerializeField] private float zoomSpeed = 2f;
-    [SerializeField] private float minZoom = -25f;
-    [SerializeField] private float maxZoom = -5f;
+    [SerializeField] private float minZoom   = -25f;
+    [SerializeField] private float maxZoom   = -5f;
 
     [Header("Bounds")]
     [Tooltip("Extra world-unit padding added inside the grid edge before clamping kicks in")]
     [SerializeField] private float boundsPadding = 2f;
 
+    [Header("Follow Mode")]
+    [Tooltip("How quickly the camera lerps toward the followed boid")]
+    [SerializeField] private float followLerpSpeed = 6f;
+
     private Vector3 dragOrigin;
-    private bool isDragging;
+    private bool    isDragging;
+    private Plane   groundPlane = new Plane(Vector3.up, Vector3.zero);
 
-    // Creates an invisible flat surface at Y = 0 to accurately track the mouse in 3D space
-    private Plane groundPlane = new Plane(Vector3.up, Vector3.zero);
-
-    // Grid bounds read once from ECS, updated when grid is created
     private bool  _boundsReady;
     private float _minX, _maxX, _minZ, _maxZ;
 
     private void Awake()
     {
-        if (!mainCam) mainCam = Camera.main;
+        if (!mainCam)      mainCam      = Camera.main;
         if (!camTransform) camTransform = mainCam.transform;
     }
 
-    private void Start()
-    {
-        TryReadGridBounds();
-    }
+    private void Start() { TryReadGridBounds(); }
 
     public void OnDrag(InputAction.CallbackContext context)
     {
         if (context.started)
         {
+            // Any drag breaks follow mode — player wants manual control
+            if (SelectionManager.Instance != null && SelectionManager.Instance.HasFollowTarget)
+                SelectionManager.Instance.Deselect();
+
             isDragging = true;
             dragOrigin = GetMouseGroundPosition();
         }
@@ -53,30 +55,39 @@ public class CameraDrag : MonoBehaviour
 
     private void LateUpdate()
     {
-        HandleDrag();
-        HandleZoom();
-
-        // Retry each frame until GridData is available (ECS baking can lag a frame)
         if (!_boundsReady) TryReadGridBounds();
+
+        var sel = SelectionManager.Instance;
+        if (sel != null && sel.HasFollowTarget)
+            HandleFollow(sel.FollowWorldPosition);
+        else
+            HandleDrag();
+
+        HandleZoom();
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
+    private void HandleFollow(Vector3 targetWorldPos)
+    {
+        isDragging = false;
+        Vector3 goal = new Vector3(targetWorldPos.x, transform.position.y, targetWorldPos.z);
+        if (_boundsReady)
+        {
+            goal.x = Mathf.Clamp(goal.x, _minX, _maxX);
+            goal.z = Mathf.Clamp(goal.z, _minZ, _maxZ);
+        }
+        transform.position = Vector3.Lerp(transform.position, goal, followLerpSpeed * Time.deltaTime);
+    }
 
     private void HandleDrag()
     {
         if (!isDragging) return;
-
-        Vector3 currentPos = GetMouseGroundPosition();
-        Vector3 difference = dragOrigin - currentPos;
-
+        Vector3 difference = dragOrigin - GetMouseGroundPosition();
         Vector3 next = transform.position + difference;
-
         if (_boundsReady)
         {
             next.x = Mathf.Clamp(next.x, _minX, _maxX);
             next.z = Mathf.Clamp(next.z, _minZ, _maxZ);
         }
-
         transform.position = next;
     }
 
@@ -84,11 +95,8 @@ public class CameraDrag : MonoBehaviour
     {
         float scroll = Mouse.current.scroll.ReadValue().y;
         if (Mathf.Abs(scroll) < 0.1f) return;
-
-        float scrollDirection = Mathf.Sign(scroll);
-
         Vector3 localPos = camTransform.localPosition;
-        localPos.y -= scrollDirection * zoomSpeed;
+        localPos.y -= Mathf.Sign(scroll) * zoomSpeed;
         localPos.y  = Mathf.Clamp(localPos.y, minZoom, maxZoom);
         camTransform.localPosition = localPos;
     }
@@ -101,35 +109,21 @@ public class CameraDrag : MonoBehaviour
         return Vector3.zero;
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
-    // Read grid world bounds from the ECS GridData singleton.
-    //
-    // GridHelper.GridToWorld(0,0) = bottom-left, GridToWorld(w,l) = top-right.
-    // The formula (from GridHelper):
-    //   worldX = gridPos.x * tileSize - (gridSize.x * tileSize / 2)
-    // So:
-    //   minX = -(gridSize.x * tileSize / 2)
-    //   maxX =  (gridSize.x * tileSize / 2)    (same for Z)
-    // ─────────────────────────────────────────────────────────────────────────
     private void TryReadGridBounds()
     {
         var world = World.DefaultGameObjectInjectionWorld;
         if (world == null) return;
-
         var em    = world.EntityManager;
         var query = em.CreateEntityQuery(typeof(GridData));
-
         if (!query.HasSingleton<GridData>()) return;
 
-        GridData grid   = query.GetSingleton<GridData>();
-        float halfX     = grid.GridSize.x * grid.TileSize / 2f;
-        float halfZ     = grid.GridSize.y * grid.TileSize / 2f;
-
+        GridData grid = query.GetSingleton<GridData>();
+        float halfX   = grid.GridSize.x * grid.TileSize / 2f;
+        float halfZ   = grid.GridSize.y * grid.TileSize / 2f;
         _minX = -halfX + boundsPadding;
         _maxX =  halfX - boundsPadding;
         _minZ = -halfZ + boundsPadding;
         _maxZ =  halfZ - boundsPadding;
-
         _boundsReady = true;
     }
 }
