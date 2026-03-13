@@ -5924,7 +5924,7 @@ MonoBehaviour:
   maxZoom: 50
   boundsPadding: 2
   followLerpSpeed: 6
-  followOffset: {x: 5, y: 0, z: 0}
+  followOffset: {x: 0, y: 0, z: -5}
 --- !u!1001 &1805534083
 PrefabInstance:
   m_ObjectHideFlags: 0

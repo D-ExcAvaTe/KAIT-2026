@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: TowerConfig
   m_EditorClassIdentifier: 
   TowerTypeId: 0
-  AttackRange: 8
+  AttackRange: 16
   AttackInterval: 0.15
-  ProjectileSpeed: 12
+  ProjectileSpeed: 30
   Damage: 1
   AOERadius: 0
   TowerPrefab: {fileID: 2549161173872794134, guid: 2f073ca04727e4562909b5f90e3cdfef, type: 3}
