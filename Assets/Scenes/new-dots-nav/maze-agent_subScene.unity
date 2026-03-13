@@ -129,7 +129,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 933918035168366283, guid: af4ea0d66514fdc42a1990c856f863d1, type: 3}
       propertyPath: m_shouldDraw
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 933918035168366283, guid: af4ea0d66514fdc42a1990c856f863d1, type: 3}
       propertyPath: m_gridSettings

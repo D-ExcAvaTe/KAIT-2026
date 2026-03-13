@@ -3,26 +3,121 @@ using System.Collections.Generic;
 using System.Linq;
 using Unity.Mathematics;
 using UnityEngine;
+using UnityEngine.UI;
 using Random = UnityEngine.Random;
 
 public class MazeGenerator : MonoBehaviour
 {
     [SerializeField] private GridSettingsSO m_gridSettings;
+    [SerializeField] private bool m_drawGizmos;
+    [SerializeField] private LayerMask m_layerMask;
 
-    private Node[] maze;
+    private Node[] m_maze;
+    private MeshFilter[] m_mazeWallFilters;
+    private GameObject m_mazeWall;
+
+    [ContextMenu("Generate Maze All In One")]
+    private void GenerateMazeAllInOne()
+    {
+        var core = new MazeGeneratorCore(new Vector2Int(m_gridSettings.Size.x, m_gridSettings.Size.y));
+        m_maze = core.GenerateMaze();
+
+        DestroyWalls();
+        ManifestWalls(m_maze, out m_mazeWallFilters);
+        m_mazeWall = MergeWalls(m_mazeWallFilters);
+        m_mazeWall.layer = (int)Mathf.Log(m_layerMask.value, 2);
+    }
 
     [ContextMenu("Generate Maze")]
     private void GenerateMaze()
     {
         var core = new MazeGeneratorCore(new Vector2Int(m_gridSettings.Size.x, m_gridSettings.Size.y));
-        maze = core.GenerateMaze();
+        m_maze = core.GenerateMaze();
+
+        DestroyWalls();
+        ManifestWalls(m_maze, out m_mazeWallFilters);
+    }
+
+    [ContextMenu("Merge Walls")]
+    private void MergeWallsFromTransform()
+    {
+        MeshFilter[] filters = transform.GetComponentsInChildren<MeshFilter>();
+        MergeWalls(filters);
+    }
+
+    private void ManifestWalls(Node[] maze, out MeshFilter[] mazeWallFilters)
+    {
+        mazeWallFilters = new MeshFilter[maze.Length];
+        for(int i = 0; i < maze.Length; i++)
+        {
+            if (maze[i].IsWall)
+            {
+                GameObject wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                wall.transform.parent = transform;
+                
+                wall.transform.position = GridHelper.GridToWorld(maze[i].Position, m_gridSettings);
+                wall.transform.localScale = new Vector3(
+                    m_gridSettings.TileSize * 0.999f,
+                    5,
+                    m_gridSettings.TileSize * 0.999f
+                    );
+                wall.transform.position += Vector3.up * 2f;
+                
+                mazeWallFilters[i] = wall.GetComponent<MeshFilter>();
+            }
+        }
+        
+        mazeWallFilters = mazeWallFilters.Where(x => x != null).ToArray();
+    }
+
+    private GameObject MergeWalls(MeshFilter[] mazeWallFilters)
+    {
+        CombineInstance[] combine = new CombineInstance[mazeWallFilters.Length];
+        Debug.Log($"Merging {mazeWallFilters.Length} walls");
+
+        for (int i = 0; i < mazeWallFilters.Length; i++)
+        {
+            combine[i].mesh = mazeWallFilters[i].sharedMesh;
+            combine[i].transform = mazeWallFilters[i].transform.localToWorldMatrix;
+        }
+
+        GameObject walls = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        MeshFilter mergedFilter = walls.GetComponent<MeshFilter>();
+        MeshCollider mergedCollider = walls.AddComponent<MeshCollider>();
+        BoxCollider boxCollider = walls.GetComponent<BoxCollider>();
+        
+        Mesh mergedMesh = new Mesh();
+        mergedMesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+        
+        mergedMesh.CombineMeshes(combine, true, true);
+        mergedFilter.sharedMesh = mergedMesh;
+        mergedCollider.sharedMesh = mergedMesh;
+
+        DestroyWalls();
+        walls.transform.parent = transform;
+        walls.name = "Walls";
+        DestroyImmediate(boxCollider);
+
+        return walls;
+    }
+
+    [ContextMenu("Destroy Walls")]
+    private void DestroyWalls()
+    {
+        while (transform.childCount > 0)
+        {
+            GameObject wall = transform.GetChild(0).gameObject;
+            DestroyImmediate(wall);
+        }
+        m_mazeWallFilters = null;
     }
 
     private void OnDrawGizmos()
     {
-        if (maze == null) return;
-        if (maze.Length == 0) return;
-        foreach (var node in maze)
+        if (!m_drawGizmos) return;
+        if (m_maze == null) return;
+        if (m_maze.Length == 0) return;
+        foreach (var node in m_maze)
         {
             if (node.IsWall) Gizmos.color = Color.red;
             else Gizmos.color = Color.white;
@@ -59,7 +154,7 @@ public class MazeGeneratorCore
         Vector2Int randPos = gridPositions[Random.Range(0, gridPositions.Length)]; 
         
         DepthFirstSearch(queue, randPos);
-        BreakHardBorder();
+        BreakHardBorder();                    // will have weird borders with even maze sizes without this
         
         return m_nodes.Values.ToArray();
     }
