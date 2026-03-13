@@ -10,18 +10,17 @@ using UnityEngine;
 //
 // TowerPlacementManager looks up by TowerTypeId to find the right entity.
 // ─────────────────────────────────────────────────────────────────────────────
+// ── Registry (unchanged) ──────────────────────────────────────────────────────
 public class TowerPrefabRegistryAuthoring : MonoBehaviour
 {
-    [Tooltip("List every tower SO here. Order doesn't matter — lookup is by TowerTypeId.")]
     public TowerConfigSO[] TowerConfigs;
 
     class Baker : Baker<TowerPrefabRegistryAuthoring>
     {
         public override void Bake(TowerPrefabRegistryAuthoring authoring)
         {
-            Entity registryEntity = GetEntity(TransformUsageFlags.None);
-            var buffer = AddBuffer<TowerPrefabElement>(registryEntity);
-
+            Entity re     = GetEntity(TransformUsageFlags.None);
+            var    buffer = AddBuffer<TowerPrefabElement>(re);
             foreach (var cfg in authoring.TowerConfigs)
             {
                 if (cfg == null || cfg.TowerPrefab == null) continue;

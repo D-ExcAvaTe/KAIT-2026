@@ -127,8 +127,9 @@ partial struct TowerTargetingSystem : ISystem
             // ── 3. Fire projectile ────────────────────────────────────────
             towerData.ValueRW.AttackTimer = towerData.ValueRO.AttackInterval;
 
-            Entity proj = ecb.Instantiate(projPrefab);
-            ecb.SetComponent(proj, LocalTransform.FromPosition(towerPos));
+            Entity proj      = ecb.Instantiate(projPrefab);
+            float3 spawnPos   = towerPos + towerData.ValueRO.SpawnOffset;
+            ecb.SetComponent(proj, LocalTransform.FromPosition(spawnPos));
             ecb.SetComponent(proj, new ProjectileData
             {
                 Speed              = towerData.ValueRO.ProjectileSpeed,

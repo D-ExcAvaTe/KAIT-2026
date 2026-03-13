@@ -2,47 +2,76 @@ using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // SelectionVisualizer
 //
-// Uses Debug.DrawLine / Debug.DrawRay in Update() instead of OnDrawGizmos.
-// Debug.Draw* always shows in the Game View (no Gizmos toggle needed),
-// AND shows in Scene View. Duration = 0 means lines last exactly one frame.
+// Uses GL (OpenGL immediate mode) in OnRenderObject() so lines always appear
+// in the Game View — no Gizmos toggle required. Also visible in Scene View.
+//
+// Attach to any always-alive GameObject in the scene.
 // ─────────────────────────────────────────────────────────────────────────────
 public class SelectionVisualizer : MonoBehaviour
 {
     [Header("Boid Colors")]
-    [SerializeField] private Color m_flockingRingColor   = new Color(1f, 1f, 1f, 0.8f);
-    [SerializeField] private Color m_separationRingColor = new Color(1f, 0.2f, 0.2f, 0.9f);
-    [SerializeField] private Color m_fovConeColor        = new Color(0f, 1f, 1f, 0.9f);
-    [SerializeField] private Color m_neighborColor       = new Color(1f, 1f, 0f, 0.9f);
-    [SerializeField] private Color m_velocityColor       = Color.blue;
+    [SerializeField] private Color m_flockingRingColor   = new Color(1f,  1f,  1f,  0.9f);
+    [SerializeField] private Color m_separationRingColor = new Color(1f,  0.2f,0.2f,0.9f);
+    [SerializeField] private Color m_fovConeColor        = new Color(0f,  1f,  1f,  0.9f);
+    [SerializeField] private Color m_neighborColor       = new Color(1f,  1f,  0f,  0.8f);
+    [SerializeField] private Color m_velocityColor       = new Color(0.3f,0.3f,1f,  1f);
 
     [Header("Tower Colors")]
-    [SerializeField] private Color m_rangeRingColor  = new Color(0.2f, 1f, 0.3f, 0.8f);
-    [SerializeField] private Color m_targetLineColor = new Color(1f, 0.4f, 0.1f, 1f);
+    [SerializeField] private Color m_rangeRingColor  = new Color(0.2f,1f,0.3f,0.9f);
+    [SerializeField] private Color m_targetLineColor = new Color(1f,  0.4f,0.1f,1f);
 
     [Header("Settings")]
     [SerializeField] private int m_circleSegments = 32;
 
+    // ── GL material ───────────────────────────────────────────────────────────
+    private Material _mat;
+
     private EntityManager _em;
     private EntityQuery   _spatialHashQuery;
 
+    // ─────────────────────────────────────────────────────────────────────────
+
     private void Start()
     {
+        // "Hidden/Internal-Colored" is built into every Unity installation.
+        // It draws un-textured colored geometry with alpha blending.
+        var shader = Shader.Find("Hidden/Internal-Colored");
+        _mat = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
+        _mat.SetInt("_SrcBlend", (int)BlendMode.SrcAlpha);
+        _mat.SetInt("_DstBlend", (int)BlendMode.OneMinusSrcAlpha);
+        _mat.SetInt("_Cull",     (int)CullMode.Off);
+        _mat.SetInt("_ZWrite",   0);
+        _mat.SetInt("_ZTest",    (int)CompareFunction.Always); // draw on top of everything
+
         _em               = World.DefaultGameObjectInjectionWorld.EntityManager;
         _spatialHashQuery = _em.CreateEntityQuery(typeof(SpatialHashData));
     }
 
-    private void Update()
+    private void OnDestroy()
+    {
+        if (_mat != null) Destroy(_mat);
+    }
+
+    // OnRenderObject fires after the camera finishes rendering its frame.
+    // Lines drawn here appear directly in the Game View output.
+    private void OnRenderObject()
     {
         if (!Application.isPlaying) return;
         var sel = SelectionManager.Instance;
         if (sel == null || sel.CurrentType == SelectionManager.SelectionType.None) return;
 
+        _mat.SetPass(0);
+        GL.PushMatrix();
+
         if      (sel.CurrentType == SelectionManager.SelectionType.Boid)  DrawBoid(sel);
         else if (sel.CurrentType == SelectionManager.SelectionType.Tower) DrawTower(sel);
+
+        GL.PopMatrix();
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -64,7 +93,7 @@ public class SelectionVisualizer : MonoBehaviour
         DrawCircleXZ(pos, config.flockingRadius,   m_flockingRingColor);
         DrawCircleXZ(pos, config.separationRadius, m_separationRingColor);
         DrawFOVCone(pos, forward, config.flockingFOVThreshold, config.flockingRadius);
-        Debug.DrawRay(pos, forward * 1.5f, m_velocityColor);
+        DrawLine(pos, pos + forward * 1.5f, m_velocityColor);
         DrawNeighborLines(pos, config.flockingRadius);
     }
 
@@ -81,39 +110,35 @@ public class SelectionVisualizer : MonoBehaviour
         for (int j = -1; j <= 1; j++)
         {
             long key = SpatialHash.Key(cellX + i, cellZ + j);
-            if (!hashData.hashMap.TryGetFirstValue(key, out BoidGridData neighbor, out var it))
-                continue;
+            if (!hashData.hashMap.TryGetFirstValue(key, out BoidGridData nb, out var it)) continue;
             do
             {
-                float3 d = new float3(origin.x, 0, origin.z) - new float3(neighbor.position.x, 0, neighbor.position.z);
+                float3 d = new float3(origin.x, 0, origin.z) -
+                           new float3(nb.position.x, 0, nb.position.z);
                 if (math.lengthsq(d) < radiusSq)
-                    Debug.DrawLine(origin, neighbor.position, m_neighborColor);
+                    DrawLine(origin, nb.position, m_neighborColor);
             }
-            while (hashData.hashMap.TryGetNextValue(out neighbor, ref it));
+            while (hashData.hashMap.TryGetNextValue(out nb, ref it));
         }
     }
 
     private void DrawFOVCone(Vector3 origin, Vector3 forward, float fovThreshold, float length)
     {
-        // fovThreshold = cos(halfAngle), so halfAngle = acos(threshold)
-        float halfAngle = Mathf.Acos(fovThreshold) * Mathf.Rad2Deg;
-        Quaternion leftRot  = Quaternion.AngleAxis(-halfAngle, Vector3.up);
-        Quaternion rightRot = Quaternion.AngleAxis( halfAngle, Vector3.up);
+        float      halfAngle = Mathf.Acos(fovThreshold) * Mathf.Rad2Deg;
+        Quaternion leftRot   = Quaternion.AngleAxis(-halfAngle, Vector3.up);
+        Quaternion rightRot  = Quaternion.AngleAxis( halfAngle, Vector3.up);
 
-        Vector3 leftEdge  = leftRot  * forward;
-        Vector3 rightEdge = rightRot * forward;
-        Debug.DrawRay(origin, leftEdge  * length, m_fovConeColor);
-        Debug.DrawRay(origin, rightEdge * length, m_fovConeColor);
+        DrawLine(origin, origin + leftRot  * forward * length, m_fovConeColor);
+        DrawLine(origin, origin + rightRot * forward * length, m_fovConeColor);
 
-        // Arc across the cone tip
-        int   steps     = 16;
-        float stepAngle = halfAngle * 2f / steps;
-        Vector3 prev    = origin + leftEdge * length;
+        int     steps     = 16;
+        float   stepAngle = halfAngle * 2f / steps;
+        Vector3 prev      = origin + leftRot * forward * length;
         for (int i = 1; i <= steps; i++)
         {
             Quaternion r   = Quaternion.AngleAxis(-halfAngle + stepAngle * i, Vector3.up);
             Vector3    cur = origin + (r * forward) * length;
-            Debug.DrawLine(prev, cur, m_fovConeColor);
+            DrawLine(prev, cur, m_fovConeColor);
             prev = cur;
         }
     }
@@ -133,24 +158,38 @@ public class SelectionVisualizer : MonoBehaviour
 
         if (data.TargetEntity != Entity.Null && _em.Exists(data.TargetEntity))
         {
-            Vector3 targetPos = _em.GetComponentData<LocalTransform>(data.TargetEntity).Position;
-            Debug.DrawLine(pos, targetPos, m_targetLineColor);
+            Vector3 tPos = _em.GetComponentData<LocalTransform>(data.TargetEntity).Position;
+            DrawLine(pos, tPos, m_targetLineColor);
         }
     }
 
     // ─────────────────────────────────────────────────────────────────────────
-    // Helpers
+    // GL primitives — each call must be wrapped with _mat.SetPass(0) before use
     // ─────────────────────────────────────────────────────────────────────────
+    private void DrawLine(Vector3 a, Vector3 b, Color color)
+    {
+        GL.Begin(GL.LINES);
+        GL.Color(color);
+        GL.Vertex(a);
+        GL.Vertex(b);
+        GL.End();
+    }
+
     private void DrawCircleXZ(Vector3 center, float radius, Color color)
     {
         float   step = 360f / m_circleSegments;
         Vector3 prev = center + new Vector3(radius, 0f, 0f);
+
+        GL.Begin(GL.LINES);
+        GL.Color(color);
         for (int i = 1; i <= m_circleSegments; i++)
         {
             float   a   = i * step * Mathf.Deg2Rad;
             Vector3 cur = center + new Vector3(Mathf.Cos(a) * radius, 0f, Mathf.Sin(a) * radius);
-            Debug.DrawLine(prev, cur, color);
+            GL.Vertex(prev);
+            GL.Vertex(cur);
             prev = cur;
         }
+        GL.End();
     }
 }

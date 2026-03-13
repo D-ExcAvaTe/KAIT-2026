@@ -12,7 +12,6 @@ public class SelectionManager : MonoBehaviour
 
     public enum SelectionType { None, Boid, Tower }
 
-    // ── Public state ─────────────────────────────────────────────────────────
     public Entity        SelectedEntity      { get; private set; } = Entity.Null;
     public SelectionType CurrentType         { get; private set; } = SelectionType.None;
     public bool          HasFollowTarget     => CurrentType == SelectionType.Boid;
@@ -24,15 +23,13 @@ public class SelectionManager : MonoBehaviour
 
     public event Action<Entity, SelectionType> OnSelectionChanged;
 
-    [Tooltip("Max pixels from entity screen position before click is ignored")]
+    [Tooltip("Max screen-space pixels from entity center to count as a hit")]
     [SerializeField] private float m_pickRadiusPx = 28f;
 
     private EntityManager _em;
     private EntityQuery   _boidQuery;
     private EntityQuery   _towerQuery;
     private Camera        _cam;
-
-    // ─────────────────────────────────────────────────────────────────────────
 
     private void Awake()
     {
@@ -42,29 +39,23 @@ public class SelectionManager : MonoBehaviour
 
     private void Start()
     {
-        _em = World.DefaultGameObjectInjectionWorld.EntityManager;
-
-        // BoidData only — BoidConfig might not be on every boid (e.g. spawned from prefab
-        // that only has BoidAuthoring). Fetch BoidConfig separately after picking.
-        _boidQuery  = _em.CreateEntityQuery(typeof(BoidData), typeof(LocalTransform));
+        _em        = World.DefaultGameObjectInjectionWorld.EntityManager;
+        _boidQuery  = _em.CreateEntityQuery(typeof(BoidData),  typeof(LocalTransform));
         _towerQuery = _em.CreateEntityQuery(typeof(TowerData), typeof(LocalTransform));
         _cam = Camera.main;
     }
 
     private void Update()
     {
-        // ── Poll left click directly — no InputAction subscription ───────────
-        // This is intentionally independent of TargetManager so both can react
-        // to the same click without any ordering or consumption concerns.
-        if (Mouse.current.leftButton.wasPressedThisFrame)
-            HandleClick();
+        // ── RIGHT CLICK → select boid/tower, or cancel placement ─────────
+        if (Mouse.current.rightButton.wasPressedThisFrame)
+            HandleRightClick();
 
-        // ESC or right-click → deselect
-        if (Keyboard.current.escapeKey.wasPressedThisFrame ||
-            Mouse.current.rightButton.wasPressedThisFrame)
+        // ── ESC → deselect ────────────────────────────────────────────────
+        if (Keyboard.current.escapeKey.wasPressedThisFrame)
             Deselect();
 
-        // ── Keep follow + data fresh every frame while something is selected ──
+        // ── Keep cached data fresh every frame ────────────────────────────
         if (HasFollowTarget)
         {
             if (!_em.Exists(SelectedEntity)) { Deselect(); return; }
@@ -77,23 +68,23 @@ public class SelectionManager : MonoBehaviour
             SelectedTowerData = _em.GetComponentData<TowerData>(SelectedEntity);
     }
 
-    private void HandleClick()
+    private void HandleRightClick()
     {
-        // Don't steal clicks during tower placement
+        // Right-click during placement → cancel, don't also try to select
         if (TowerPlacementManager.Instance != null && TowerPlacementManager.Instance.IsPlacing)
+        {
+            TowerPlacementManager.Instance.Cancel();
             return;
+        }
 
         Vector2 mousePos = Mouse.current.position.ReadValue();
 
-        // Try boids first — they're the more interesting selection target
+        // Boids first (moving targets are more interesting to follow)
         if (TryPickEntity(_boidQuery, mousePos, out Entity boidEntity))
         {
             SelectedBoidData = _em.GetComponentData<BoidData>(boidEntity);
-
-            // BoidConfig is optional — fetch only if present
             if (_em.HasComponent<BoidConfig>(boidEntity))
                 SelectedBoidConfig = _em.GetComponentData<BoidConfig>(boidEntity);
-
             Select(boidEntity, SelectionType.Boid);
             return;
         }
@@ -105,14 +96,13 @@ public class SelectionManager : MonoBehaviour
             return;
         }
 
-        // Clicked empty space — do NOT deselect here.
-        // Deselect via ESC or right-click only.
-        // This way clicking ground to move the FlowField target never clears selection.
+        // Right-clicked empty space → deselect
+        Deselect();
     }
 
     public void Deselect()
     {
-        if (CurrentType == SelectionType.None) return; // already clear
+        if (CurrentType == SelectionType.None) return;
         SelectedEntity = Entity.Null;
         CurrentType    = SelectionType.None;
         OnSelectionChanged?.Invoke(Entity.Null, SelectionType.None);
@@ -130,7 +120,6 @@ public class SelectionManager : MonoBehaviour
         {
             Vector3 screenPos = _cam.WorldToScreenPoint(transforms[i].Position);
             if (screenPos.z < 0f) continue;
-
             float d = Vector2.Distance(mouseScreenPos, new Vector2(screenPos.x, screenPos.y));
             if (d < best) { best = d; picked = entities[i]; }
         }
