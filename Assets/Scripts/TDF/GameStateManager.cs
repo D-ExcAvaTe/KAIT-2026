@@ -2,6 +2,15 @@ using System;
 using Unity.Entities;
 using UnityEngine;
 
+public enum GamePhase
+{
+    BeforeStart,
+    Warmup,
+    Wave,
+    Victory,
+    GameOver
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // GameStateManager — MonoBehaviour singleton
 //

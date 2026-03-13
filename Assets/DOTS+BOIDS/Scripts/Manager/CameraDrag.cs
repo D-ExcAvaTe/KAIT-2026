@@ -4,141 +4,132 @@ using UnityEngine.InputSystem;
 
 public class CameraDrag : MonoBehaviour
 {
-    public static CameraDrag Instance { get; private set; }
-
     [Header("References")]
-    [SerializeField] private Camera    mainCam;
-    [SerializeField] private Transform camTransform;
+    [SerializeField] private Camera mainCam;
+    [SerializeField] private Transform camTransform; // child camera
 
-    [Header("Zoom")]
+    [Header("Zoom Settings")]
     [SerializeField] private float zoomSpeed = 2f;
-    [SerializeField] private float minZoom   = -25f;
-    [SerializeField] private float maxZoom   = -5f;
+    [SerializeField] private float minZoom = -25f;
+    [SerializeField] private float maxZoom = -5f;
 
     [Header("Bounds")]
+    [Tooltip("Extra world-unit padding added inside the grid edge before clamping kicks in")]
     [SerializeField] private float boundsPadding = 2f;
 
-    private const float DRAG_THRESHOLD_PX = 5f;
-    private Vector2 _panDownPos;
-    private bool    _panHeld;
-    private bool    _dragActive;
-    private Vector3 _dragOrigin;
+    private Vector3 dragOrigin;
+    private bool isDragging;
 
-    private Plane _groundPlane = new Plane(Vector3.up, Vector3.zero);
+    // Creates an invisible flat surface at Y = 0 to accurately track the mouse in 3D space
+    private Plane groundPlane = new Plane(Vector3.up, Vector3.zero);
+
+    // Grid bounds read once from ECS, updated when grid is created
     private bool  _boundsReady;
     private float _minX, _maxX, _minZ, _maxZ;
 
-    // ─────────────────────────────────────────────────────────────────────────
-
     private void Awake()
     {
-        Instance = this;
-        if (!mainCam)      mainCam      = Camera.main;
+        if (!mainCam) mainCam = Camera.main;
         if (!camTransform) camTransform = mainCam.transform;
     }
 
     private void Start()
     {
         TryReadGridBounds();
-
-        InputManager.Instance.PanCamera.started  += OnPanCamera;
-        InputManager.Instance.PanCamera.canceled += OnPanCamera;
-        InputManager.Instance.Zoom.performed     += OnZoom;
     }
 
-    private void OnDestroy()
-    {
-        if (InputManager.Instance == null) return;
-        InputManager.Instance.PanCamera.started  -= OnPanCamera;
-        InputManager.Instance.PanCamera.canceled -= OnPanCamera;
-        InputManager.Instance.Zoom.performed     -= OnZoom;
-    }
-
-    // ── Callbacks ─────────────────────────────────────────────────────────────
-
-    private void OnPanCamera(InputAction.CallbackContext context)
+    public void OnDrag(InputAction.CallbackContext context)
     {
         if (context.started)
         {
-            _panDownPos = Mouse.current.position.ReadValue();
-            _panHeld    = true;
-            _dragActive = false;
+            isDragging = true;
+            dragOrigin = GetMouseGroundPosition();
         }
         else if (context.canceled)
         {
-            _panHeld    = false;
-            _dragActive = false;
+            isDragging = false;
         }
     }
-
-    private void OnZoom(InputAction.CallbackContext context)
-    {
-        float scroll = context.ReadValue<float>();
-        if (Mathf.Abs(scroll) < 0.1f) return;
-        if (mainCam.orthographic)
-        {
-            float size = mainCam.orthographicSize;
-            size -= Mathf.Sign(scroll) * zoomSpeed;
-            size  = Mathf.Clamp(size, minZoom, maxZoom);
-            mainCam.orthographicSize = size;
-        }
-        else
-        {
-            Vector3 lp = camTransform.localPosition;
-            lp.y -= Mathf.Sign(scroll) * zoomSpeed;
-            lp.y  = Mathf.Clamp(lp.y, minZoom, maxZoom);
-            camTransform.localPosition = lp;
-        }
-    }
-
-    // ── Per-frame ─────────────────────────────────────────────────────────────
 
     private void LateUpdate()
     {
-        if (!_boundsReady) TryReadGridBounds();
-        if (_panHeld) HandlePan();
+        HandleDrag();
+        HandleZoom();
 
+        // Retry each frame until GridData is available (ECS baking can lag a frame)
+        if (!_boundsReady) TryReadGridBounds();
     }
 
-    private void HandlePan()
+    // ─────────────────────────────────────────────────────────────────────────
+
+    private void HandleDrag()
     {
-        Vector2 cur = Mouse.current.position.ReadValue();
+        if (!isDragging) return;
 
-        if (!_dragActive && Vector2.Distance(cur, _panDownPos) > DRAG_THRESHOLD_PX)
-        {
-            _dragActive = true;
-            _dragOrigin = GetMouseGroundPos();
-        }
+        Vector3 currentPos = GetMouseGroundPosition();
+        Vector3 difference = dragOrigin - currentPos;
 
-        if (!_dragActive) return;
+        Vector3 next = transform.position + difference;
 
-        Vector3 diff = _dragOrigin - GetMouseGroundPos();
-        Vector3 next = transform.position + diff;
         if (_boundsReady)
         {
             next.x = Mathf.Clamp(next.x, _minX, _maxX);
             next.z = Mathf.Clamp(next.z, _minZ, _maxZ);
         }
+
         transform.position = next;
     }
 
-    private Vector3 GetMouseGroundPos()
+    private void HandleZoom()
     {
-        Ray ray = mainCam.ScreenPointToRay(Mouse.current.position.ReadValue());
-        return _groundPlane.Raycast(ray, out float d) ? ray.GetPoint(d) : transform.position;
+        float scroll = Mouse.current.scroll.ReadValue().y;
+        if (Mathf.Abs(scroll) < 0.1f) return;
+
+        float scrollDirection = Mathf.Sign(scroll);
+
+        Vector3 localPos = camTransform.localPosition;
+        localPos.y -= scrollDirection * zoomSpeed;
+        localPos.y  = Mathf.Clamp(localPos.y, minZoom, maxZoom);
+        camTransform.localPosition = localPos;
     }
 
+    private Vector3 GetMouseGroundPosition()
+    {
+        Ray ray = mainCam.ScreenPointToRay(Mouse.current.position.ReadValue());
+        if (groundPlane.Raycast(ray, out float distance))
+            return ray.GetPoint(distance);
+        return Vector3.zero;
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // Read grid world bounds from the ECS GridData singleton.
+    //
+    // GridHelper.GridToWorld(0,0) = bottom-left, GridToWorld(w,l) = top-right.
+    // The formula (from GridHelper):
+    //   worldX = gridPos.x * tileSize - (gridSize.x * tileSize / 2)
+    // So:
+    //   minX = -(gridSize.x * tileSize / 2)
+    //   maxX =  (gridSize.x * tileSize / 2)    (same for Z)
+    // ─────────────────────────────────────────────────────────────────────────
     private void TryReadGridBounds()
     {
         var world = World.DefaultGameObjectInjectionWorld;
         if (world == null) return;
-        var q = world.EntityManager.CreateEntityQuery(typeof(GridData));
-        if (!q.HasSingleton<GridData>()) return;
-        GridData g = q.GetSingleton<GridData>();
-        float hx = g.GridSize.x * g.TileSize / 2f;
-        float hz = g.GridSize.y * g.TileSize / 2f;
-        _minX = -hx + boundsPadding; _maxX = hx - boundsPadding;
-        _minZ = -hz + boundsPadding; _maxZ = hz - boundsPadding;
+
+        var em    = world.EntityManager;
+        var query = em.CreateEntityQuery(typeof(GridData));
+
+        if (!query.HasSingleton<GridData>()) return;
+
+        GridData grid   = query.GetSingleton<GridData>();
+        float halfX     = grid.GridSize.x * grid.TileSize / 2f;
+        float halfZ     = grid.GridSize.y * grid.TileSize / 2f;
+
+        _minX = -halfX + boundsPadding;
+        _maxX =  halfX - boundsPadding;
+        _minZ = -halfZ + boundsPadding;
+        _maxZ =  halfZ - boundsPadding;
+
         _boundsReady = true;
     }
 }
