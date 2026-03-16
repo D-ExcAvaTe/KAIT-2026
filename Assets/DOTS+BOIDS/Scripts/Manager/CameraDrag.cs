@@ -69,16 +69,16 @@ public class CameraDrag : MonoBehaviour
     // ─────────────────────────────────────────────────────────────────────────
     private void HandleMiddleMouse()
     {
-        var middle = Mouse.current.middleButton;
+        var left = Mouse.current.leftButton;
 
-        if (middle.wasPressedThisFrame)
+        if (left.wasPressedThisFrame)
         {
             _middleDownPos    = Mouse.current.position.ReadValue();
             _middleDragActive = false;
             WasDraggingThisRelease = false;
         }
 
-        if (middle.isPressed)
+        if (left.isPressed)
         {
             Vector2 cur = Mouse.current.position.ReadValue();
 
@@ -106,7 +106,7 @@ public class CameraDrag : MonoBehaviour
             }
         }
 
-        if (middle.wasReleasedThisFrame)
+        if (left.wasReleasedThisFrame)
             WasDraggingThisRelease = _middleDragActive;
     }
 
