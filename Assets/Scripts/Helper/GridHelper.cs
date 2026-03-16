@@ -30,12 +30,12 @@ public static class GridHelper
     
     public static float3 GridToWorld(Vector2Int gridPos, GridSettingsSO settings)
     {
-        GridData data = new GridData()
-        {
-            TileSize = settings.TileSize,
-            GridSize = settings.Size,
-        };
-        return GridToWorld(new int2(gridPos.x, gridPos.y), data);
+        return GridToWorld(new int2(gridPos.x, gridPos.y), settings);
+    }
+    
+    public static float3 GridToWorld(Vector2 gridPos, GridSettingsSO settings)
+    {
+        return GridToWorld(new int2((int)gridPos.x, (int)gridPos.y), settings);
     }
 
     public static bool TryWorldToGrid(float3 worldPos, GridData gridData, out int2 gridPos)
