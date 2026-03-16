@@ -3,6 +3,7 @@ using Unity.Collections;
 using Unity.Entities;
 using Unity.Jobs;
 using Unity.Mathematics;
+using Unity.Physics;
 using Unity.Transforms;
 using UnityEngine;
 using UnityEngine.AI;
@@ -18,6 +19,7 @@ partial struct AgentSystem : ISystem
     {
         state.RequireForUpdate<GridData>();
         state.RequireForUpdate<FlowFieldData>();
+        state.RequireForUpdate<BeginSimulationEntityCommandBufferSystem.Singleton>();
         // state.RequireForUpdate<BenchmarkConfig>();
     }
 
@@ -27,11 +29,15 @@ partial struct AgentSystem : ISystem
         FlowFieldData flowField = SystemAPI.GetSingleton<FlowFieldData>();
         // BenchmarkConfig config = SystemAPI.GetSingleton<BenchmarkConfig>();
 
+        var ecb = SystemAPI.GetSingleton<BeginSimulationEntityCommandBufferSystem.Singleton>()
+            .CreateCommandBuffer(state.WorldUnmanaged);
+
         var moveAgentFF = new MoveAgentFFJob()
         {
             GridData = data,
             FlowField = flowField,
-            DeltaTime = Time.deltaTime
+            DeltaTime = Time.deltaTime,
+            Ecb = ecb.AsParallelWriter()
         }.ScheduleParallel(state.Dependency);
         
         moveAgentFF.Complete();
@@ -112,12 +118,19 @@ public partial struct MoveAgentFFJob : IJobEntity
     [ReadOnly] public FlowFieldData FlowField;
     [ReadOnly] public float DeltaTime;
     
-    public void Execute(ref LocalTransform transform, ref PathfindingAgent agent)
+    public EntityCommandBuffer.ParallelWriter Ecb;
+    
+    public void Execute(
+        Entity entity, [ChunkIndexInQuery] int chunkIndex, ref PhysicsVelocity velocity, ref LocalTransform transform, ref PathfindingAgent agent)
     {
         if (agent.IsArrived) return;
         if (GridHelper.TryWorldToGrid(transform.Position, GridData, out int2 gridPos))
         {
             if (!GridHelper.IsInsideGrid(gridPos, GridData.GridSize)) return;
+            if (gridPos.Equals(FlowField.Origin))
+            {
+                Ecb.DestroyEntity(chunkIndex, entity);
+            }
             
             agent.CurrentGridPosition = gridPos;
             
@@ -127,15 +140,12 @@ public partial struct MoveAgentFFJob : IJobEntity
                 agent.IsAligned = true;
             }
             
-            float3 dir = FlowField.Flow.SafeRead(gridPos);
-            // if (dir.Equals(new float3(0, 0, 0)))
-            // {
-            //     agent.IsArrived = true;
-            //     transform.Position = GridHelper.GridToWorld(gridPos, GridData);
-            //     return;
-            // }
+            float3 desired = FlowField.Flow.SafeRead(gridPos) * agent.Speed;
+            float3 steerForce = math.normalize(desired - agent.Velocity) * agent.SteeringForce;
+            float3 newVelocity = agent.Velocity + steerForce * DeltaTime;
 
-            transform.Position += dir * agent.Speed * DeltaTime;
+            velocity.Linear = newVelocity;
+            agent.Velocity = newVelocity;
         }
         
     }

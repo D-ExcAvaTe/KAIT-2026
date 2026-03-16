@@ -59,7 +59,7 @@ partial struct FlowFieldSystem : ISystem
         
         if (GridHelper.TryWorldToGrid(target.Position, gridData, out int2 gridPos))
         {
-            FlowFieldData flowField = new FlowFieldData(gridData.TileCount);
+            FlowFieldData flowField = new FlowFieldData(gridData.TileCount, origin: gridPos);
             var createCostFieldJob = new CreateCostFieldJob()
             {
                 PhysicsWorld = physicsWorld,
