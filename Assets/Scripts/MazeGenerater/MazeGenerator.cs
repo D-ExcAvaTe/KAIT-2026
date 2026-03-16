@@ -58,10 +58,10 @@ public class MazeGenerator : MonoBehaviour
                 wall.transform.position = GridHelper.GridToWorld(maze[i].Position, m_gridSettings);
                 wall.transform.localScale = new Vector3(
                     m_gridSettings.TileSize * 0.999f,
-                    5,
+                    15,
                     m_gridSettings.TileSize * 0.999f
                     );
-                wall.transform.position += Vector3.up * 2f;
+                wall.transform.position += Vector3.up * 6f;
                 
                 mazeWallFilters[i] = wall.GetComponent<MeshFilter>();
             }

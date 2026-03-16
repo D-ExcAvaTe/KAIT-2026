@@ -207,7 +207,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 03011d55da4e5ac47b1fa272637e98b2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_targetPosition: {x: 49, y: 52}
+  m_targetPosition: {x: 50, y: 50}
   m_gridSettingsSO: {fileID: 11400000, guid: 855eec10a51395f42a38f71b59d178a2, type: 2}
   m_onTargetUpdated:
     m_PersistentCalls:
@@ -322,7 +322,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_gridSettings: {fileID: 11400000, guid: 855eec10a51395f42a38f71b59d178a2, type: 2}
-  m_numOfAgents: 10
+  m_numOfAgents: 500
   m_numOfSpawners: 10
   m_spawnPositions:
   - {x: 69, y: 17}
@@ -422,7 +422,7 @@ Transform:
   m_GameObject: {fileID: 1511101227}
   serializedVersion: 2
   m_LocalRotation: {x: 0.7146983, y: 0.00054267986, z: -0.00053108827, w: 0.69943243}
-  m_LocalPosition: {x: -0.24, y: 45.8926, z: -0.2}
+  m_LocalPosition: {x: -0.24, y: 45.8926, z: -5.7}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
