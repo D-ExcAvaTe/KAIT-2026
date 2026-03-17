@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -17,6 +18,11 @@ public class BenchMarkManager : MonoBehaviour
         
         m_target = GetComponentInChildren<BenchmarkTarget>();
         m_agent  = GetComponentInChildren<BenchmarkAgent>();
+    }
+
+    private void Start()
+    {
+        m_target.UpdateTargetVisual();
     }
 
     private void OnEnable()
