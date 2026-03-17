@@ -1,0 +1,118 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-1749067799112726252
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa6d10c4aac2a4440a141c607b715097, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  random:
+    state: 0
+  guid: 9f1d551e-120b-4060-83a9-45ed9a2da71f
+  layerName: 
+  icon: {fileID: 0}
+  isEnabled: 1
+  layerColor: {r: 1, g: 1, b: 1, a: 1}
+  previewTexture: {fileID: 0}
+  randomSeedOverride: 0
+  customRandomSeed: 0
+  customSeed: 0
+  defaultLayerHeight: 0
+  lockFromPaint: 0
+  foldoutState: 0
+  tileMapModifiers: []
+  showDebugGrid: 0
+  configuration: {fileID: 0}
+  serializedPaintPositions: []
+  serializedWorldPositions: []
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4266a1de7520464db226ba74040127b, type: 3}
+  m_Name: TileWorldCreatorConfiguration
+  m_EditorClassIdentifier: 
+  useParallel: 0
+  width: 50
+  height: 50
+  cellSizeOld: 0
+  cellSize: 1
+  lastCellSize: 1
+  mergePreviewTextures: 0
+  clusterCellSize: 5
+  useGlobalRandomSeed: 1
+  globalRandomSeed: 1
+  currentRandomSeed: 1348784845
+  layerChanged: 1
+  showGizmos: 1
+  showPaintGrid: 0
+  gizmoLayer: {fileID: 0}
+  paintLayer: {fileID: 0}
+  brushSize: 5
+  selectedPaintLayerGuid: 
+  tileMapLayers: []
+  blueprintLayerFolders:
+  - folderName: Root
+    guid: da081ff0-2469-4535-b859-55803e82c661
+    foldoutState: 0
+    assignedBlueprintLayers: []
+    blueprintLayers:
+    - {fileID: 5103299089181906139}
+  buildLayerFolders: []
+  selectedTileMapLayerGuid: 
+  random:
+    state: 0
+  mergeTiles: 1
+  shadowCastingMode: 1
+  objectLayer:
+    serializedVersion: 2
+    m_Bits: 0
+  renderingLayer:
+    serializedVersion: 0
+    m_Bits: 1
+  colliderType: 1
+  tileColliderHeight: 0
+  tileColliderExtrusionHeight: 0
+  invertCollisionWalls: 0
+--- !u!114 &5103299089181906139
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa6d10c4aac2a4440a141c607b715097, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  random:
+    state: 0
+  guid: 789425fc-774d-48e2-b38b-4a15a0e9f3de
+  layerName: 
+  icon: {fileID: 0}
+  isEnabled: 1
+  layerColor: {r: 1, g: 1, b: 1, a: 1}
+  previewTexture: {fileID: 0}
+  randomSeedOverride: 0
+  customRandomSeed: 0
+  customSeed: 0
+  defaultLayerHeight: 0
+  lockFromPaint: 0
+  foldoutState: 0
+  tileMapModifiers: []
+  showDebugGrid: 0
+  configuration: {fileID: 11400000}
+  serializedPaintPositions: []
+  serializedWorldPositions: []
