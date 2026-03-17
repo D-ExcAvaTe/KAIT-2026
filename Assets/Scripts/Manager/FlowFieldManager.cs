@@ -18,7 +18,9 @@ public class FlowFieldManager : MonoBehaviour
     {
         if (!m_entityCache)
         {
-            var query = em.CreateEntityQuery(typeof(FlowFieldGeneratorComponent));
+            var query = new EntityQueryBuilder(Allocator.Temp)
+                .WithPresent<FlowFieldGeneratorComponent>()
+                .Build(em);
             NativeArray<Entity> entity = query.ToEntityArray(Allocator.Temp);
             m_entityCache = true;
             return entity[0];

@@ -43,7 +43,7 @@ partial struct AStarAgentSystem : ISystem
 
             float3 currWaypoint = waypoints[agent.ValueRO.CurrWaypointIndex].Position;
 
-            if (math.lengthsq(transform.ValueRO.Position - currWaypoint) > 0.1f)
+            if (math.lengthsq(transform.ValueRO.Position - currWaypoint) > 1f)
                 MoveTowardsCurrDest(agent, waypoints, transform, physics, SystemAPI.Time.DeltaTime);
             else
             {
@@ -90,9 +90,8 @@ partial struct AStarAgentSystem : ISystem
     {
         float3 currWaypoint = waypoints[agent.ValueRO.CurrWaypointIndex].Position;
         float3 desired = math.normalize(currWaypoint - transform.ValueRO.Position) * agent.ValueRO.Speed;
-        float3 steer = desired - agent.ValueRO.Velocity;
-        float3 acceleration = agent.ValueRO.Velocity + steer * agent.ValueRO.SteeringForce;
-        agent.ValueRW.Velocity = acceleration * deltaTime;
+        float3 steer = math.normalize(desired - agent.ValueRO.Velocity) * agent.ValueRO.SteeringForce;
+        agent.ValueRW.Velocity += steer * deltaTime;
         
         physics.ValueRW.Linear = agent.ValueRW.Velocity;
     }
