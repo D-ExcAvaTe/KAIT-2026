@@ -19,24 +19,19 @@ public class CameraDrag : MonoBehaviour
     [SerializeField] private float boundsPadding = 2f;
 
     [Header("Follow Mode")]
-    [SerializeField] private float  followLerpSpeed = 6f;
-    [Tooltip("World-space offset added to the followed entity position.\n" +
-             "X = right,  Y = up (height above target),  Z = forward")]
+    [SerializeField] private float   followLerpSpeed = 6f;
+    [Tooltip("World-space offset added to the followed entity's position.\nX=right  Y=up  Z=forward")]
     [SerializeField] private Vector3 followOffset = Vector3.zero;
 
-    // ── Middle-mouse drag state ───────────────────────────────────────────────
-    // True on the frame middle button is released AFTER a drag (not a plain click).
-    // TargetManager reads this to know whether to treat the release as a click.
-    public bool WasDraggingThisRelease { get; private set; }
-
     private const float DRAG_THRESHOLD_PX = 5f;
-    private Vector2 _middleDownPos;
-    private bool    _middleDragActive;
+    private Vector2 _panDownPos;
+    private bool    _panHeld;
+    private bool    _dragActive;
     private Vector3 _dragOrigin;
 
-    private Plane  _groundPlane = new Plane(Vector3.up, Vector3.zero);
-    private bool   _boundsReady;
-    private float  _minX, _maxX, _minZ, _maxZ;
+    private Plane _groundPlane = new Plane(Vector3.up, Vector3.zero);
+    private bool  _boundsReady;
+    private float _minX, _maxX, _minZ, _maxZ;
 
     // ─────────────────────────────────────────────────────────────────────────
 
@@ -47,70 +42,87 @@ public class CameraDrag : MonoBehaviour
         if (!camTransform) camTransform = mainCam.transform;
     }
 
-    private void Start() { TryReadGridBounds(); }
+    private void Start()
+    {
+        TryReadGridBounds();
+
+        InputManager.Instance.PanCamera.started  += OnPanCamera;
+        InputManager.Instance.PanCamera.canceled += OnPanCamera;
+        InputManager.Instance.Zoom.performed     += OnZoom;
+    }
+
+    private void OnDestroy()
+    {
+        if (InputManager.Instance == null) return;
+        InputManager.Instance.PanCamera.started  -= OnPanCamera;
+        InputManager.Instance.PanCamera.canceled -= OnPanCamera;
+        InputManager.Instance.Zoom.performed     -= OnZoom;
+    }
+
+    // ── Callbacks ─────────────────────────────────────────────────────────────
+
+    private void OnPanCamera(InputAction.CallbackContext context)
+    {
+        if (context.started)
+        {
+            if (TowerPlacementManager.Instance != null && TowerPlacementManager.Instance.IsPlacing)
+                return;
+            _panDownPos = Mouse.current.position.ReadValue();
+            _panHeld    = true;
+            _dragActive = false;
+        }
+        else if (context.canceled)
+        {
+            _panHeld    = false;
+            _dragActive = false;
+        }
+    }
+
+    private void OnZoom(InputAction.CallbackContext context)
+    {
+        float scroll = context.ReadValue<float>();
+        if (Mathf.Abs(scroll) < 0.1f) return;
+        Vector3 lp = camTransform.localPosition;
+        lp.y -= Mathf.Sign(scroll) * zoomSpeed;
+        lp.y  = Mathf.Clamp(lp.y, minZoom, maxZoom);
+        camTransform.localPosition = lp;
+    }
+
+    // ── Per-frame ─────────────────────────────────────────────────────────────
 
     private void LateUpdate()
     {
         if (!_boundsReady) TryReadGridBounds();
+        if (_panHeld) HandlePan();
 
-        HandleMiddleMouse();
-
-        // Follow mode runs in parallel with — not instead of — drag.
-        // The user can still pan away from the followed target while following.
         var sel = SelectionManager.Instance;
         if (sel != null && sel.HasFollowTarget)
             HandleFollow(sel.FollowWorldPosition);
-
-        HandleZoom();
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
-    // Middle mouse: move threshold determines drag vs click
-    // ─────────────────────────────────────────────────────────────────────────
-    private void HandleMiddleMouse()
+    private void HandlePan()
     {
-        var left = Mouse.current.leftButton;
+        Vector2 cur = Mouse.current.position.ReadValue();
 
-        if (left.wasPressedThisFrame)
+        if (!_dragActive && Vector2.Distance(cur, _panDownPos) > DRAG_THRESHOLD_PX)
         {
-            _middleDownPos    = Mouse.current.position.ReadValue();
-            _middleDragActive = false;
-            WasDraggingThisRelease = false;
+            _dragActive = true;
+            _dragOrigin = GetMouseGroundPos();
+            SelectionManager.Instance?.Deselect();
         }
 
-        if (left.isPressed)
+        if (!_dragActive) return;
+
+        Vector3 diff = _dragOrigin - GetMouseGroundPos();
+        Vector3 next = transform.position + diff;
+        if (_boundsReady)
         {
-            Vector2 cur = Mouse.current.position.ReadValue();
-
-            // Start drag once threshold is crossed
-            if (!_middleDragActive &&
-                Vector2.Distance(cur, _middleDownPos) > DRAG_THRESHOLD_PX)
-            {
-                _middleDragActive = true;
-                _dragOrigin = GetMouseGroundPos();
-
-                // Break follow mode — user is manually panning
-                SelectionManager.Instance?.Deselect();
-            }
-
-            if (_middleDragActive)
-            {
-                Vector3 diff = _dragOrigin - GetMouseGroundPos();
-                Vector3 next = transform.position + diff;
-                if (_boundsReady)
-                {
-                    next.x = Mathf.Clamp(next.x, _minX, _maxX);
-                    next.z = Mathf.Clamp(next.z, _minZ, _maxZ);
-                }
-                transform.position = next;
-            }
+            next.x = Mathf.Clamp(next.x, _minX, _maxX);
+            next.z = Mathf.Clamp(next.z, _minZ, _maxZ);
         }
-
-        if (left.wasReleasedThisFrame)
-            WasDraggingThisRelease = _middleDragActive;
+        transform.position = next;
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
     private void HandleFollow(Vector3 targetWorldPos)
     {
         Vector3 goal = targetWorldPos + followOffset;
@@ -120,16 +132,6 @@ public class CameraDrag : MonoBehaviour
             goal.z = Mathf.Clamp(goal.z, _minZ, _maxZ);
         }
         transform.position = Vector3.Lerp(transform.position, goal, followLerpSpeed * Time.deltaTime);
-    }
-
-    private void HandleZoom()
-    {
-        float scroll = Mouse.current.scroll.ReadValue().y;
-        if (Mathf.Abs(scroll) < 0.1f) return;
-        Vector3 lp = camTransform.localPosition;
-        lp.y -= Mathf.Sign(scroll) * zoomSpeed;
-        lp.y  = Mathf.Clamp(lp.y, minZoom, maxZoom);
-        camTransform.localPosition = lp;
     }
 
     private Vector3 GetMouseGroundPos()

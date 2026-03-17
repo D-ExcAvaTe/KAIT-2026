@@ -31,6 +31,8 @@ public class SelectionManager : MonoBehaviour
     private EntityQuery   _towerQuery;
     private Camera        _cam;
 
+    // ─────────────────────────────────────────────────────────────────────────
+
     private void Awake()
     {
         if (Instance != null) { Destroy(gameObject); return; }
@@ -43,34 +45,23 @@ public class SelectionManager : MonoBehaviour
         _boidQuery  = _em.CreateEntityQuery(typeof(BoidData),  typeof(LocalTransform));
         _towerQuery = _em.CreateEntityQuery(typeof(TowerData), typeof(LocalTransform));
         _cam = Camera.main;
+
+        InputManager.Instance.Select.performed += OnSelect;
+        InputManager.Instance.Cancel.performed += OnCancel;
     }
 
-    private void Update()
+    private void OnDestroy()
     {
-        // ── RIGHT CLICK → select boid/tower, or cancel placement ─────────
-        if (Mouse.current.rightButton.wasPressedThisFrame)
-            HandleRightClick();
-
-        // ── ESC → deselect ────────────────────────────────────────────────
-        if (Keyboard.current.escapeKey.wasPressedThisFrame)
-            Deselect();
-
-        // ── Keep cached data fresh every frame ────────────────────────────
-        if (HasFollowTarget)
-        {
-            if (!_em.Exists(SelectedEntity)) { Deselect(); return; }
-            float3 p = _em.GetComponentData<LocalTransform>(SelectedEntity).Position;
-            FollowWorldPosition = new Vector3(p.x, p.y, p.z);
-            SelectedBoidData    = _em.GetComponentData<BoidData>(SelectedEntity);
-        }
-
-        if (CurrentType == SelectionType.Tower && _em.Exists(SelectedEntity))
-            SelectedTowerData = _em.GetComponentData<TowerData>(SelectedEntity);
+        if (InputManager.Instance == null) return;
+        InputManager.Instance.Select.performed -= OnSelect;
+        InputManager.Instance.Cancel.performed -= OnCancel;
     }
 
-    private void HandleRightClick()
+    // ── Callbacks ─────────────────────────────────────────────────────────────
+
+    private void OnSelect(InputAction.CallbackContext context)
     {
-        // Right-click during placement → cancel, don't also try to select
+        // Right-click during placement → cancel placement only
         if (TowerPlacementManager.Instance != null && TowerPlacementManager.Instance.IsPlacing)
         {
             TowerPlacementManager.Instance.Cancel();
@@ -79,7 +70,6 @@ public class SelectionManager : MonoBehaviour
 
         Vector2 mousePos = Mouse.current.position.ReadValue();
 
-        // Boids first (moving targets are more interesting to follow)
         if (TryPickEntity(_boidQuery, mousePos, out Entity boidEntity))
         {
             SelectedBoidData = _em.GetComponentData<BoidData>(boidEntity);
@@ -96,9 +86,31 @@ public class SelectionManager : MonoBehaviour
             return;
         }
 
-        // Right-clicked empty space → deselect
         Deselect();
     }
+
+    private void OnCancel(InputAction.CallbackContext context)
+    {
+        Deselect();
+    }
+
+    // ── Per-frame ECS refresh ─────────────────────────────────────────────────
+
+    private void Update()
+    {
+        if (HasFollowTarget)
+        {
+            if (!_em.Exists(SelectedEntity)) { Deselect(); return; }
+            float3 p = _em.GetComponentData<LocalTransform>(SelectedEntity).Position;
+            FollowWorldPosition = new Vector3(p.x, p.y, p.z);
+            SelectedBoidData    = _em.GetComponentData<BoidData>(SelectedEntity);
+        }
+
+        if (CurrentType == SelectionType.Tower && _em.Exists(SelectedEntity))
+            SelectedTowerData = _em.GetComponentData<TowerData>(SelectedEntity);
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
 
     public void Deselect()
     {

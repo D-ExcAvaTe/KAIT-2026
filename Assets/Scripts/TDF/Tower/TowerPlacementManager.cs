@@ -6,12 +6,6 @@ using Unity.Transforms;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Controls during placement:
-//   Left click on VALID cell   → place tower, end placement
-//   Left click on INVALID cell → cancel placement
-//   Right click / middle click / ESC / any keyboard key → cancel placement
-// ─────────────────────────────────────────────────────────────────────────────
 public class TowerPlacementManager : MonoBehaviour
 {
     public static TowerPlacementManager Instance { get; private set; }
@@ -52,28 +46,36 @@ public class TowerPlacementManager : MonoBehaviour
         _registryQuery  = _em.CreateEntityQuery(typeof(TowerPrefabElement));
         //_benchmarkQuery = _em.CreateEntityQuery(typeof(BenchmarkConfig));
         _cam            = Camera.main;
+
+        InputManager.Instance.PlaceConfirm.performed += OnPlaceConfirm;
+        InputManager.Instance.Cancel.performed       += OnCancel;
     }
+
+    private void OnDestroy()
+    {
+        if (InputManager.Instance == null) return;
+        InputManager.Instance.PlaceConfirm.performed -= OnPlaceConfirm;
+        InputManager.Instance.Cancel.performed       -= OnCancel;
+    }
+
+    // ── Callbacks ─────────────────────────────────────────────────────────────
+
+    private void OnPlaceConfirm(InputAction.CallbackContext context)
+    {
+        if (!IsPlacing) return;
+        if (!TryPlace()) Cancel(); // invalid cell → auto-cancel
+    }
+
+    private void OnCancel(InputAction.CallbackContext context)
+    {
+        if (IsPlacing) Cancel();
+    }
+
+    // ── Per-frame ─────────────────────────────────────────────────────────────
 
     private void Update()
     {
-        if (!IsPlacing) return;
-
-        UpdateGhost();
-
-        // ── Left click ────────────────────────────────────────────────────
-        if (Mouse.current.leftButton.wasPressedThisFrame)
-        {
-            bool placed = TryPlace();
-            if (!placed) Cancel(); // invalid cell → auto-cancel
-            return;
-        }
-
-        // ── Everything else cancels ───────────────────────────────────────
-        if (Mouse.current.rightButton.wasPressedThisFrame  ||
-            Mouse.current.middleButton.wasPressedThisFrame ||
-            Keyboard.current.escapeKey.wasPressedThisFrame ||
-            Keyboard.current.anyKey.wasPressedThisFrame)
-            Cancel();
+        if (IsPlacing) UpdateGhost();
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -111,9 +113,8 @@ public class TowerPlacementManager : MonoBehaviour
         if (!GetMouseCell(out Vector2Int cell, out Vector3 snapped)) return;
 
         _ghostGO.transform.position = snapped;
-
-        bool   valid = IsValidCell(cell);
-        Material mat = valid ? m_validMaterial : m_invalidMaterial;
+        bool     valid = IsValidCell(cell);
+        Material mat   = valid ? m_validMaterial : m_invalidMaterial;
         if (mat != null)
             foreach (var r in _ghostRenderers) r.sharedMaterial = mat;
     }
@@ -122,7 +123,6 @@ public class TowerPlacementManager : MonoBehaviour
     // Placement
     // ─────────────────────────────────────────────────────────────────────────
 
-    /// <returns>true if placement succeeded, false if cell is invalid</returns>
     private bool TryPlace()
     {
         if (!GetMouseCell(out Vector2Int cell, out Vector3 snapped)) return false;
@@ -138,19 +138,8 @@ public class TowerPlacementManager : MonoBehaviour
         Entity tower = _em.Instantiate(prefab);
         _em.SetComponentData(tower, LocalTransform.FromPosition(
             new float3(snapped.x, snapped.y, snapped.z)));
-
         _occupiedCells.Add(cell);
-
-        // ── Trigger FlowField regeneration ───────────────────────────────
-        // Sets ShouldGenerateFlowField = true on the BenchmarkConfig singleton,
-        // which the FlowFieldSystem reads each frame to know when to rebuild.
-        // if (_benchmarkQuery.HasSingleton<BenchmarkConfig>())
-        // {
-        //     var cfg = _benchmarkQuery.GetSingleton<BenchmarkConfig>();
-        //     cfg.ShouldGenerateFlowField = true;
-        //     _benchmarkQuery.SetSingleton(cfg);
-        // }
-
+        
         Cancel();
         return true;
     }
@@ -163,7 +152,6 @@ public class TowerPlacementManager : MonoBehaviour
     {
         if (!_gridQuery.HasSingleton<GridData>()) return false;
         GridData grid = _gridQuery.GetSingleton<GridData>();
-
         int2 gp = new int2(cell.x, cell.y);
         if (!GridHelper.IsInsideGrid(gp, grid.GridSize)) return false;
 
@@ -189,7 +177,7 @@ public class TowerPlacementManager : MonoBehaviour
         if (!_gridQuery.HasSingleton<GridData>()) return false;
         GridData grid = _gridQuery.GetSingleton<GridData>();
         if (!GridHelper.TryWorldToGrid(new float3(hit.x, hit.y, hit.z), grid, out int2 gp)) return false;
-        cell = new Vector2Int(gp.x, gp.y);
+        cell    = new Vector2Int(gp.x, gp.y);
         float3 s = GridHelper.GridToWorld(gp, grid);
         snapped = new Vector3(s.x, s.y, s.z);
         return true;
