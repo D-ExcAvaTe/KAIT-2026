@@ -101,7 +101,7 @@ GameObject:
   - component: {fileID: 2712942471470611728}
   - component: {fileID: 7473723838294593467}
   m_Layer: 0
-  m_Name: Agent
+  m_Name: FFAgent
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

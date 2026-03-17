@@ -66,10 +66,10 @@ public class FlowFieldVisualizer : MonoBehaviour
     private void DrawPathfindingAgent()
     {
         EntityManager em = World.DefaultGameObjectInjectionWorld.EntityManager;
-        EntityQuery query = em.CreateEntityQuery(typeof(PathfindingAgent), typeof(LocalTransform));
+        EntityQuery query = em.CreateEntityQuery(typeof(FFAgent), typeof(LocalTransform));
         
         NativeArray<LocalTransform> transforms = query.ToComponentDataArray<LocalTransform>(Allocator.Temp);
-        NativeArray<PathfindingAgent> agents = query.ToComponentDataArray<PathfindingAgent>(Allocator.Temp);
+        NativeArray<FFAgent> agents = query.ToComponentDataArray<FFAgent>(Allocator.Temp);
         for (int i = 0; i < transforms.Length; i++)
         {
             Gizmos.color = Color.yellow;

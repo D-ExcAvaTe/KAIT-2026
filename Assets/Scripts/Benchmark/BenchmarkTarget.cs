@@ -16,12 +16,17 @@ public class BenchmarkTarget : MonoSyncer<TargetData>
     protected override TargetData CreateComponentData() => new() { Position = m_targetWorldPosition, };
     public void UpdateTarget(InputAction.CallbackContext _)
     {
+        SyncData();
+        m_onTargetUpdated?.Invoke();
+        
+        UpdateTargetVisual();
+    }
+
+    public void SyncData()
+    {
         m_targetWorldPosition = GridHelper.GridToWorld(
             new int2(m_targetPosition.x, m_targetPosition.y), m_gridSettingsSO);
         SyncSingleton();
-        m_onTargetUpdated?.Invoke();
-
-        UpdateTargetVisual();
     }
 
     public void UpdateTargetVisual()

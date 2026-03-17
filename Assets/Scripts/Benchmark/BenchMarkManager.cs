@@ -22,6 +22,7 @@ public class BenchMarkManager : MonoBehaviour
 
     private void Start()
     {
+        m_target.SyncData();
         m_target.UpdateTargetVisual();
     }
 
