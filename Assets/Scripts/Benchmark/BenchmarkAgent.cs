@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using Unity.Collections;
 using Unity.Entities;
@@ -19,6 +20,7 @@ public class BenchmarkAgent : MonoBehaviour
     [SerializeField] private int m_numOfAgents;
     [SerializeField] private SpawnShape m_spawnShape;
     [SerializeField] private int m_numOfSpawners;
+    [SerializeField] private int m_maxSpawnAttempt = 10;
     [SerializeField] private Vector2Int[] m_spawnPositions;
 
     [Header("Donut Spawn Settings")] 
@@ -47,10 +49,6 @@ public class BenchmarkAgent : MonoBehaviour
                 Rotation = quaternion.identity,
                 Scale = 1f,
             });
-            // em.AddComponentData(instance, new LocalToWorld()
-            // {
-            //     Value = float4x4.identity,
-            // });
         }
     }
 
@@ -69,6 +67,7 @@ public class BenchmarkAgent : MonoBehaviour
                 GenerateRandomSpawnPositions();
                 break;
             case SpawnShape.Donut:
+                CreateDonut();
                 GenerateRandomSpawnDonut();
                 break;
         }
@@ -79,10 +78,24 @@ public class BenchmarkAgent : MonoBehaviour
         m_spawnPositions = new Vector2Int[m_numOfSpawners];
         for (int i = 0; i < m_numOfSpawners; i++)
         {
+            m_spawnPositions[i] = GetUniqueRandomPoint();
+        }
+    }
+
+    private Vector2Int GetUniqueRandomPoint()
+    {
+        for (int i = 0; i < m_maxSpawnAttempt; i++)
+        {
             int x = Random.Range(0, m_gridSettings.Size.x);
             int y = Random.Range(0, m_gridSettings.Size.y);
-            m_spawnPositions[i] = new Vector2Int(x, y);
-        }
+            Vector2Int point = new Vector2Int(x, y);
+            
+            if (!m_spawnPositions.Contains(point))
+            {
+                return point;
+            }
+        } 
+        throw new Exception("Attempt Limit Reached while Generating Spawn Positions");
     }
 
     private void GenerateRandomSpawnDonut()
@@ -90,21 +103,21 @@ public class BenchmarkAgent : MonoBehaviour
         m_spawnPositions = new Vector2Int[m_numOfSpawners];
         for (int i = 0; i < m_numOfSpawners; i++)
         {
-            int x = Random.Range(0, m_gridSettings.Size.x);
-            int y = Random.Range(0, m_gridSettings.Size.y);
-            Vector2 point = new Vector2(x, y);
-            Vector3 worldPoint = GridHelper.GridToWorld(point, m_gridSettings);
-            if (!m_holeBounds.Contains(worldPoint))
+            int attempt = 0;
+            while (attempt < m_maxSpawnAttempt)
             {
-                m_spawnPositions[i] = new Vector2Int(x, y);
-                continue;
+                Vector2Int point = GetUniqueRandomPoint();
+                Vector3 worldPoint = GridHelper.GridToWorld(point, m_gridSettings);
+                
+                if (!m_holeBounds.Contains(worldPoint))
+                {
+                    m_spawnPositions[i] = point;
+                    break;
+                }
+                attempt++;
             }
-            
-            Vector3 closestPointToBound = m_holeBounds.ClosestPoint(worldPoint);
-            Vector3 toClosestEdge = closestPointToBound - worldPoint;
-
-            Vector3 newPoint = toClosestEdge.normalized * Random.Range(toClosestEdge.magnitude, m_donutBounds.size.magnitude);
-            m_spawnPositions[i] = new Vector2Int((int)newPoint.x, (int)newPoint.z);
+            if (attempt == m_maxSpawnAttempt)
+                throw new Exception("Attempt Limit Reached while Generating Spawn Positions Donut");
         }
     }
 
