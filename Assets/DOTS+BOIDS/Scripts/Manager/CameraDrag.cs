@@ -29,7 +29,7 @@ public class CameraDrag : MonoBehaviour
     private bool    _dragActive;
     private Vector3 _dragOrigin;
 
-    private Plane _groundPlane = new Plane(Vector3.up, Vector3.zero);
+    private Plane 1_groundPlane = new Plane(Vector3.up, Vector3.zero);
     private bool  _boundsReady;
     private float _minX, _maxX, _minZ, _maxZ;
 

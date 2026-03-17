@@ -17,6 +17,13 @@ public class AllStarDebugManager : MonoBehaviour
     private void Start()
     {
         UpdateUI();
+        InputManager.Instance.ToggleDebug.performed += OnToggle;
+    }
+
+    private void OnDestroy()
+    {
+        if (InputManager.Instance == null) return;
+        InputManager.Instance.ToggleDebug.performed -= OnToggle;
     }
 
     public void SetTimeScale(float timeScale)

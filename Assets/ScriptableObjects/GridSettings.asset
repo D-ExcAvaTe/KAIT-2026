@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: GridSettings
   m_EditorClassIdentifier: 
   Size:
-    x: 60
-    y: 120
+    x: 62
+    y: 62
   TileSize: 2.5
   ObstacleLayer:
     serializedVersion: 2
