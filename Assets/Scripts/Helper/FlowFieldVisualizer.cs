@@ -87,12 +87,7 @@ public class FlowFieldVisualizer : MonoBehaviour
         
         if (m_drawGridMap)
         {
-            if (!m_gridData.GridPos.IsCreated || !m_flowFieldData.Flow.IsCreated)
-            {
-                GetData();
-                return;
-            }
-            
+            GetData();
             DrawGridMap();
             DrawPathfindingAgent();
         }
