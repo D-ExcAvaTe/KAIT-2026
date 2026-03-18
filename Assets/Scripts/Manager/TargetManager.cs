@@ -5,16 +5,19 @@ using UnityEngine.Serialization;
 
 public class TargetManager : MonoSyncer<TargetData>
 {
-    [FormerlySerializedAs("targetGO")]
     [SerializeField] private GameObject m_targetGO;
     [SerializeField] private UnityEvent m_onTargetUpdated;
 
+    [SerializeField] private Vector3 startingPos;
+    
     private Camera m_camera;
 
     private void Start()
     {
         m_camera = Camera.main;
         InputManager.Instance.ChangeTarget.performed += OnChangeTarget;
+        
+        MoveTarget(startingPos);
     }
 
     private void OnDestroy()
@@ -30,10 +33,16 @@ public class TargetManager : MonoSyncer<TargetData>
 
         if (TryGetMouseWorldPosition(out Vector3 worldPos))
         {
-            m_targetGO.transform.position = new Vector3(worldPos.x, 1f, worldPos.z);
-            SyncSingleton();
-            m_onTargetUpdated?.Invoke();
+            MoveTarget(worldPos);
         }
+    }
+    
+    private void MoveTarget(Vector3 worldPos)
+    {
+        
+        m_targetGO.transform.position = new Vector3(worldPos.x, 1f, worldPos.z);
+        SyncSingleton();
+        m_onTargetUpdated?.Invoke();
     }
 
     private bool TryGetMouseWorldPosition(out Vector3 pos)
