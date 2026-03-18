@@ -12,13 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8a515077f2f534b4a930946265ab7741, type: 3}
   m_Name: test2
   m_EditorClassIdentifier: 
-  TowerTypeId: 0
+  TowerTypeId: 1
   TowerName: Path Tower
   PlacementType: 1
   BuildCost: 50
   PlacementCooldown: 2
-  TowerPrefab: {fileID: 2549161173872794134, guid: 2f073ca04727e4562909b5f90e3cdfef, type: 3}
-  PreviewPrefab: {fileID: 2549161173872794134, guid: 2f073ca04727e4562909b5f90e3cdfef, type: 3}
+  TowerPrefab: {fileID: 2549161173872794134, guid: f02a06f9608064a7f88479dd9845699b, type: 3}
+  PreviewPrefab: {fileID: 2549161173872794134, guid: f02a06f9608064a7f88479dd9845699b, type: 3}
   UISprite: {fileID: 21300000, guid: 45a95c858979c43b99fc7f5561634480, type: 3}
   AttackRange: 5
   AttackInterval: 0.15
