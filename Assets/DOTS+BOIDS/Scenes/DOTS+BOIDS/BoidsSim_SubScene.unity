@@ -1558,6 +1558,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   TowerConfigs:
   - {fileID: 11400000, guid: 9c3cbf788586147f4abce1ed11a170ec, type: 2}
+  - {fileID: 11400000, guid: 2ca43cb41609d41d8857ccc06afd6ee8, type: 2}
+  - {fileID: 11400000, guid: 200504b3a610049aa9418742ba062c0e, type: 2}
 --- !u!1001 &341398114
 PrefabInstance:
   m_ObjectHideFlags: 0
