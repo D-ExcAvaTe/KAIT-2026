@@ -5,6 +5,7 @@ using Unity.Entities;
 using Unity.Jobs;
 using Unity.Mathematics;
 using Unity.Physics;
+using UnityEngine;
 
 [BurstCompile]
 [UpdateInGroup(typeof(FixedStepSimulationSystemGroup))]
@@ -31,8 +32,13 @@ partial struct FlowFieldSystem : ISystem
         // }
         foreach (var (_, entity) in SystemAPI.Query<RefRO<FlowFieldGeneratorComponent>>().WithEntityAccess())
         {
+            double startTime = Time.realtimeSinceStartupAsDouble;
+            
             GenerateFlowField(ref state);
             SystemAPI.SetComponentEnabled<FlowFieldGeneratorComponent>(entity, false);
+            
+            double time = Time.realtimeSinceStartupAsDouble - startTime;
+            Debug.Log($"<color=cyan>FlowField Generated in {time * 1000f} ms</color>");
         }
     }
 
@@ -53,7 +59,7 @@ partial struct FlowFieldSystem : ISystem
         
         if (GridHelper.TryWorldToGrid(target.Position, gridData, out int2 gridPos))
         {
-            FlowFieldData flowField = new FlowFieldData(gridData.TileCount);
+            FlowFieldData flowField = new FlowFieldData(gridData.TileCount, origin: gridPos);
             var createCostFieldJob = new CreateCostFieldJob()
             {
                 PhysicsWorld = physicsWorld,

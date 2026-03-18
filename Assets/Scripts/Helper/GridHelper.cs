@@ -1,5 +1,6 @@
 using Unity.Collections;
 using Unity.Mathematics;
+using UnityEngine;
 
 
 public static class GridHelper
@@ -25,6 +26,16 @@ public static class GridHelper
             GridSize = settings.Size,
         };
         return GridToWorld(gridPos, data);
+    }
+    
+    public static float3 GridToWorld(Vector2Int gridPos, GridSettingsSO settings)
+    {
+        return GridToWorld(new int2(gridPos.x, gridPos.y), settings);
+    }
+    
+    public static float3 GridToWorld(Vector2 gridPos, GridSettingsSO settings)
+    {
+        return GridToWorld(new int2((int)gridPos.x, (int)gridPos.y), settings);
     }
 
     public static bool TryWorldToGrid(float3 worldPos, GridData gridData, out int2 gridPos)

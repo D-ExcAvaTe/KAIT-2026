@@ -28,15 +28,15 @@ public class FlowFieldVisualizer : MonoBehaviour
 
     private void Start()
     {
-        m_dataQuery = World.DefaultGameObjectInjectionWorld.EntityManager.CreateEntityQuery(typeof(GridData));
-        m_flowQuery = World.DefaultGameObjectInjectionWorld.EntityManager.CreateEntityQuery(typeof(FlowFieldData));
-
         GetData();
     }
     
     [ContextMenu("GetData")]
     private void GetData()
     {
+        m_dataQuery = World.DefaultGameObjectInjectionWorld.EntityManager.CreateEntityQuery(typeof(GridData));
+        m_flowQuery = World.DefaultGameObjectInjectionWorld.EntityManager.CreateEntityQuery(typeof(FlowFieldData));
+
         m_dataQuery.TryGetSingleton(out m_gridData);
         m_flowQuery.TryGetSingleton(out m_flowFieldData);
     }
@@ -66,10 +66,10 @@ public class FlowFieldVisualizer : MonoBehaviour
     private void DrawPathfindingAgent()
     {
         EntityManager em = World.DefaultGameObjectInjectionWorld.EntityManager;
-        EntityQuery query = em.CreateEntityQuery(typeof(PathfindingAgent), typeof(LocalTransform));
+        EntityQuery query = em.CreateEntityQuery(typeof(FFAgent), typeof(LocalTransform));
         
         NativeArray<LocalTransform> transforms = query.ToComponentDataArray<LocalTransform>(Allocator.Temp);
-        NativeArray<PathfindingAgent> agents = query.ToComponentDataArray<PathfindingAgent>(Allocator.Temp);
+        NativeArray<FFAgent> agents = query.ToComponentDataArray<FFAgent>(Allocator.Temp);
         for (int i = 0; i < transforms.Length; i++)
         {
             Gizmos.color = Color.yellow;
