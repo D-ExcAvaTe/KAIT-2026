@@ -37,6 +37,9 @@ public class TowerConfigSO : ScriptableObject
     [Tooltip("Ghost preview GO shown during drag-and-drop placement (plain mesh, no ECS)")]
     public GameObject PreviewPrefab;
     
+    [Tooltip("The projectile prefab this tower shoots (must have ProjectileAuthoring)")]
+    public GameObject ProjectilePrefab;
+    
     [Header("Visual")]
     [Tooltip("Sprite shown in tower selection UI")]
     public Sprite UISprite;

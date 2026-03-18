@@ -25,7 +25,13 @@ public class TowerAuthoring : MonoBehaviour
             float3 spawnOffset = authoring.FirePoint != null
                 ? (float3)authoring.FirePoint.localPosition
                 : (float3)authoring.SpawnOffset;
-
+            
+            Entity projectilePrefab = Entity.Null;
+            if (authoring.Config.ProjectilePrefab != null)
+            {
+                projectilePrefab = GetEntity(authoring.Config.ProjectilePrefab, TransformUsageFlags.Dynamic);
+            }
+            
             AddComponent(entity, new TowerData
             {
                 TowerTypeId     = authoring.Config.TowerTypeId,
@@ -35,6 +41,7 @@ public class TowerAuthoring : MonoBehaviour
                 Damage          = authoring.Config.Damage,
                 AOERadius       = authoring.Config.AOERadius,
                 SpawnOffset     = spawnOffset,
+                ProjectilePrefab = projectilePrefab,
                 AttackTimer     = 0f,
                 TargetEntity    = Entity.Null,
             });
@@ -66,7 +73,8 @@ public struct TowerData : IComponentData
     public float ProjectileSpeed;
     public int   Damage;
     public float AOERadius;
-    public float3 SpawnOffset;     // ← new: local-space fire point offset
+    public float3 SpawnOffset;
+    public Entity ProjectilePrefab;
 
     public float  AttackTimer;
     public Entity TargetEntity;
