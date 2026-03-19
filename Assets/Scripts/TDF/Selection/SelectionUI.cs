@@ -26,12 +26,6 @@ namespace TDF.Selection
             canvas.worldCamera = m_camera;
         }
 
-        private void Update()
-        {
-            // Vector3 rotation = Vector3.RotateTowards(transform.eulerAngles, m_camera.transform.forward, 10f, 10f);
-            // transform.eulerAngles = rotation;
-        }
-
         public void Initialize(SelectionUIManager manager, Entity entity)
         {
             m_manager = manager;
