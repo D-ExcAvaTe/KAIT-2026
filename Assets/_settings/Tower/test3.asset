@@ -15,14 +15,15 @@ MonoBehaviour:
   TowerTypeId: 2
   TowerName: Cliff Tower
   PlacementType: 2
-  BuildCost: 50
-  PlacementCooldown: 2
+  BuildCost: 100
+  PlacementCooldown: 5
   TowerPrefab: {fileID: 2549161173872794134, guid: b66c3623b11ef486f9bc68b5d9d3beaa, type: 3}
   PreviewPrefab: {fileID: 2549161173872794134, guid: b66c3623b11ef486f9bc68b5d9d3beaa, type: 3}
+  ProjectilePrefab: {fileID: 3770939059470228216, guid: a8a875b9e172f440fb855910ccf35607, type: 3}
   UISprite: {fileID: 21300000, guid: 45a95c858979c43b99fc7f5561634480, type: 3}
-  AttackRange: 16
-  AttackInterval: 0.15
-  ProjectileSpeed: 30
-  Damage: 1
-  AOERadius: 0
+  AttackRange: 30
+  AttackInterval: 3
+  ProjectileSpeed: 25
+  Damage: 2
+  AOERadius: 3
   Description: A basic defensive tower.

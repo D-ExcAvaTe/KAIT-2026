@@ -3,7 +3,12 @@ guid: 2bcb0c618313d448993c60cdea5a36d9
 ModelImporter:
   serializedVersion: 22200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Elves_tower_map
+    second: {fileID: 2100000, guid: e6a7c1211d4c945c79fde6e0c82a2e10, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

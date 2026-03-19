@@ -15,6 +15,8 @@ public class TowerAuthoring : MonoBehaviour
              "where projectiles spawn. (0,1,0) = 1 unit above the pivot, etc.)")]
     public Vector3 SpawnOffset = new Vector3(0f, 1f, 0f);
 
+    
+    [SerializeField] private int m_hitVFXIndex = -1;
     class Baker : Baker<TowerAuthoring>
     {
         public override void Bake(TowerAuthoring authoring)
@@ -25,7 +27,13 @@ public class TowerAuthoring : MonoBehaviour
             float3 spawnOffset = authoring.FirePoint != null
                 ? (float3)authoring.FirePoint.localPosition
                 : (float3)authoring.SpawnOffset;
-
+            
+            Entity projectilePrefab = Entity.Null;
+            if (authoring.Config.ProjectilePrefab != null)
+            {
+                projectilePrefab = GetEntity(authoring.Config.ProjectilePrefab, TransformUsageFlags.Dynamic);
+            }
+            
             AddComponent(entity, new TowerData
             {
                 TowerTypeId     = authoring.Config.TowerTypeId,
@@ -35,8 +43,10 @@ public class TowerAuthoring : MonoBehaviour
                 Damage          = authoring.Config.Damage,
                 AOERadius       = authoring.Config.AOERadius,
                 SpawnOffset     = spawnOffset,
+                ProjectilePrefab = projectilePrefab,
                 AttackTimer     = 0f,
                 TargetEntity    = Entity.Null,
+                HitVFXIndex = authoring.m_hitVFXIndex,
             });
         }
     }
@@ -66,10 +76,13 @@ public struct TowerData : IComponentData
     public float ProjectileSpeed;
     public int   Damage;
     public float AOERadius;
-    public float3 SpawnOffset;     // ← new: local-space fire point offset
+    public float3 SpawnOffset;
+    public Entity ProjectilePrefab;
 
     public float  AttackTimer;
     public Entity TargetEntity;
+    
+    public int HitVFXIndex;
 }
 
 

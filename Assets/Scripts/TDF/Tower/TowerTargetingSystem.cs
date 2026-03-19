@@ -31,7 +31,7 @@ partial struct TowerTargetingSystem : ISystem
         state.RequireForUpdate<TowerData>();
         state.RequireForUpdate<SpatialHashData>();
 
-        _projectilePrefabQuery = state.GetEntityQuery(typeof(ProjectilePrefabData));
+        //_projectilePrefabQuery = state.GetEntityQuery(typeof(ProjectilePrefabData));
     }
 
     public void OnUpdate(ref SystemState state)
@@ -44,11 +44,6 @@ partial struct TowerTargetingSystem : ISystem
         bool hasFlow  = SystemAPI.TryGetSingleton(out FlowFieldData flowField);
         bool hasGrid  = SystemAPI.TryGetSingleton(out GridData gridData);
         bool hasCosts = hasFlow && hasGrid;
-
-        // Projectile prefab entity
-        Entity projPrefab = Entity.Null;
-        if (_projectilePrefabQuery.HasSingleton<ProjectilePrefabData>())
-            projPrefab = _projectilePrefabQuery.GetSingleton<ProjectilePrefabData>().PrefabEntity;
 
         float dt  = SystemAPI.Time.DeltaTime;
         var   ecb = new EntityCommandBuffer(Allocator.Temp);
@@ -122,6 +117,7 @@ partial struct TowerTargetingSystem : ISystem
             towerData.ValueRW.AttackTimer -= dt;
 
             if (towerData.ValueRO.AttackTimer > 0f || bestEntity == Entity.Null) continue;
+            Entity projPrefab = towerData.ValueRO.ProjectilePrefab;
             if (projPrefab == Entity.Null) continue;
 
             // ── 3. Fire projectile ────────────────────────────────────────
@@ -139,6 +135,7 @@ partial struct TowerTargetingSystem : ISystem
                 SourceTower        = towerEntity,
                 TargetEntity       = bestEntity,
                 LastKnownTargetPos = bestPos,
+                HitVFXIndex = towerData.ValueRO.HitVFXIndex,
             });
         }
 
