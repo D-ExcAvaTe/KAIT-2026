@@ -125,6 +125,7 @@ public class SelectionManager : MonoBehaviour
         picked = Entity.Null;
         float best = m_pickRadiusPx;
 
+        if (query.IsEmpty) return false;
         NativeArray<Entity>         entities   = query.ToEntityArray(Allocator.Temp);
         NativeArray<LocalTransform> transforms = query.ToComponentDataArray<LocalTransform>(Allocator.Temp);
 
@@ -143,6 +144,8 @@ public class SelectionManager : MonoBehaviour
 
     private void Select(Entity entity, SelectionType type)
     {
+        if (entity == SelectedEntity) return;
+        
         SelectedEntity = entity;
         CurrentType    = type;
         OnSelectionChanged?.Invoke(entity, type);
