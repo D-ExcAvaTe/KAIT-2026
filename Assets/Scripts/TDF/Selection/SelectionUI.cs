@@ -16,6 +16,8 @@ namespace TDF.Selection
 
         private List<OptionUI> m_optionsToRelease;
         private Camera m_camera;
+        
+        private EntityManager m_entityManager;
 
         private void Awake()
         {
@@ -33,6 +35,7 @@ namespace TDF.Selection
         public void Initialize(SelectionUIManager manager, Entity entity)
         {
             m_manager = manager;
+            m_entityManager = World.DefaultGameObjectInjectionWorld.EntityManager;
 
             if (m_optionPool == null) CreateOptionPool();
             CreateOptions(entity);
@@ -51,8 +54,7 @@ namespace TDF.Selection
 
         private void CreateOptions(Entity entity)
         {
-            EntityManager em = World.DefaultGameObjectInjectionWorld.EntityManager;
-            DynamicBuffer<SelectOption> options = em.GetBuffer<SelectOption>(entity);
+            DynamicBuffer<SelectOption> options = m_entityManager.GetBuffer<SelectOption>(entity);
             m_optionsToRelease = new List<OptionUI>();
 
             foreach (SelectOption option in options)
@@ -88,6 +90,10 @@ namespace TDF.Selection
         private void Upgrade(Entity entity)
         {
             Debug.Log("Upgrade");
+            TowerData towerData = m_entityManager.GetComponentData<TowerData>(entity);
+            towerData.AttackInterval *= 0.8f;
+            towerData.AttackRange *= 1.2f;
+            m_entityManager.SetComponentData(entity, towerData);
         }
 
         private void Remove(Entity entity)
