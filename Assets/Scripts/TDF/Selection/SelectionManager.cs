@@ -125,10 +125,9 @@ public class SelectionManager : MonoBehaviour
         picked = Entity.Null;
         float best = m_pickRadiusPx;
 
+        if (query.IsEmpty) return false;
         NativeArray<Entity>         entities   = query.ToEntityArray(Allocator.Temp);
         NativeArray<LocalTransform> transforms = query.ToComponentDataArray<LocalTransform>(Allocator.Temp);
-
-        if (entities.Length == 0) return false;
 
         for (int i = 0; i < entities.Length; i++)
         {
