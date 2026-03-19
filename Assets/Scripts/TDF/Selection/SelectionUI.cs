@@ -39,7 +39,11 @@ namespace TDF.Selection
         {
             m_optionPool = new ObjectPool<OptionUI>(
                 createFunc: () => Instantiate(m_optionPrefab, m_optionContainer),
-                actionOnGet: option => option.gameObject.SetActive(true),
+                actionOnGet: option =>
+                {
+                     option.gameObject.SetActive(true);
+                     option.transform.SetAsLastSibling();
+                },
                 actionOnRelease: option => option.gameObject.SetActive(false),
                 defaultCapacity: 5,
                 maxSize: 10
