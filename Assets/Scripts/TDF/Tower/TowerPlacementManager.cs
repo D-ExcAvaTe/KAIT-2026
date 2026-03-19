@@ -1,4 +1,6 @@
+using System.Collections;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -65,7 +67,7 @@ public class TowerPlacementManager : MonoBehaviour
         _placementZoneQuery = _em.CreateEntityQuery(typeof(PlacementZoneData));
         _cam            = Camera.main;
         
-        // ✅ Cache FlowFieldManager reference
+        //  Cache FlowFieldManager reference
         _flowFieldManager = FindObjectOfType<FlowFieldManager>();
         if (_flowFieldManager == null)
             Debug.LogWarning("[TowerPlacement] FlowFieldManager not found - flow field won't update!");
@@ -159,7 +161,7 @@ public class TowerPlacementManager : MonoBehaviour
         if (!GetMouseCell(out Vector2Int cell, out Vector3 snapped)) return false;
         if (!IsValidPlacement(cell, snapped)) return false;
 
-        // ✅ Check cooldown via TowerInventory
+        //  Check cooldown via TowerInventory
         if (TowerInventory.Instance != null && !TowerInventory.Instance.CanPlaceTower(_pendingConfig))
         {
             Debug.Log($"[TowerPlacement] Tower on cooldown!");
@@ -173,28 +175,36 @@ public class TowerPlacementManager : MonoBehaviour
             return false;
         }
 
-        // ✅ Instantiate tower
+        //  Instantiate tower
         Entity tower = _em.Instantiate(prefab);
         _em.SetComponentData(tower, LocalTransform.FromPosition(
             new float3(snapped.x, snapped.y, snapped.z)));
         _occupiedCells.Add(cell);
         
-        // ✅ Add ObstacleData so boids avoid this tower
+        //  Add ObstacleData so boids avoid this tower
         AddTowerObstacle(tower, snapped);
         
-        // ✅ Trigger cooldown
+        //  Trigger cooldown
         if (TowerInventory.Instance != null)
             TowerInventory.Instance.OnTowerPlaced(_pendingConfig);
         
-        // ✅ Regenerate flow field
+        //  Regenerate flow field
+        UpdateFlowField();
+        
+        Cancel();
+        return true;
+    }
+
+    private async void UpdateFlowField()
+    {
+        await Awaitable.NextFrameAsync();
+        
         if (_flowFieldManager != null)
         {
             _flowFieldManager.UpdateFlowField();
             Debug.Log("[TowerPlacement] Flow field regenerated");
         }
         
-        Cancel();
-        return true;
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -219,7 +229,7 @@ public class TowerPlacementManager : MonoBehaviour
             if (ff.Cost.TryGetValue(gp, out byte cost) && cost >= 255) return false;
         }
         
-        // 4. ✅ NEW: Check placement zone restrictions
+        // 4.  NEW: Check placement zone restrictions
         if (!IsInValidPlacementZone(worldPos, _pendingConfig))
         {
             return false;
@@ -309,7 +319,7 @@ public class TowerPlacementManager : MonoBehaviour
     // ─────────────────────────────────────────────────────────────────────────
     
     /// <summary>
-    /// ✅ NEW: Add ObstacleData to tower so boids avoid it
+    ///  NEW: Add ObstacleData to tower so boids avoid it
     /// </summary>
     private void AddTowerObstacle(Entity tower, Vector3 worldPos)
     {
@@ -329,7 +339,7 @@ public class TowerPlacementManager : MonoBehaviour
             bakedPosition = worldPos // Set runtime position
         });
         
-        // ✅ Also add a tag to identify runtime-placed obstacles
+        //  Also add a tag to identify runtime-placed obstacles
         _em.AddComponentData(tower, new RuntimeObstacleTag());
     }
 
