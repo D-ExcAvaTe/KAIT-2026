@@ -2,28 +2,34 @@ using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
 
-// ─────────────────────────────────────────────────────────────────────────────
-// ProjectileAuthoring
-// Attach to the projectile prefab.
-// Most fields are populated at runtime by TowerTargetingSystem when spawning.
-// ─────────────────────────────────────────────────────────────────────────────
+// ═════════════════════════════════════════════════════════════════════════════
+// ProjectileAuthoring - WITH PARTICLE SYSTEM VFX SUPPORT
+//
+// Stores VFX INDEX instead of entity reference
+// VFX is spawned as GameObject (ParticleSystem) at runtime via VFXSpawner
+// ═════════════════════════════════════════════════════════════════════════════
+
 public class ProjectileAuthoring : MonoBehaviour
 {
-    [Tooltip("Fallback speed if not overridden at spawn time")]
-    public float Speed  = 12f;
-    [Tooltip("World-unit radius for hit detection")]
-    public float HitRadius = 0.4f;
+    
+    [Header("Fallback Values (overridden by tower)")]
+    [Tooltip("Default speed if not set by tower")]
+    public float DefaultSpeed = 12f;
+    
+    [Tooltip("Default hit detection radius")]
+    public float DefaultHitRadius = 0.4f;
+    
 
     class Baker : Baker<ProjectileAuthoring>
     {
         public override void Bake(ProjectileAuthoring authoring)
         {
             Entity entity = GetEntity(TransformUsageFlags.Dynamic);
+            
             AddComponent(entity, new ProjectileData
             {
-                Speed     = authoring.Speed,
-                HitRadius = authoring.HitRadius,
-                // Runtime fields are zeroed/null — filled by TowerTargetingSystem
+                Speed        = authoring.DefaultSpeed,
+                HitRadius    = authoring.DefaultHitRadius,
             });
         }
     }
@@ -31,20 +37,17 @@ public class ProjectileAuthoring : MonoBehaviour
 
 /// <summary>
 /// Data on each in-flight projectile.
-/// Written by TowerTargetingSystem at spawn time.
-/// Read + updated every frame by ProjectileSystem.
 /// </summary>
 public struct ProjectileData : IComponentData
 {
     public float  Speed;
     public float  HitRadius;
     public int    Damage;
-    public float  AOERadius;    // 0 = single target
+    public float  AOERadius;
+    
+    public int HitVFXIndex;
 
-    // Who fired this projectile — used to avoid tower-self-harm in AOE (future)
     public Entity SourceTower;
-
-    // Homing target — tracked each frame until hit or target dies
-    public Entity  TargetEntity;
-    public float3  LastKnownTargetPos; // fallback when target is destroyed mid-flight
+    public Entity TargetEntity;
+    public float3 LastKnownTargetPos;
 }

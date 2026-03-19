@@ -205,6 +205,7 @@ MonoBehaviour:
   Config: {fileID: 11400000, guid: 9c3cbf788586147f4abce1ed11a170ec, type: 2}
   FirePoint: {fileID: 8187011415025468593}
   SpawnOffset: {x: 0, y: 1, z: 0}
+  m_hitVFXIndex: 1
 --- !u!114 &-5736796831282246454
 MonoBehaviour:
   m_ObjectHideFlags: 0

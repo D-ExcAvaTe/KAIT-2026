@@ -14,15 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   WarmupDuration: 0.1
   Waves:
+  - EnemyCount: 200
+    SpawnInterval: 0.01
+    EnemyPrefab: {fileID: 8798797074042371008, guid: 7f76577c1bd4042f78e21a2aab113907, type: 3}
+  - EnemyCount: 300
+    SpawnInterval: 0.01
+    EnemyPrefab: {fileID: 8798797074042371008, guid: 7f76577c1bd4042f78e21a2aab113907, type: 3}
   - EnemyCount: 2000
-    SpawnInterval: 0.01
-    EnemyPrefab: {fileID: 8798797074042371008, guid: 7f76577c1bd4042f78e21a2aab113907, type: 3}
-  - EnemyCount: 10
-    SpawnInterval: 1
-    EnemyPrefab: {fileID: 8798797074042371008, guid: 7f76577c1bd4042f78e21a2aab113907, type: 3}
-  - EnemyCount: 50
-    SpawnInterval: 0.01
-    EnemyPrefab: {fileID: 8798797074042371008, guid: 7f76577c1bd4042f78e21a2aab113907, type: 3}
-  - EnemyCount: 100
     SpawnInterval: 0.01
     EnemyPrefab: {fileID: 8798797074042371008, guid: 7f76577c1bd4042f78e21a2aab113907, type: 3}

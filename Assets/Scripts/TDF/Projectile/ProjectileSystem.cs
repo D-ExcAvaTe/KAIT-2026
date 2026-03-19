@@ -2,6 +2,14 @@ using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 using Unity.Transforms;
+using UnityEngine;
+
+// ═════════════════════════════════════════════════════════════════════════════
+// ProjectileSystem - WITH PARTICLE SYSTEM VFX SPAWNING
+//
+// Spawns GameObject ParticleSystem VFX via VFXSpawner on projectile impact
+// VFX auto-destroys after particle lifetime (no pooling needed)
+// ═════════════════════════════════════════════════════════════════════════════
 
 [UpdateAfter(typeof(TowerTargetingSystem))]
 [UpdateBefore(typeof(BoidDeathSystem))]
@@ -22,6 +30,9 @@ partial struct ProjectileSystem : ISystem
         SpatialHashData hashData = hasHash ? _spatialQuery.GetSingleton<SpatialHashData>() : default;
 
         var ecb = new EntityCommandBuffer(Allocator.Temp);
+        
+        // Collect VFX spawn requests
+        var vfxRequests = new NativeList<VFXSpawnRequest>(Allocator.Temp);
 
         foreach (var (proj, transform, projEntity) in
             SystemAPI.Query<RefRW<ProjectileData>, RefRW<LocalTransform>>().WithEntityAccess())
@@ -52,9 +63,6 @@ partial struct ProjectileSystem : ISystem
                 float3 moveDir = math.normalize(dir);
                 float  step    = proj.ValueRO.Speed * dt;
                 transform.ValueRW.Position = myPos + moveDir * step;
-
-                // Rotate the projectile so its forward axis points along travel direction.
-                // math.up() as the up-hint works for arrows flying mostly horizontally.
                 transform.ValueRW.Rotation = quaternion.LookRotationSafe(moveDir, math.up());
             }
 
@@ -77,11 +85,44 @@ partial struct ProjectileSystem : ISystem
                 SystemAPI.SetComponent(proj.ValueRO.TargetEntity, hp);
             }
 
+            // ✅ Queue VFX spawn request
+            if (proj.ValueRO.HitVFXIndex >= 0)
+            {
+                //Debug.Log("proj: "+proj.ValueRO.HitVFXIndex);
+                vfxRequests.Add(new VFXSpawnRequest
+                {
+                    VFXIndex  = proj.ValueRO.HitVFXIndex,
+                    Position  = targetPos,
+                    AOERadius = proj.ValueRO.AOERadius
+                });
+            }
+
             ecb.DestroyEntity(projEntity);
         }
 
         ecb.Playback(state.EntityManager);
         ecb.Dispose();
+        
+        // ✅ Spawn ParticleSystem VFX (main thread only)
+        if (VFXSpawner.Instance != null)
+        {
+            foreach (var request in vfxRequests)
+            {
+                // Scale VFX based on AOE radius
+                float scale = request.AOERadius > 0f 
+                    ? math.max(1f, request.AOERadius * 0.5f) 
+                    : 1f;
+                
+                VFXSpawner.Instance.SpawnVFX(
+                    request.VFXIndex, 
+                    request.Position, 
+                    Quaternion.identity, 
+                    scale
+                );
+            }
+        }
+        
+        vfxRequests.Dispose();
     }
 
     private void ApplyAOEDamage(ref SystemState state, float3 center,
@@ -110,4 +151,11 @@ partial struct ProjectileSystem : ISystem
             while (hashData.hashMap.TryGetNextValue(out boid, ref it));
         }
     }
+}
+
+public struct VFXSpawnRequest
+{
+    public int VFXIndex;
+    public float3 Position;
+    public float AOERadius;
 }

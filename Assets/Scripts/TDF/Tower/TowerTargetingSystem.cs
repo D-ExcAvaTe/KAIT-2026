@@ -135,6 +135,7 @@ partial struct TowerTargetingSystem : ISystem
                 SourceTower        = towerEntity,
                 TargetEntity       = bestEntity,
                 LastKnownTargetPos = bestPos,
+                HitVFXIndex = towerData.ValueRO.HitVFXIndex,
             });
         }
 

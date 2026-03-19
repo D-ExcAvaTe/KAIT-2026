@@ -15,6 +15,8 @@ public class TowerAuthoring : MonoBehaviour
              "where projectiles spawn. (0,1,0) = 1 unit above the pivot, etc.)")]
     public Vector3 SpawnOffset = new Vector3(0f, 1f, 0f);
 
+    
+    [SerializeField] private int m_hitVFXIndex = -1;
     class Baker : Baker<TowerAuthoring>
     {
         public override void Bake(TowerAuthoring authoring)
@@ -44,6 +46,7 @@ public class TowerAuthoring : MonoBehaviour
                 ProjectilePrefab = projectilePrefab,
                 AttackTimer     = 0f,
                 TargetEntity    = Entity.Null,
+                HitVFXIndex = authoring.m_hitVFXIndex,
             });
         }
     }
@@ -78,6 +81,8 @@ public struct TowerData : IComponentData
 
     public float  AttackTimer;
     public Entity TargetEntity;
+    
+    public int HitVFXIndex;
 }
 
 
