@@ -22,9 +22,12 @@ namespace TDF.Selection
         private SelectionUI m_selectionUIInstance;
         private Camera m_camera;
         private Dictionary<OptionType, Sprite> m_optionSpriteDictionary;
+        private LocalTransform m_selectedTransform;
 
         private void Awake()
         {
+            m_camera = Camera.main;
+            
             m_optionSpriteDictionary = new Dictionary<OptionType, Sprite>();
             foreach (var optionSprite in m_optionSprites)
             {
@@ -42,29 +45,26 @@ namespace TDF.Selection
             SelectionManager.Instance.OnSelectionChanged += HandleSelection;
         }
 
+        private void Update()
+        {
+            UpdateUIPosition();
+        }
+
+        
         public Sprite GetOptionSprite(OptionType optionType)
         {
             bool hasOption = m_optionSpriteDictionary.TryGetValue(optionType, out Sprite sprite);
             return hasOption ? sprite : null;
         }
 
-        public void CloseSelectionUI(Entity _)
+        private void UpdateUIPosition()
         {
             if (m_selectionUIInstance == null) return;
-            m_selectionUIInstance.ReleaseOptions();
-            m_selectionUIInstance.gameObject.SetActive(false);
-        }
-
-        private SelectionUI GetSelectionUI()
-        {
-            if (m_selectionUIInstance) 
+            if (m_selectionUIInstance.gameObject.activeSelf)
             {
-                m_selectionUIInstance.gameObject.SetActive(true);
-                return m_selectionUIInstance;
+                m_selectionUIInstance.SetPosition(
+                    m_camera.WorldToScreenPoint(m_selectedTransform.Position));
             }
-            
-            SelectionUI uiInstance = Instantiate(m_selectionUIPrefab, transform);
-            return uiInstance;
         }
         
         private void HandleSelection(Entity entity, SelectionManager.SelectionType type)
@@ -84,10 +84,29 @@ namespace TDF.Selection
             LocalTransform localTransform = em.GetComponentData<LocalTransform>(entity);
             
             SelectionUI uiInstance = GetSelectionUI();
-            uiInstance.transform.position = localTransform.Position;
             uiInstance.Initialize(this, entity);
             
             m_selectionUIInstance = uiInstance;
+            m_selectedTransform = localTransform;
+        }
+
+        private void CloseSelectionUI(Entity _)
+        {
+            if (m_selectionUIInstance == null) return;
+            m_selectionUIInstance.ReleaseOptions();
+            m_selectionUIInstance.gameObject.SetActive(false);
+        }
+
+        private SelectionUI GetSelectionUI()
+        {
+            if (m_selectionUIInstance) 
+            {
+                m_selectionUIInstance.gameObject.SetActive(true);
+                return m_selectionUIInstance;
+            }
+            
+            SelectionUI uiInstance = Instantiate(m_selectionUIPrefab, transform);
+            return uiInstance;
         }
     }
 }

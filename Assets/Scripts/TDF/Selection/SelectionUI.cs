@@ -8,6 +8,7 @@ namespace TDF.Selection
 {
     public class SelectionUI : MonoBehaviour
     {
+        [SerializeField] private Vector3 m_offset = new Vector3(300, 100, 0);
         [SerializeField] private Transform m_optionContainer;
         [SerializeField] private OptionUI m_optionPrefab;
         
@@ -33,6 +34,11 @@ namespace TDF.Selection
 
             if (m_optionPool == null) CreateOptionPool();
             CreateOptions(entity);
+        }
+
+        public void SetPosition(Vector3 position)
+        {
+            m_optionContainer.position = position + m_offset;
         }
 
         private void CreateOptionPool()
