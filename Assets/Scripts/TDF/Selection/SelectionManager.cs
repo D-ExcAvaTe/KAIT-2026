@@ -128,6 +128,8 @@ public class SelectionManager : MonoBehaviour
         NativeArray<Entity>         entities   = query.ToEntityArray(Allocator.Temp);
         NativeArray<LocalTransform> transforms = query.ToComponentDataArray<LocalTransform>(Allocator.Temp);
 
+        if (entities.Length == 0) return false;
+
         for (int i = 0; i < entities.Length; i++)
         {
             Vector3 screenPos = _cam.WorldToScreenPoint(transforms[i].Position);
@@ -143,6 +145,8 @@ public class SelectionManager : MonoBehaviour
 
     private void Select(Entity entity, SelectionType type)
     {
+        if (entity == SelectedEntity) return;
+        
         SelectedEntity = entity;
         CurrentType    = type;
         OnSelectionChanged?.Invoke(entity, type);
