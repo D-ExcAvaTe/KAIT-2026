@@ -93,16 +93,16 @@ namespace TDF.Selection
 
         private void Upgrade(Entity entity)
         {
-            Debug.Log("Upgrade");
             TowerData towerData = m_entityManager.GetComponentData<TowerData>(entity);
-            towerData.AttackInterval *= 0.8f;
-            towerData.AttackRange *= 1.2f;
+            towerData.ShouldUpgrade = true;
             m_entityManager.SetComponentData(entity, towerData);
         }
 
         private void Remove(Entity entity)
         {
-            Debug.Log("Remove");
+            TowerData towerData = m_entityManager.GetComponentData<TowerData>(entity);
+            towerData.ShouldRemove = true;
+            m_entityManager.SetComponentData(entity, towerData);
         }
         
         public void ReleaseOptions()

@@ -36,17 +36,19 @@ public class TowerAuthoring : MonoBehaviour
             
             AddComponent(entity, new TowerData
             {
-                TowerTypeId     = authoring.Config.TowerTypeId,
-                AttackRange     = authoring.Config.AttackRange,
-                AttackInterval  = authoring.Config.AttackInterval,
-                ProjectileSpeed = authoring.Config.ProjectileSpeed,
-                Damage          = authoring.Config.Damage,
-                AOERadius       = authoring.Config.AOERadius,
-                SpawnOffset     = spawnOffset,
+                TowerTypeId      = authoring.Config.TowerTypeId,
+                AttackRange      = authoring.Config.AttackRange,
+                AttackInterval   = authoring.Config.AttackInterval,
+                ProjectileSpeed  = authoring.Config.ProjectileSpeed,
+                Damage           = authoring.Config.Damage,
+                AOERadius        = authoring.Config.AOERadius,
+                SpawnOffset      = spawnOffset,
                 ProjectilePrefab = projectilePrefab,
-                AttackTimer     = 0f,
-                TargetEntity    = Entity.Null,
-                HitVFXIndex = authoring.m_hitVFXIndex,
+                AttackTimer      = 0f,
+                TargetEntity     = Entity.Null,
+                HitVFXIndex      = authoring.m_hitVFXIndex,
+                ShouldRemove     = false,
+                ShouldUpgrade    = false
             });
         }
     }
@@ -83,6 +85,8 @@ public struct TowerData : IComponentData
     public Entity TargetEntity;
     
     public int HitVFXIndex;
+    public bool ShouldUpgrade;
+    public bool ShouldRemove;
 }
 
 
