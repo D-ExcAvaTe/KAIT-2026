@@ -109,9 +109,15 @@ public class SelectionManager : MonoBehaviour
 
     private void Update()
     {
+        if (!_em.Exists(SelectedEntity) && SelectedEntity != Entity.Null)
+        {
+            Deselect();
+            return;
+        }
+        
         if (HasFollowTarget)
         {
-            if (!_em.Exists(SelectedEntity)) { Deselect(); return; }
+            // if (!_em.Exists(SelectedEntity)) { Deselect(); return; }
             float3 p = _em.GetComponentData<LocalTransform>(SelectedEntity).Position;
             FollowWorldPosition = new Vector3(p.x, p.y, p.z);
             SelectedBoidData    = _em.GetComponentData<BoidData>(SelectedEntity);

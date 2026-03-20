@@ -197,6 +197,8 @@ public class TowerPlacementManager : MonoBehaviour
 
     private async void UpdateFlowField()
     {
+        // wait 2 frames because fuck me that's why
+        await Awaitable.NextFrameAsync();
         await Awaitable.NextFrameAsync();
         
         if (_flowFieldManager != null)
