@@ -580,6 +580,28 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: Equipment_22
+      rect:
+        serializedVersion: 2
+        x: 37
+        y: 82
+        width: 38
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 5, y: 3, z: 4, w: 2}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: fa83798e968f54d56808c3f297c4c6e2
+      internalID: 912919629
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     customData: 
     physicsShape: []
@@ -609,6 +631,7 @@ TextureImporter:
       Equipment_2: 777929179
       Equipment_20: 361303892
       Equipment_21: -150162254
+      Equipment_22: 912919629
       Equipment_3: 1685245869
       Equipment_4: -1079689136
       Equipment_5: -1637810018

@@ -36,6 +36,9 @@ public class TowerUIManager : MonoBehaviour
     [SerializeField] private TextMeshProUGUI m_detailInterval;
     [SerializeField] private TextMeshProUGUI m_detailAOE;
     [SerializeField] private TextMeshProUGUI m_detailDescription;
+
+    [SerializeField]
+    private Slider m_detailSliderCooldown, m_detailSliderRange, m_detailSliderDamage, m_detailSliderInterval;
     
     [Header("Money Display")]
     [SerializeField] private TextMeshProUGUI m_moneyText;
@@ -158,6 +161,11 @@ public class TowerUIManager : MonoBehaviour
         SetText(m_detailDamage, $"Damage: {tower.Damage}");
         SetText(m_detailInterval, $"Attack Speed: {tower.AttackInterval:F2}s");
         
+        m_detailSliderRange.value=tower.AttackRange;
+        m_detailSliderDamage.value = tower.Damage;
+        m_detailSliderInterval.value = tower.AttackInterval*-1;
+
+        m_detailSliderCooldown.value = tower.PlacementCooldown;
         // AOE
         if (tower.AOERadius > 0f)
         {
