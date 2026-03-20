@@ -186,5 +186,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 31ad47a565bb4aed8778d51310f2d5e2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  m_offset: {x: 300, y: 100, z: 0}
   m_optionContainer: {fileID: 7549156308317903761}
   m_optionPrefab: {fileID: 6057072638021142970, guid: b1fcebcaa6420644585ae89dd187369a, type: 3}

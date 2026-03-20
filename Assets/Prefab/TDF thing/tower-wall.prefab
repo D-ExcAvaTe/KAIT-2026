@@ -76,8 +76,9 @@ GameObject:
   - component: {fileID: 1760144321384220574}
   - component: {fileID: 7112487546542023404}
   - component: {fileID: 7155212129409208477}
+  - component: {fileID: -7414149609752193116}
   m_Layer: 6
-  m_Name: test2-tower
+  m_Name: tower-wall
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -116,6 +117,7 @@ MonoBehaviour:
   Config: {fileID: 11400000, guid: 2ca43cb41609d41d8857ccc06afd6ee8, type: 2}
   FirePoint: {fileID: 8187011415025468593}
   SpawnOffset: {x: 0, y: 1, z: 0}
+  m_hitVFXIndex: -1
 --- !u!114 &7112487546542023404
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -151,6 +153,20 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 4
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &-7414149609752193116
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2549161173872794134}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 78f1f0438c0f421fb51b42e2f1c064e4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  Options:
+  - OptionType: 1
 --- !u!1 &3555580694474162724
 GameObject:
   m_ObjectHideFlags: 0
