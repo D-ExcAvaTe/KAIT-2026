@@ -167,6 +167,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   Options:
   - OptionType: 1
+  - OptionType: 2
 --- !u!1 &3555580694474162724
 GameObject:
   m_ObjectHideFlags: 0
