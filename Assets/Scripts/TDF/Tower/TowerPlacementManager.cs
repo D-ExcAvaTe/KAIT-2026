@@ -1,6 +1,5 @@
-using System.Collections;
+using System;
 using System.Collections.Generic;
-using System.Threading.Tasks;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -89,6 +88,8 @@ public class TowerPlacementManager : MonoBehaviour
     {
         if (!IsPlacing) return;
         if (!TryPlace()) Cancel(); // invalid cell → auto-cancel
+
+        TowerUIManager.Instance.HideTowerDetails();
     }
 
     private void OnCancel(InputAction.CallbackContext context)
@@ -126,6 +127,8 @@ public class TowerPlacementManager : MonoBehaviour
         _ghostRenderers = null;
         _pendingConfig  = null;
         IsPlacing       = false;
+        
+        TowerUIManager.Instance.HideTowerDetails();
     }
     
     /// <summary>
