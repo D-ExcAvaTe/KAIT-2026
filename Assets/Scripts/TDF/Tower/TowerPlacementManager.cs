@@ -39,7 +39,6 @@ public class TowerPlacementManager : MonoBehaviour
     private GameObject    _ghostGO;
     private Renderer[]    _ghostRenderers;
 
-    private readonly HashSet<Vector2Int> _occupiedCells = new();
 
     private EntityManager     _em;
     private EntityQuery       _gridQuery;
@@ -127,14 +126,6 @@ public class TowerPlacementManager : MonoBehaviour
         _pendingConfig  = null;
         IsPlacing       = false;
     }
-    
-    /// <summary>
-    /// Remove a cell from occupied set (used when selling towers)
-    /// </summary>
-    public void RemoveOccupiedCell(Vector2Int cell)
-    {
-        _occupiedCells.Remove(cell);
-    }
 
     // ─────────────────────────────────────────────────────────────────────────
     // Ghost
@@ -179,7 +170,6 @@ public class TowerPlacementManager : MonoBehaviour
         Entity tower = _em.Instantiate(prefab);
         _em.SetComponentData(tower, LocalTransform.FromPosition(
             new float3(snapped.x, snapped.y, snapped.z)));
-        _occupiedCells.Add(cell);
         
         //  Add ObstacleData so boids avoid this tower
         AddTowerObstacle(tower, snapped);
@@ -218,18 +208,13 @@ public class TowerPlacementManager : MonoBehaviour
         // 1. Check grid bounds
         if (!_gridQuery.HasSingleton<GridData>()) return false;
         GridData grid = _gridQuery.GetSingleton<GridData>();
+        FlowFieldData flow = _flowQuery.GetSingleton<FlowFieldData>();
         int2 gp = new int2(cell.x, cell.y);
         if (!GridHelper.IsInsideGrid(gp, grid.GridSize)) return false;
 
         // 2. Check if cell is already occupied
-        if (_occupiedCells.Contains(cell)) return false;
-        
-        // 3. Check flow field cost (don't place on walls)
-        if (_flowQuery.HasSingleton<FlowFieldData>())
-        {
-            FlowFieldData ff = _flowQuery.GetSingleton<FlowFieldData>();
-            if (ff.Cost.TryGetValue(gp, out byte cost) && cost >= 255) return false;
-        }
+        byte cost = flow.Cost[gp];
+        if (cost == 255) return false;
         
         // 4.  NEW: Check placement zone restrictions
         if (!IsInValidPlacementZone(worldPos, _pendingConfig))
