@@ -1,4 +1,5 @@
 using System;
+using System.Threading.Tasks;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -41,13 +42,20 @@ public class SelectionManager : MonoBehaviour
 
     private void Start()
     {
-        _em        = World.DefaultGameObjectInjectionWorld.EntityManager;
-        _boidQuery  = _em.CreateEntityQuery(typeof(BoidData),  typeof(LocalTransform));
-        _towerQuery = _em.CreateEntityQuery(typeof(TowerData), typeof(LocalTransform));
+        _em  = World.DefaultGameObjectInjectionWorld.EntityManager;
         _cam = Camera.main;
+        
+        GetQueries();
 
         InputManager.Instance.Select.performed += OnSelect;
         InputManager.Instance.Cancel.performed += OnCancel;
+    }
+
+    private void GetQueries()
+    {
+        _em         = World.DefaultGameObjectInjectionWorld.EntityManager;
+        _boidQuery  = _em.CreateEntityQuery(typeof(BoidData),  typeof(LocalTransform));
+        _towerQuery = _em.CreateEntityQuery(typeof(TowerData), typeof(LocalTransform));
     }
 
     private void OnDestroy()
@@ -70,6 +78,9 @@ public class SelectionManager : MonoBehaviour
 
         Vector2 mousePos = Mouse.current.position.ReadValue();
 
+        // get fresh query to avoid stale data and stupid null errors
+        GetQueries();
+        
         if (TryPickEntity(_boidQuery, mousePos, out Entity boidEntity))
         {
             SelectedBoidData = _em.GetComponentData<BoidData>(boidEntity);
