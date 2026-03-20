@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8a515077f2f534b4a930946265ab7741, type: 3}
+  m_Name: tower-archer
+  m_EditorClassIdentifier: 
+  TowerTypeId: 0
+  TowerName: Basic Tower
+  PlacementType: 0
+  BuildCost: 50
+  PlacementCooldown: 2
+  TowerPrefab: {fileID: 2549161173872794134, guid: 2f073ca04727e4562909b5f90e3cdfef, type: 3}
+  PreviewPrefab: {fileID: 2549161173872794134, guid: 2f073ca04727e4562909b5f90e3cdfef, type: 3}
+  ProjectilePrefab: {fileID: 3770939059470228216, guid: 77f40f8227226461e9fa8537a1cc4e88, type: 3}
+  UISprite: {fileID: 21300000, guid: 7d3f8ecc4e629420294007c456ffbadb, type: 3}
+  AttackRange: 16
+  AttackInterval: 0.15
+  ProjectileSpeed: 30
+  Damage: 1
+  AOERadius: 0
+  Description: A basic defensive tower.
