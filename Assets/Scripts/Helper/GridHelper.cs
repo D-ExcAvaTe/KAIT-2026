@@ -32,6 +32,19 @@ public static class GridHelper
     {
         return GridToWorld(new int2(gridPos.x, gridPos.y), settings);
     }
+
+    public static float3 GridToWorld(Vector2Int gridPos, float tileSize, Vector2Int gridSize)
+    {
+        GridData data = new GridData()
+        {
+            TileSize = tileSize,
+            GridSize = new int2(gridSize.x, gridSize.y),
+        };
+        
+        int2 grid = new int2(gridPos.x, gridPos.y);
+        
+        return GridToWorld(grid, data);
+    }
     
     public static float3 GridToWorld(Vector2 gridPos, GridSettingsSO settings)
     {

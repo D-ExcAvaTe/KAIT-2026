@@ -426,6 +426,57 @@ Transform:
   m_Children: []
   m_Father: {fileID: 171253218}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &279830812
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 279830813}
+  - component: {fileID: 279830814}
+  m_Layer: 0
+  m_Name: Configs
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &279830813
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 279830812}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1814643438}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &279830814
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 279830812}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a369a74d5c4248d984e7ba6dd882da42, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_ffManager: {fileID: 179688838}
+  CurrentConfig: {fileID: 0}
+  m_configs:
+  - {fileID: 11400000, guid: f17fafdd5052c9346ba4fd209687e476, type: 2}
+  - {fileID: 11400000, guid: c8bc0f91b6f241640bd73a69995eab6f, type: 2}
+  - {fileID: 11400000, guid: d370f664d2736874e83a056e83499e71, type: 2}
+  - {fileID: 11400000, guid: 74fcd72417734c948aa844123a22065d, type: 2}
 --- !u!43 &422075556
 Mesh:
   m_ObjectHideFlags: 0
@@ -850,8 +901,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 03011d55da4e5ac47b1fa272637e98b2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_targetPosition: {x: 50, y: 50}
-  m_gridSettingsSO: {fileID: 11400000, guid: 855eec10a51395f42a38f71b59d178a2, type: 2}
   m_onTargetUpdated:
     m_PersistentCalls:
       m_Calls:
@@ -868,6 +917,7 @@ MonoBehaviour:
           m_BoolArgument: 0
         m_CallState: 2
   m_targetVisual: {fileID: 100669850}
+  m_config: {fileID: 11400000, guid: 74fcd72417734c948aa844123a22065d, type: 2}
 --- !u!1 &885067324
 GameObject:
   m_ObjectHideFlags: 0
@@ -1129,313 +1179,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 347289a08767430a94ae713d6008bf38, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_gridSettings: {fileID: 11400000, guid: 855eec10a51395f42a38f71b59d178a2, type: 2}
   m_numOfAgents: 500
   m_spawnShape: 1
   m_numOfSpawners: 300
   m_maxSpawnAttempt: 10
-  m_spawnPositions:
-  - {x: 65, y: 87}
-  - {x: 22, y: 98}
-  - {x: 99, y: 72}
-  - {x: 85, y: 43}
-  - {x: 87, y: 53}
-  - {x: 6, y: 57}
-  - {x: 14, y: 39}
-  - {x: 8, y: 38}
-  - {x: 25, y: 82}
-  - {x: 96, y: 84}
-  - {x: 53, y: 89}
-  - {x: 56, y: 86}
-  - {x: 15, y: 73}
-  - {x: 70, y: 8}
-  - {x: 66, y: 8}
-  - {x: 13, y: 9}
-  - {x: 77, y: 88}
-  - {x: 42, y: 87}
-  - {x: 79, y: 58}
-  - {x: 14, y: 54}
-  - {x: 66, y: 10}
-  - {x: 87, y: 85}
-  - {x: 89, y: 51}
-  - {x: 71, y: 4}
-  - {x: 91, y: 11}
-  - {x: 36, y: 24}
-  - {x: 62, y: 78}
-  - {x: 38, y: 84}
-  - {x: 58, y: 90}
-  - {x: 11, y: 37}
-  - {x: 10, y: 82}
-  - {x: 18, y: 21}
-  - {x: 10, y: 67}
-  - {x: 91, y: 13}
-  - {x: 62, y: 89}
-  - {x: 38, y: 5}
-  - {x: 4, y: 97}
-  - {x: 77, y: 73}
-  - {x: 53, y: 8}
-  - {x: 2, y: 44}
-  - {x: 90, y: 0}
-  - {x: 8, y: 59}
-  - {x: 71, y: 23}
-  - {x: 88, y: 43}
-  - {x: 92, y: 80}
-  - {x: 98, y: 60}
-  - {x: 34, y: 77}
-  - {x: 77, y: 59}
-  - {x: 94, y: 92}
-  - {x: 56, y: 94}
-  - {x: 8, y: 60}
-  - {x: 94, y: 22}
-  - {x: 54, y: 24}
-  - {x: 65, y: 93}
-  - {x: 88, y: 73}
-  - {x: 23, y: 16}
-  - {x: 17, y: 72}
-  - {x: 59, y: 10}
-  - {x: 98, y: 47}
-  - {x: 13, y: 68}
-  - {x: 4, y: 98}
-  - {x: 20, y: 92}
-  - {x: 32, y: 90}
-  - {x: 8, y: 20}
-  - {x: 81, y: 97}
-  - {x: 79, y: 53}
-  - {x: 79, y: 3}
-  - {x: 34, y: 99}
-  - {x: 97, y: 6}
-  - {x: 75, y: 6}
-  - {x: 99, y: 51}
-  - {x: 83, y: 16}
-  - {x: 78, y: 14}
-  - {x: 32, y: 79}
-  - {x: 8, y: 42}
-  - {x: 91, y: 78}
-  - {x: 10, y: 68}
-  - {x: 92, y: 28}
-  - {x: 2, y: 53}
-  - {x: 12, y: 62}
-  - {x: 23, y: 73}
-  - {x: 13, y: 11}
-  - {x: 13, y: 77}
-  - {x: 48, y: 6}
-  - {x: 16, y: 43}
-  - {x: 3, y: 74}
-  - {x: 33, y: 86}
-  - {x: 53, y: 19}
-  - {x: 79, y: 41}
-  - {x: 26, y: 96}
-  - {x: 73, y: 9}
-  - {x: 89, y: 93}
-  - {x: 29, y: 1}
-  - {x: 50, y: 81}
-  - {x: 24, y: 46}
-  - {x: 46, y: 24}
-  - {x: 15, y: 33}
-  - {x: 29, y: 20}
-  - {x: 29, y: 3}
-  - {x: 21, y: 83}
-  - {x: 23, y: 78}
-  - {x: 35, y: 94}
-  - {x: 91, y: 27}
-  - {x: 76, y: 86}
-  - {x: 96, y: 24}
-  - {x: 67, y: 13}
-  - {x: 66, y: 98}
-  - {x: 42, y: 97}
-  - {x: 88, y: 9}
-  - {x: 6, y: 92}
-  - {x: 51, y: 77}
-  - {x: 6, y: 94}
-  - {x: 9, y: 61}
-  - {x: 51, y: 1}
-  - {x: 86, y: 10}
-  - {x: 5, y: 0}
-  - {x: 80, y: 89}
-  - {x: 75, y: 2}
-  - {x: 83, y: 11}
-  - {x: 6, y: 69}
-  - {x: 98, y: 28}
-  - {x: 78, y: 3}
-  - {x: 21, y: 10}
-  - {x: 41, y: 8}
-  - {x: 25, y: 96}
-  - {x: 20, y: 35}
-  - {x: 17, y: 56}
-  - {x: 51, y: 20}
-  - {x: 41, y: 86}
-  - {x: 8, y: 97}
-  - {x: 61, y: 76}
-  - {x: 69, y: 18}
-  - {x: 98, y: 46}
-  - {x: 61, y: 8}
-  - {x: 42, y: 98}
-  - {x: 9, y: 8}
-  - {x: 96, y: 67}
-  - {x: 13, y: 34}
-  - {x: 12, y: 57}
-  - {x: 96, y: 53}
-  - {x: 95, y: 16}
-  - {x: 41, y: 81}
-  - {x: 34, y: 13}
-  - {x: 42, y: 91}
-  - {x: 99, y: 59}
-  - {x: 7, y: 39}
-  - {x: 40, y: 13}
-  - {x: 89, y: 85}
-  - {x: 59, y: 9}
-  - {x: 99, y: 22}
-  - {x: 94, y: 11}
-  - {x: 8, y: 2}
-  - {x: 65, y: 24}
-  - {x: 51, y: 86}
-  - {x: 97, y: 89}
-  - {x: 14, y: 35}
-  - {x: 89, y: 41}
-  - {x: 5, y: 35}
-  - {x: 34, y: 90}
-  - {x: 15, y: 12}
-  - {x: 46, y: 22}
-  - {x: 65, y: 8}
-  - {x: 74, y: 89}
-  - {x: 14, y: 71}
-  - {x: 85, y: 56}
-  - {x: 17, y: 28}
-  - {x: 26, y: 76}
-  - {x: 92, y: 54}
-  - {x: 15, y: 4}
-  - {x: 94, y: 29}
-  - {x: 62, y: 11}
-  - {x: 16, y: 37}
-  - {x: 92, y: 38}
-  - {x: 70, y: 4}
-  - {x: 9, y: 76}
-  - {x: 79, y: 25}
-  - {x: 37, y: 13}
-  - {x: 19, y: 61}
-  - {x: 91, y: 66}
-  - {x: 94, y: 84}
-  - {x: 88, y: 98}
-  - {x: 82, y: 97}
-  - {x: 94, y: 66}
-  - {x: 5, y: 14}
-  - {x: 85, y: 62}
-  - {x: 24, y: 42}
-  - {x: 29, y: 8}
-  - {x: 54, y: 23}
-  - {x: 16, y: 49}
-  - {x: 13, y: 43}
-  - {x: 83, y: 46}
-  - {x: 85, y: 8}
-  - {x: 52, y: 17}
-  - {x: 20, y: 14}
-  - {x: 82, y: 66}
-  - {x: 67, y: 87}
-  - {x: 96, y: 10}
-  - {x: 81, y: 17}
-  - {x: 21, y: 58}
-  - {x: 64, y: 2}
-  - {x: 5, y: 60}
-  - {x: 8, y: 76}
-  - {x: 6, y: 85}
-  - {x: 26, y: 20}
-  - {x: 83, y: 85}
-  - {x: 51, y: 90}
-  - {x: 53, y: 13}
-  - {x: 12, y: 56}
-  - {x: 31, y: 78}
-  - {x: 33, y: 11}
-  - {x: 99, y: 27}
-  - {x: 3, y: 65}
-  - {x: 85, y: 21}
-  - {x: 37, y: 19}
-  - {x: 12, y: 85}
-  - {x: 37, y: 90}
-  - {x: 16, y: 55}
-  - {x: 45, y: 97}
-  - {x: 18, y: 0}
-  - {x: 34, y: 18}
-  - {x: 1, y: 59}
-  - {x: 5, y: 32}
-  - {x: 87, y: 28}
-  - {x: 82, y: 61}
-  - {x: 86, y: 6}
-  - {x: 28, y: 84}
-  - {x: 9, y: 87}
-  - {x: 84, y: 31}
-  - {x: 42, y: 85}
-  - {x: 79, y: 70}
-  - {x: 9, y: 14}
-  - {x: 31, y: 77}
-  - {x: 18, y: 80}
-  - {x: 93, y: 27}
-  - {x: 24, y: 97}
-  - {x: 18, y: 76}
-  - {x: 49, y: 83}
-  - {x: 12, y: 5}
-  - {x: 9, y: 89}
-  - {x: 77, y: 94}
-  - {x: 83, y: 90}
-  - {x: 18, y: 34}
-  - {x: 29, y: 87}
-  - {x: 81, y: 30}
-  - {x: 46, y: 92}
-  - {x: 87, y: 77}
-  - {x: 75, y: 80}
-  - {x: 6, y: 7}
-  - {x: 90, y: 13}
-  - {x: 55, y: 86}
-  - {x: 82, y: 87}
-  - {x: 94, y: 62}
-  - {x: 91, y: 2}
-  - {x: 4, y: 76}
-  - {x: 97, y: 9}
-  - {x: 71, y: 81}
-  - {x: 24, y: 85}
-  - {x: 88, y: 28}
-  - {x: 63, y: 81}
-  - {x: 24, y: 4}
-  - {x: 87, y: 0}
-  - {x: 82, y: 24}
-  - {x: 79, y: 28}
-  - {x: 57, y: 17}
-  - {x: 83, y: 82}
-  - {x: 92, y: 89}
-  - {x: 75, y: 19}
-  - {x: 79, y: 48}
-  - {x: 54, y: 92}
-  - {x: 47, y: 18}
-  - {x: 2, y: 20}
-  - {x: 97, y: 10}
-  - {x: 90, y: 86}
-  - {x: 26, y: 0}
-  - {x: 21, y: 71}
-  - {x: 66, y: 0}
-  - {x: 2, y: 23}
-  - {x: 97, y: 18}
-  - {x: 98, y: 64}
-  - {x: 23, y: 44}
-  - {x: 86, y: 88}
-  - {x: 9, y: 80}
-  - {x: 0, y: 51}
-  - {x: 31, y: 9}
-  - {x: 20, y: 56}
-  - {x: 94, y: 41}
-  - {x: 97, y: 79}
-  - {x: 98, y: 99}
-  - {x: 52, y: 0}
-  - {x: 14, y: 65}
-  - {x: 1, y: 41}
-  - {x: 78, y: 33}
-  - {x: 5, y: 50}
-  - {x: 87, y: 43}
-  - {x: 77, y: 37}
-  - {x: 14, y: 20}
-  - {x: 19, y: 54}
-  - {x: 22, y: 90}
-  - {x: 69, y: 96}
-  - {x: 40, y: 19}
-  m_holeSize: 51
+  m_config: {fileID: 11400000, guid: 74fcd72417734c948aa844123a22065d, type: 2}
 --- !u!114 &1134691127
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1973,6 +1721,7 @@ Transform:
   m_Children:
   - {fileID: 969456577}
   - {fileID: 874295719}
+  - {fileID: 279830813}
   m_Father: {fileID: 171253218}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1814643439

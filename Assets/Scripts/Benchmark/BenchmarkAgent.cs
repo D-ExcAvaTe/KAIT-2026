@@ -6,6 +6,7 @@ using Unity.Mathematics;
 using Unity.Transforms;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Serialization;
 using Random = UnityEngine.Random;
 
 public enum SpawnShape
@@ -16,24 +17,26 @@ public enum SpawnShape
 
 public class BenchmarkAgent : MonoBehaviour
 {
-    [SerializeField] private GridSettingsSO m_gridSettings;
     [SerializeField] private int m_numOfAgents;
     [SerializeField] private SpawnShape m_spawnShape;
     [SerializeField] private int m_numOfSpawners;
     [SerializeField] private int m_maxSpawnAttempt = 10;
-    [SerializeField] private Vector2Int[] m_spawnPositions;
-
-    [Header("Donut Spawn Settings")] 
-    [SerializeField] private int m_holeSize;
 
     private Bounds m_holeBounds;
     private Bounds m_donutBounds;
 
+    private int m_currAgentPrefabIndex;
+    [SerializeField] private Config m_config;
+
+    public void OnConfigUpdated(Config config)
+    {
+        m_config = config;
+    }
+
     public void SpawnAgent(InputAction.CallbackContext _)
     {
-        Debug.Log("Spawning Agent");
-        float3[] spawnPositions = m_spawnPositions
-            .Select(gp => GridHelper.GridToWorld(gp, m_gridSettings))
+        float3[] spawnPositions = m_config.SpawnPoints
+            .Select(gp => GridHelper.GridToWorld(gp, m_config.TileSize, m_config.GridSize))
             .ToArray();
 
         EntityManager em = World.DefaultGameObjectInjectionWorld.EntityManager;
@@ -52,10 +55,49 @@ public class BenchmarkAgent : MonoBehaviour
         }
     }
 
+    public void ToggleAgent(InputAction.CallbackContext _)
+    {
+        EntityManager em = World.DefaultGameObjectInjectionWorld.EntityManager;
+        EntityQuery prefabQuery = new EntityQueryBuilder(Allocator.Temp)
+            .WithPresent<AgentPrefab>()
+            .Build(em);
+        if (prefabQuery.IsEmpty)
+        {
+            Debug.LogWarning("No Agent Prefab found");
+            return;
+        }
+        
+        NativeArray<Entity> agentPrefabEntities = prefabQuery.ToEntityArray(Allocator.Temp);
+        if (agentPrefabEntities.Length == 1) return;
+        
+        // If all prefabs were enabled once, enable all prefabs
+        if (m_currAgentPrefabIndex == agentPrefabEntities.Length)
+        {
+            for (int i = 0; i < agentPrefabEntities.Length; i++)
+            {
+                Debug.Log($"Enabling: {agentPrefabEntities[i].ToString()}");
+                em.SetComponentEnabled<AgentPrefab>(agentPrefabEntities[i], true);
+            }
+
+            m_currAgentPrefabIndex = 0;
+            return;
+        }
+
+        for (int i = 0; i < agentPrefabEntities.Length; i++)
+        {
+            Debug.Log($"{agentPrefabEntities[i].ToString()} : {i == m_currAgentPrefabIndex}");
+            em.SetComponentEnabled<AgentPrefab>(agentPrefabEntities[i], i == m_currAgentPrefabIndex);
+        }
+
+        m_currAgentPrefabIndex++;
+    }
+
     private void CreateDonut()
     {
-        m_holeBounds = new Bounds(transform.position, Vector3.one * m_holeSize * m_gridSettings.TileSize);
-        m_donutBounds = new Bounds(transform.position, Vector3.one * m_gridSettings.TileSize * math.max(m_gridSettings.Size.x, m_gridSettings.Size.y));
+        m_holeBounds = new Bounds(
+            transform.position, Vector3.one * m_config.DonutHoleSize * m_config.TileSize);
+        m_donutBounds = new Bounds(
+            transform.position, Vector3.one * m_config.TileSize * math.max(m_config.GridSize.x, m_config.GridSize.y));
     }
 
     [ContextMenu("Generate Spawn Positions")]
@@ -75,10 +117,10 @@ public class BenchmarkAgent : MonoBehaviour
     
     private void GenerateRandomSpawnPositions()
     {
-        m_spawnPositions = new Vector2Int[m_numOfSpawners];
+        m_config.SpawnPoints = new Vector2Int[m_numOfSpawners];
         for (int i = 0; i < m_numOfSpawners; i++)
         {
-            m_spawnPositions[i] = GetUniqueRandomPoint();
+            m_config.SpawnPoints[i] = GetUniqueRandomPoint();
         }
     }
 
@@ -86,11 +128,11 @@ public class BenchmarkAgent : MonoBehaviour
     {
         for (int i = 0; i < m_maxSpawnAttempt; i++)
         {
-            int x = Random.Range(0, m_gridSettings.Size.x);
-            int y = Random.Range(0, m_gridSettings.Size.y);
+            int x = Random.Range(0, m_config.GridSize.x);
+            int y = Random.Range(0, m_config.GridSize.y);
             Vector2Int point = new Vector2Int(x, y);
             
-            if (!m_spawnPositions.Contains(point))
+            if (!m_config.SpawnPoints.Contains(point))
             {
                 return point;
             }
@@ -100,18 +142,18 @@ public class BenchmarkAgent : MonoBehaviour
 
     private void GenerateRandomSpawnDonut()
     {
-        m_spawnPositions = new Vector2Int[m_numOfSpawners];
+        m_config.SpawnPoints = new Vector2Int[m_numOfSpawners];
         for (int i = 0; i < m_numOfSpawners; i++)
         {
             int attempt = 0;
             while (attempt < m_maxSpawnAttempt)
             {
                 Vector2Int point = GetUniqueRandomPoint();
-                Vector3 worldPoint = GridHelper.GridToWorld(point, m_gridSettings);
+                Vector3 worldPoint = GridHelper.GridToWorld(point, m_config.TileSize, m_config.GridSize);
                 
                 if (!m_holeBounds.Contains(worldPoint))
                 {
-                    m_spawnPositions[i] = point;
+                    m_config.SpawnPoints[i] = point;
                     break;
                 }
                 attempt++;
@@ -143,15 +185,17 @@ public class BenchmarkAgent : MonoBehaviour
 
     private void OnDrawGizmos()
     {
+        if (m_config == null) return;
+        
         DrawBounds();
-        if (m_spawnPositions == null) return;
-        if (m_spawnPositions.Length == 0) return;
+        if (m_config.SpawnPoints == null) return;
+        if (m_config.SpawnPoints.Length == 0) return;
 
         Gizmos.color = Color.yellow;
-        foreach (var spawnPosition in m_spawnPositions)
+        foreach (var spawnPosition in m_config.SpawnPoints)
         {
-            Vector3 worldPos = GridHelper.GridToWorld(spawnPosition, m_gridSettings);
-            Gizmos.DrawCube(worldPos, Vector3.one * m_gridSettings.TileSize * 0.9f);
+            Vector3 worldPos = GridHelper.GridToWorld(spawnPosition, m_config.TileSize, m_config.GridSize);
+            Gizmos.DrawCube(worldPos, Vector3.one * m_config.TileSize * 0.9f);
         }
     }
 }
