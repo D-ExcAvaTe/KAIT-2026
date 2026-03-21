@@ -42,7 +42,7 @@ namespace TDF.Selection
         
         private void OnDestroy()
         {
-            SelectionManager.Instance.OnSelectionChanged += HandleSelection;
+            SelectionManager.Instance.OnSelectionChanged -= HandleSelection;
         }
 
         private void Update()
