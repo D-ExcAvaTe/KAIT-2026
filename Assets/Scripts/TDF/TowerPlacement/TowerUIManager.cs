@@ -163,7 +163,7 @@ public class TowerUIManager : MonoBehaviour
         
         m_detailSliderRange.value=tower.AttackRange;
         m_detailSliderDamage.value = tower.Damage;
-        m_detailSliderInterval.value = tower.AttackInterval*-1;
+        m_detailSliderInterval.value = tower.AttackInterval;
 
         m_detailSliderCooldown.value = tower.PlacementCooldown;
         // AOE
