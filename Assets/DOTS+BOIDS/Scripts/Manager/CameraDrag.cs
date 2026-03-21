@@ -82,10 +82,30 @@ public class CameraDrag : MonoBehaviour
     {
         float scroll = context.ReadValue<float>();
         if (Mathf.Abs(scroll) < 0.1f) return;
-        Vector3 lp = mainCam.transform.localPosition;
+        
+        if (mainCam.orthographic) HandleZoomOrthographic(scroll);
+        else HandleZoomPerspective(scroll);
+    }
+
+    private void HandleZoomPerspective(float scroll)
+    {
+        Vector3 lp = camTransform.localPosition;
         lp.y -= Mathf.Sign(scroll) * zoomSpeed;
         lp.y  = Mathf.Clamp(lp.y, minZoom, maxZoom);
-        mainCam.transform.localPosition = lp;
+        camTransform.localPosition = lp;
+    }
+    
+    private void HandleZoomOrthographic(float scroll)
+    {
+        Vector3 mouseWorldBefore = mainCam.ScreenToWorldPoint(Mouse.current.position.ReadValue());
+        
+        float zoom = Mathf.Sign(scroll) * zoomSpeed * mainCam.orthographicSize / maxZoom;
+        float newSize = mainCam.orthographicSize - zoom;
+        mainCam.orthographicSize = Mathf.Clamp(newSize, minZoom, maxZoom);
+        
+        Vector3 mouseWorldAfter = mainCam.ScreenToWorldPoint(Mouse.current.position.ReadValue());
+        
+        transform.position += mouseWorldBefore - mouseWorldAfter;
     }
 
     // ── Per-frame ─────────────────────────────────────────────────────────────
