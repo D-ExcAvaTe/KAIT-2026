@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8a515077f2f534b4a930946265ab7741, type: 3}
   m_Name: tower-mage
   m_EditorClassIdentifier: 
-  TowerTypeId: 2
+  TowerTypeId: 1
   TowerName: Cliff Tower
   PlacementType: 2
   BuildCost: 100
@@ -26,4 +26,4 @@ MonoBehaviour:
   ProjectileSpeed: 25
   Damage: 2
   AOERadius: 3
-  Description: A basic defensive tower.
+  Description: A basic defensive tower. Shoots multiple enemies at slower speed.

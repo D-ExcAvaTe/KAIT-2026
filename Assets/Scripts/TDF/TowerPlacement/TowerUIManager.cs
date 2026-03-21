@@ -153,7 +153,7 @@ public class TowerUIManager : MonoBehaviour
         // Basic info
         SetText(m_detailName, tower.TowerName);
         SetText(m_detailType, GetPlacementTypeString(tower.PlacementType));
-        SetText(m_detailCost, tower.BuildCost > 0 ? $"Cost: ${tower.BuildCost}" : "Cost: FREE");
+        SetText(m_detailCost, tower.BuildCost > 0 ? $"Cost: {tower.BuildCost}" : "Cost: FREE");
         SetText(m_detailCooldown, $"Cooldown: {tower.PlacementCooldown:F1}s");
         
         // Combat stats
@@ -196,10 +196,10 @@ public class TowerUIManager : MonoBehaviour
     {
         switch (type)
         {
-            case PlacementType.Path: return "Type: Path Tower";
-            case PlacementType.Cliff: return "Type: Cliff Tower";
-            case PlacementType.All: return "Type: Universal";
-            default: return "Type: Unknown";
+            case PlacementType.Grass: return "Grass";
+            case PlacementType.Sand: return "Sand";
+            case PlacementType.All: return "Grass/Sand";
+            default: return "???";
         }
     }
     
@@ -217,7 +217,7 @@ public class TowerUIManager : MonoBehaviour
     {
         if (m_moneyText != null)
         {
-            m_moneyText.text = $"${newMoney}";
+            m_moneyText.text = $"{newMoney}";
         }
     }
     

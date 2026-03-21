@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8a515077f2f534b4a930946265ab7741, type: 3}
   m_Name: tower-wall
   m_EditorClassIdentifier: 
-  TowerTypeId: 1
+  TowerTypeId: 2
   TowerName: Wall
   PlacementType: 1
   BuildCost: 10
@@ -26,4 +26,4 @@ MonoBehaviour:
   ProjectileSpeed: 0
   Damage: 0
   AOERadius: 0
-  Description: A wall.
+  Description: A Square-shape wall. Can be block the enemy's walking path.

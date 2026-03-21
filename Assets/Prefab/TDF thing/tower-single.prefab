@@ -111,7 +111,7 @@ GameObject:
   - component: {fileID: 1760144321384220574}
   - component: {fileID: -5736796831282246454}
   - component: {fileID: 9017557492747880381}
-  - component: {fileID: -4209485122590392041}
+  - component: {fileID: 7912860165592263042}
   m_Layer: 6
   m_Name: tower-single
   m_TagString: Untagged
@@ -188,7 +188,7 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 4, y: 9.695072, z: 4}
   m_Center: {x: 0, y: 3.8461304, z: 0}
---- !u!114 &-4209485122590392041
+--- !u!114 &7912860165592263042
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -201,8 +201,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   Options:
-  - OptionType: 1
+  - OptionType: 0
   - OptionType: 2
+  - OptionType: 1
 --- !u!1 &3555580694474162724
 GameObject:
   m_ObjectHideFlags: 0
