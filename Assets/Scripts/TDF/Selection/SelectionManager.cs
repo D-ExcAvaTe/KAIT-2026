@@ -1,5 +1,4 @@
 using System;
-using System.Threading.Tasks;
 using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
@@ -24,8 +23,8 @@ public class SelectionManager : MonoBehaviour
 
     public event Action<Entity, SelectionType> OnSelectionChanged;
 
-    [Tooltip("Max screen-space pixels from entity center to count as a hit")]
-    [SerializeField] private float m_pickRadiusPx = 28f;
+    [Tooltip("Max screen distance in percentage from entity center to count as a hit")]
+    [SerializeField] private float m_pickRadiusPercent = 5;
 
     private EntityManager _em;
     private EntityQuery   _boidQuery;
@@ -137,10 +136,15 @@ public class SelectionManager : MonoBehaviour
         OnSelectionChanged?.Invoke(Entity.Null, SelectionType.None);
     }
 
+    /// <summary>
+    /// Find the distance from entities in the query to mouse screen position
+    /// and scale the distance by the screen size then pick the closest entity
+    /// within the m_pickRadiusPx distance
+    /// </summary>
     private bool TryPickEntity(EntityQuery query, Vector2 mouseScreenPos, out Entity picked)
     {
         picked = Entity.Null;
-        float best = m_pickRadiusPx;
+        Vector2 best = Vector2.one * m_pickRadiusPercent;
 
         if (query.IsEmpty) return false;
         NativeArray<Entity>         entities   = query.ToEntityArray(Allocator.Temp);
@@ -150,8 +154,16 @@ public class SelectionManager : MonoBehaviour
         {
             Vector3 screenPos = _cam.WorldToScreenPoint(transforms[i].Position);
             if (screenPos.z < 0f) continue;
-            float d = Vector2.Distance(mouseScreenPos, new Vector2(screenPos.x, screenPos.y));
-            if (d < best) { best = d; picked = entities[i]; }
+            
+            float scaledDistX = math.abs(screenPos.x - mouseScreenPos.x) / Screen.width * 100;
+            float scaledDistY = math.abs(screenPos.y - mouseScreenPos.y) / Screen.height * 100;
+            Vector2 scaledPos = new Vector2(scaledDistX, scaledDistY);
+            
+            if (scaledPos.x < best.x && scaledPos.y < best.y)
+            {
+                best = scaledPos; 
+                picked = entities[i];
+            }
         }
 
         entities.Dispose();
