@@ -724,8 +724,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 734508639}
-  - component: {fileID: 734508641}
   - component: {fileID: 734508640}
+  - component: {fileID: 734508641}
   m_Layer: 0
   m_Name: InputManager
   m_TagString: Untagged
@@ -787,7 +787,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 734508638}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: aaecef30778caec43ac04181d17f6c34, type: 3}
+  m_Script: {fileID: 11500000, guid: f80bfa160c9f7441db80fa492a166c6d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   playerInput: {fileID: 734508640}
@@ -1497,10 +1497,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   mainCam: {fileID: 1511101229}
   camTransform: {fileID: 1511101230}
-  zoomSpeed: 2
+  zoomSpeed: 20
   minZoom: 1
   maxZoom: 100
   boundsPadding: 2
+  followLerpSpeed: 6
+  followOffset: {x: 0, y: 0, z: 0}
 --- !u!114 &1253678246
 MonoBehaviour:
   m_ObjectHideFlags: 0
