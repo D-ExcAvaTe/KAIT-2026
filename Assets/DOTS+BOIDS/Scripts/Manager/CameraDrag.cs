@@ -105,7 +105,7 @@ public class CameraDrag : MonoBehaviour
         
         Vector3 mouseWorldAfter = mainCam.ScreenToWorldPoint(Mouse.current.position.ReadValue());
         
-        transform.position += mouseWorldBefore - mouseWorldAfter;
+        camTransform.localPosition += mouseWorldBefore - mouseWorldAfter;
     }
 
     // ── Per-frame ─────────────────────────────────────────────────────────────
