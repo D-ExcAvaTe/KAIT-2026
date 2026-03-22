@@ -174,6 +174,7 @@ public class SelectionManager : MonoBehaviour
     private void Select(Entity entity, SelectionType type)
     {
         if (entity == SelectedEntity) return;
+        if (CurrentType != SelectionType.None) Deselect();
         
         SelectedEntity = entity;
         CurrentType    = type;
