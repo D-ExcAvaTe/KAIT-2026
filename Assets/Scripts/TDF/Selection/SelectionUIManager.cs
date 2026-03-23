@@ -62,7 +62,7 @@ namespace TDF.Selection
             if (m_selectionUIInstance == null) return;
             if (m_selectionUIInstance.gameObject.activeSelf)
             {
-                m_selectionUIInstance.SetPosition(
+                m_selectionUIInstance.SetPositionOnCanvas(
                     m_camera.WorldToScreenPoint(m_selectedTransform.Position));
             }
         }

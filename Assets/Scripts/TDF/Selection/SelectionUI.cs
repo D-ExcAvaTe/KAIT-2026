@@ -19,12 +19,13 @@ namespace TDF.Selection
         private Camera m_camera;
         
         private EntityManager m_entityManager;
+        private Canvas m_canvas;
 
         private void Awake()
         {
-            Canvas canvas = GetComponent<Canvas>();
+            m_canvas = GetComponent<Canvas>();
             m_camera = Camera.main;
-            canvas.worldCamera = m_camera;
+            m_canvas.worldCamera = m_camera;
         }
 
         public void Initialize(SelectionUIManager manager, Entity entity)
@@ -36,9 +37,9 @@ namespace TDF.Selection
             CreateOptions(entity);
         }
 
-        public void SetPosition(Vector3 position)
+        public void SetPositionOnCanvas(Vector3 position)
         {
-            m_allContainer.position = position + m_offset;
+            m_allContainer.position = position + m_offset * m_canvas.scaleFactor;
         }
 
         private void CreateOptionPool()
