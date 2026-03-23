@@ -17082,7 +17082,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8416577519030750264, guid: af4ea0d66514fdc42a1990c856f863d1, type: 3}
       propertyPath: m_drawGridMap
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8416577519030750264, guid: af4ea0d66514fdc42a1990c856f863d1, type: 3}
       propertyPath: m_showFlowField

@@ -5,39 +5,127 @@ using UnityEngine.InputSystem;
 using Unity.Entities;
 using UnityEngine.UI;
 
-//Class ยำมั่วๆ เอามาเทสเฉยๆ "ชั่ ว ค ร า ว"
-//Class ยำมั่วๆ เอามาเทสเฉยๆ "ชั่ ว ค ร า ว"
-//Class ยำมั่วๆ เอามาเทสเฉยๆ "ชั่ ว ค ร า ว"
-//Class ยำมั่วๆ เอามาเทสเฉยๆ "ชั่ ว ค ร า ว"
-//Class ยำมั่วๆ เอามาเทสเฉยๆ "ชั่ ว ค ร า ว"
-//Class ยำมั่วๆ เอามาเทสเฉยๆ "ชั่ ว ค ร า ว"
-
 public class AllStarDebugManager : MonoBehaviour
 {
+    [Header("Visuals")]
+    [SerializeField] private GameObject lightVisual;
+    [SerializeField] private GameObject lightDebug;
+    [SerializeField] private float dayCycleSpeed = 1f;
+
+    [Header("Debug UI")]
+    [SerializeField] private Slider hpBar;
+    [SerializeField] private TextMeshProUGUI phaseText, hpText, enemyCountText, timerText, waveText;
+
+    [Header("Placement")]
+    [SerializeField] private TowerConfigSO debugTowerConfig;
+
+    private bool isDebug = false;
+
     private void Start()
     {
-        UpdateUI();
-        InputManager.Instance.ToggleDebug.performed += OnToggle;
+        // Initial UI Update
+        UpdateInitialUI();
+
+        // Subscribe to Input
+        if (InputManager.Instance != null)
+        {
+            InputManager.Instance.ToggleDebug.performed += OnToggle;
+        }
+
+        // Subscribe to Game Events
+        ToggleSubscriptions(true);
     }
 
     private void OnDestroy()
     {
-        if (InputManager.Instance == null) return;
-        InputManager.Instance.ToggleDebug.performed -= OnToggle;
+        // Cleanup Input
+        if (InputManager.Instance != null)
+        {
+            InputManager.Instance.ToggleDebug.performed -= OnToggle;
+        }
+
+        // Cleanup Game Events (Prevents MissingReferenceException)
+        ToggleSubscriptions(false);
     }
 
-    public void SetTimeScale(float timeScale)
+    private void Update()
     {
-        Time.timeScale = timeScale;
+        if (lightVisual != null)
+        {
+            lightVisual.transform.Rotate(0f, dayCycleSpeed * Time.deltaTime, 0f);
+        }
     }
 
-    void Update()
+    private void ToggleSubscriptions(bool subscribe)
     {
-        lightVisual.transform.Rotate(0f, dayCycleSpeed * Time.deltaTime, 0f);
+        if (GameStateManager.Instance == null) return;
+
+        if (subscribe)
+        {
+            GameStateManager.Instance.OnPhaseChanged      += HandlePhaseChanged;
+            GameStateManager.Instance.OnHPChanged         += HandleHPChanged;
+            GameStateManager.Instance.OnEnemyCountChanged += HandleEnemyCountChanged;
+            GameStateManager.Instance.OnWarmupTick        += HandleWarmupTick;
+            GameStateManager.Instance.OnWaveChanged       += HandleWaveChanged;
+        }
+        else
+        {
+            GameStateManager.Instance.OnPhaseChanged      -= HandlePhaseChanged;
+            GameStateManager.Instance.OnHPChanged         -= HandleHPChanged;
+            GameStateManager.Instance.OnEnemyCountChanged -= HandleEnemyCountChanged;
+            GameStateManager.Instance.OnWarmupTick        -= HandleWarmupTick;
+            GameStateManager.Instance.OnWaveChanged       -= HandleWaveChanged;
+        }
     }
-    [SerializeField] private GameObject lightVisual, lightDebug;
-    [SerializeField] private float dayCycleSpeed = 1f;
-    private bool isDebug = false;
+
+    #region Event Handlers (UI Updates)
+
+    private void UpdateInitialUI()
+    {
+        if (GameStateManager.Instance == null) return;
+        HandlePhaseChanged(GameStateManager.Instance.Phase);
+        HandleWaveChanged(GameStateManager.Instance.CurrentWave, GameStateManager.Instance.TotalWaves);
+        HandleHPChanged(GameStateManager.Instance.BaseHP, GameStateManager.Instance.BaseMaxHP);
+    }
+
+    private void HandlePhaseChanged(GamePhase phase)
+    {
+        if (phaseText != null) phaseText.text = phase.ToString();
+    }
+
+    private void HandleHPChanged(int hp, int max)
+    {
+        // Fixed: Use float cast and zero check to prevent DivideByZeroException
+        if (hpBar != null) 
+            hpBar.value = (max > 0) ? (float)hp / max : 0;
+            
+        if (hpText != null) 
+            hpText.text = $"{hp} / {max}";
+    }
+
+    private void HandleEnemyCountChanged(int defeated, int total)
+    {
+        if (enemyCountText != null) enemyCountText.text = $"Enemies: {defeated}/{total}";
+    }
+
+    private void HandleWarmupTick(float timeRemaining)
+    {
+        if (timerText != null)
+        {
+            if (timeRemaining <= 0) timerText.text = string.Empty;
+            else timerText.text = $"{timeRemaining:F1}";
+        }
+    }
+
+    private void HandleWaveChanged(int current, int total)
+    {
+        if (waveText != null) waveText.text = $"Wave {current + 1}/{total}";
+    }
+
+    #endregion
+
+    #region Debug Controls
+
     public void OnToggle(InputAction.CallbackContext context)
     {
         if (!context.performed) return;
@@ -47,39 +135,32 @@ public class AllStarDebugManager : MonoBehaviour
 
         var em = world.EntityManager;
         var query = em.CreateEntityQuery(typeof(DebugModeData));
-        if (!query.HasSingleton<DebugModeData>()) return;
-
-        bool current = query.GetSingleton<DebugModeData>().isDebugOn;
-        query.SetSingleton(new DebugModeData { isDebugOn = !current });
+        
+        if (query.HasSingleton<DebugModeData>())
+        {
+            bool current = query.GetSingleton<DebugModeData>().isDebugOn;
+            query.SetSingleton(new DebugModeData { isDebugOn = !current });
+            Debug.Log($"Obstacle Debug Mode: {!current}");
+        }
 
         query.Dispose();
-        Debug.Log($"Obstacle Debug Mode: {!current}");
-
         isDebug = !isDebug;
         ToggleLight();
     }
-    
-    void ToggleLight()
+
+    private void ToggleLight()
     {
-        lightVisual.SetActive(!isDebug);
-        lightDebug.SetActive(isDebug);
+        if (lightVisual != null) lightVisual.SetActive(!isDebug);
+        if (lightDebug != null) lightDebug.SetActive(isDebug);
     }
 
-    [Header("debug UI")] [SerializeField] private Slider hpBar;
-    [SerializeField] private TextMeshProUGUI phaseText, hpText, enemyCountText, timerText, waveText;
-    void UpdateUI()
-    {
-        GameStateManager.Instance.OnPhaseChanged    += phase => phaseText.text = phase.ToString();
-        GameStateManager.Instance.OnHPChanged       += (hp, max) => hpBar.value = hp / max;
-        GameStateManager.Instance.OnHPChanged       += (hp, max) => hpText.text = $"{hp} / {max}";
-        GameStateManager.Instance.OnEnemyCountChanged += (d, t) => enemyCountText.text = $"Enemies: {d}/{t}";
-        GameStateManager.Instance.OnWarmupTick      += t => timerText.text = $"{t:F1}";
-        GameStateManager.Instance.OnWaveChanged     += (w, total) => waveText.text = $"Wave {w+1}/{total}";
-    }
+    public void SetTimeScale(float timeScale) => Time.timeScale = timeScale;
 
-    [SerializeField] private TowerConfigSO debugTowerConfig;
     public void PlaceDebugTower()
     {
-        TowerPlacementManager.Instance.StartPlacement(debugTowerConfig);
+        if (TowerPlacementManager.Instance != null)
+            TowerPlacementManager.Instance.StartPlacement(debugTowerConfig);
     }
+
+    #endregion
 }

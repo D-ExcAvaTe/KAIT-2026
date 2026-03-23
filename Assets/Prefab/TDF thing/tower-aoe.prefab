@@ -201,7 +201,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   Options:
-  - OptionType: 0
   - OptionType: 2
   - OptionType: 1
 --- !u!1 &3555580694474162724

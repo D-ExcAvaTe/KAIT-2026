@@ -12,8 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 59efbf7d8a79e4bc98137a59e6d33cd0, type: 3}
   m_Name: WaveConfig
   m_EditorClassIdentifier: 
-  WarmupDuration: 0.1
+  WarmupDuration: 5
   Waves:
+  - EnemyCount: 5000
+    SpawnInterval: 0.01
+    EnemyPrefab: {fileID: 8798797074042371008, guid: 7f76577c1bd4042f78e21a2aab113907, type: 3}
   - EnemyCount: 200
     SpawnInterval: 0.01
     EnemyPrefab: {fileID: 8798797074042371008, guid: 7f76577c1bd4042f78e21a2aab113907, type: 3}
