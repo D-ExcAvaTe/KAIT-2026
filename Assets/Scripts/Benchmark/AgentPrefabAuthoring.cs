@@ -4,6 +4,7 @@ using UnityEngine;
 public class AgentPrefabAuthoring : MonoBehaviour
 {
     public GameObject AgentPrefab;
+    public AgentType AgentType;
     
     class Baker : Baker<AgentPrefabAuthoring>
     {
@@ -13,12 +14,20 @@ public class AgentPrefabAuthoring : MonoBehaviour
             AddComponent(e, new AgentPrefab()
             {
                 Entity = GetEntity(authoring.AgentPrefab, TransformUsageFlags.Dynamic),
+                AgentType = authoring.AgentType,
             });
         }
     }
 }
 
-public struct AgentPrefab : IComponentData, IEnableableComponent
+public enum AgentType : byte
+{
+    FlowField,
+    AStar
+}
+
+public struct AgentPrefab : IComponentData
 {
     public Entity Entity;
+    public AgentType AgentType;
 }

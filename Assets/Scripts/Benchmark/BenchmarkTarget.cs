@@ -6,16 +6,12 @@ using UnityEngine.InputSystem;
 
 public class BenchmarkTarget : MonoSyncer<TargetData>
 {
+    [SerializeField] private Vector2Int m_targetPosition;
+    [SerializeField] private GridSettingsSO m_gridSettingsSO;
     [Space(10)] [SerializeField] private UnityEvent m_onTargetUpdated;
     [SerializeField] private GameObject m_targetVisual;
     
     private Vector3 m_targetWorldPosition;
-    [SerializeField] private Config m_config;
-
-    public void OnConfigUpdated(Config config)
-    {
-        m_config = config;
-    }
 
     protected override TargetData CreateComponentData() => new() { Position = m_targetWorldPosition, };
     public void UpdateTarget(InputAction.CallbackContext _)
@@ -29,9 +25,7 @@ public class BenchmarkTarget : MonoSyncer<TargetData>
     public void SyncData()
     {
         m_targetWorldPosition = GridHelper.GridToWorld(
-            m_config.TargetPosition,
-            m_config.TileSize, m_config.GridSize);
-        
+            new int2(m_targetPosition.x, m_targetPosition.y), m_gridSettingsSO);
         SyncSingleton();
     }
 
@@ -42,13 +36,12 @@ public class BenchmarkTarget : MonoSyncer<TargetData>
 
     private void OnDrawGizmos()
     {
-        if (m_config == null) return;
+        if (m_gridSettingsSO == null) return;
         
         Gizmos.color = Color.green;
         Vector3 targetPos = GridHelper.GridToWorld(
-            m_config.TargetPosition,
-            m_config.TileSize, m_config.GridSize);
+            new int2(m_targetPosition.x, m_targetPosition.y), m_gridSettingsSO);
         
-        Gizmos.DrawCube(targetPos, Vector3.one * m_config.TileSize * 0.9f);
+        Gizmos.DrawCube(targetPos, Vector3.one * m_gridSettingsSO.TileSize * 0.9f);
     }
 }
