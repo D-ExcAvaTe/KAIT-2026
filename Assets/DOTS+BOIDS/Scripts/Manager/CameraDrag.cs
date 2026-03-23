@@ -82,10 +82,10 @@ public class CameraDrag : MonoBehaviour
     {
         float scroll = context.ReadValue<float>();
         if (Mathf.Abs(scroll) < 0.1f) return;
-        Vector3 lp = camTransform.localPosition;
+        Vector3 lp = mainCam.transform.localPosition;
         lp.y -= Mathf.Sign(scroll) * zoomSpeed;
         lp.y  = Mathf.Clamp(lp.y, minZoom, maxZoom);
-        camTransform.localPosition = lp;
+        mainCam.transform.localPosition = lp;
     }
 
     // ── Per-frame ─────────────────────────────────────────────────────────────
