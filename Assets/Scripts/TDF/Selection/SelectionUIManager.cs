@@ -69,13 +69,16 @@ namespace TDF.Selection
         
         private void HandleSelection(Entity entity, SelectionManager.SelectionType type)
         {
-            if (type != SelectionManager.SelectionType.None)
+            if (type == SelectionManager.SelectionType.None)
             {
-                SpawnSelectionUI(entity);
+                CloseSelectionUI(entity);
                 return;
             }
             
-            CloseSelectionUI(entity);
+            if (World.DefaultGameObjectInjectionWorld.EntityManager.HasComponent<SelectOption>(entity))
+            {
+                SpawnSelectionUI(entity);
+            }
         }
 
         private void SpawnSelectionUI(Entity entity)

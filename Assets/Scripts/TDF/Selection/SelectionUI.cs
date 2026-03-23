@@ -66,7 +66,7 @@ namespace TDF.Selection
                 OptionUI optionInstance = m_optionPool.Get();
                 Action<Entity> callback = GetAction(option.OptionType);
                 optionInstance.Initialize(callback, entity, m_manager.GetOptionSprite(option.OptionType));
-                
+
                 m_optionsToRelease.Add(optionInstance);
             }
         }
@@ -107,10 +107,13 @@ namespace TDF.Selection
         
         public void ReleaseOptions()
         {
+            if (m_optionPool == null || m_optionsToRelease == null) return;
             foreach (OptionUI option in m_optionsToRelease)
             {
                 m_optionPool.Release(option);
             }
+
+            m_optionPool.Clear();
         }
 
     }
