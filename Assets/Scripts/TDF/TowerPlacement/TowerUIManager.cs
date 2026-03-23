@@ -26,7 +26,7 @@ public class TowerUIManager : MonoBehaviour
     
     [Header("Detail Panel")]
     [SerializeField] private GameObject m_detailPanel;
-    [SerializeField] private Image m_detailIcon;
+    [SerializeField] private Image m_detailIcon,m_placementIcon;
     [SerializeField] private TextMeshProUGUI m_detailName;
     [SerializeField] private TextMeshProUGUI m_detailType;
     [SerializeField] private TextMeshProUGUI m_detailCost;
@@ -36,9 +36,16 @@ public class TowerUIManager : MonoBehaviour
     [SerializeField] private TextMeshProUGUI m_detailInterval;
     [SerializeField] private TextMeshProUGUI m_detailAOE;
     [SerializeField] private TextMeshProUGUI m_detailDescription;
+
+    [SerializeField]
+    private Slider m_detailSliderCooldown, m_detailSliderRange, m_detailSliderDamage, m_detailSliderInterval;
     
     [Header("Money Display")]
     [SerializeField] private TextMeshProUGUI m_moneyText;
+
+    [Header("References")]
+    [SerializeField] private Sprite m_spritePlacementAll;
+    [SerializeField] Sprite m_spritePlacementGrass, m_spritePlacementSand;
     
     private List<TowerUIButton> _towerButtons = new();
     
@@ -150,7 +157,7 @@ public class TowerUIManager : MonoBehaviour
         // Basic info
         SetText(m_detailName, tower.TowerName);
         SetText(m_detailType, GetPlacementTypeString(tower.PlacementType));
-        SetText(m_detailCost, tower.BuildCost > 0 ? $"Cost: ${tower.BuildCost}" : "Cost: FREE");
+        SetText(m_detailCost, tower.BuildCost > 0 ? $"Cost: {tower.BuildCost}" : "Cost: FREE");
         SetText(m_detailCooldown, $"Cooldown: {tower.PlacementCooldown:F1}s");
         
         // Combat stats
@@ -158,6 +165,11 @@ public class TowerUIManager : MonoBehaviour
         SetText(m_detailDamage, $"Damage: {tower.Damage}");
         SetText(m_detailInterval, $"Attack Speed: {tower.AttackInterval:F2}s");
         
+        m_detailSliderRange.value=tower.AttackRange;
+        m_detailSliderDamage.value = tower.Damage;
+        m_detailSliderInterval.value = tower.AttackInterval;
+
+        m_detailSliderCooldown.value = tower.PlacementCooldown;
         // AOE
         if (tower.AOERadius > 0f)
         {
@@ -186,12 +198,19 @@ public class TowerUIManager : MonoBehaviour
     
     private string GetPlacementTypeString(PlacementType type)
     {
+        //ขอยาดแทรก logic ขี้เกียจเขียนแยก
         switch (type)
         {
-            case PlacementType.Path: return "Type: Path Tower";
-            case PlacementType.Cliff: return "Type: Cliff Tower";
-            case PlacementType.All: return "Type: Universal";
-            default: return "Type: Unknown";
+            case PlacementType.Grass:
+                m_placementIcon.sprite = m_spritePlacementGrass;
+                return "Grass";
+            case PlacementType.Sand:
+                m_placementIcon.sprite = m_spritePlacementSand;
+                return "Sand";
+            case PlacementType.All:
+                m_placementIcon.sprite = m_spritePlacementAll;
+                return "Grass/Sand";
+            default: return "???";
         }
     }
     
@@ -209,7 +228,7 @@ public class TowerUIManager : MonoBehaviour
     {
         if (m_moneyText != null)
         {
-            m_moneyText.text = $"${newMoney}";
+            m_moneyText.text = $"{newMoney}";
         }
     }
     

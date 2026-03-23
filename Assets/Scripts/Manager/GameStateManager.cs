@@ -11,52 +11,38 @@ public enum GamePhase
     GameOver
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// GameStateManager — MonoBehaviour singleton
-//
-// Owns the game state machine. Deliberately NOT an ECS system because:
-//   1. State transitions are infrequent — no performance benefit from Burst here.
-//   2. UI can subscribe to C# events directly without bridging to ECS.
-//   3. Simple Update() polling of ECS singletons is cheaper than wiring ECB
-//      events both ways for something that changes a handful of times per match.
-//
-// It WRITES to ECS (WaveSpawnRequest, WaveTrackerData) to signal systems.
-// It READS from ECS (BaseData, WaveTrackerData) to detect game-over / wave end.
-// ─────────────────────────────────────────────────────────────────────────────
 public class GameStateManager : MonoBehaviour
 {
+    [SerializeField] private bool isStartGameOnLoadScene;
     public static GameStateManager Instance { get; private set; }
 
-    // ── Inspector ────────────────────────────────────────────────────────────
     [Header("Config")]
     [SerializeField] private WaveConfigSO m_config;
 
-    // ── Public state (read-only from outside) ────────────────────────────────
+    // Public state
     public GamePhase Phase      { get; private set; } = GamePhase.BeforeStart;
     public int  CurrentWave     { get; private set; }
-    public int  TotalWaves      => m_config.Waves.Count;
+    public int  TotalWaves      => m_config != null ? m_config.Waves.Count : 0;
     public float WarmupTimer    { get; private set; }
     public int  BaseHP          { get; private set; }
     public int  BaseMaxHP       { get; private set; }
     public int  EnemiesDefeated { get; private set; }
     public int  EnemiesTotal    { get; private set; }
 
-    // ── Events — UI subscribes to these ─────────────────────────────────────
+    // Events
     public event Action<GamePhase> OnPhaseChanged;
-    public event Action<int, int>  OnWaveChanged;       // (currentWave, totalWaves)
-    public event Action<int, int>  OnHPChanged;          // (currentHP,   maxHP)
-    public event Action<int, int>  OnEnemyCountChanged;  // (defeated,    total)
-    public event Action<float>     OnWarmupTick;          // (timeRemaining)
+    public event Action<int, int>  OnWaveChanged;       
+    public event Action<int, int>  OnHPChanged;          
+    public event Action<int, int>  OnEnemyCountChanged;  
+    public event Action<float>     OnWarmupTick;          
 
-    // ── ECS handles ─────────────────────────────────────────────────────────
+    // ECS handles
     private EntityManager _em;
     private EntityQuery   _baseQuery;
     private EntityQuery   _trackerQuery;
     private EntityQuery   _requestQuery;
 
-    // ─────────────────────────────────────────────────────────────────────────
-    // Unity lifecycle
-    // ─────────────────────────────────────────────────────────────────────────
+    private bool _initialDataFetched = false;
 
     private void Awake()
     {
@@ -71,13 +57,10 @@ public class GameStateManager : MonoBehaviour
         _trackerQuery = _em.CreateEntityQuery(typeof(WaveTrackerData));
         _requestQuery = _em.CreateEntityQuery(typeof(WaveSpawnRequest));
 
-        // Cache initial HP from baked data
-        if (_baseQuery.HasSingleton<BaseData>())
-        {
-            var baseData = _baseQuery.GetSingleton<BaseData>();
-            BaseHP    = baseData.HP;
-            BaseMaxHP = baseData.MaxHP;
-        }
+        // Try to catch data immediately
+        TryFetchBaseData();
+
+        if (isStartGameOnLoadScene) StartGame();
     }
 
     private void OnDestroy()
@@ -87,6 +70,12 @@ public class GameStateManager : MonoBehaviour
 
     private void Update()
     {
+        // FIX: Keep trying to fetch initial data if ECS wasn't ready at Start()
+        if (!_initialDataFetched)
+        {
+            TryFetchBaseData();
+        }
+
         switch (Phase)
         {
             case GamePhase.Warmup: UpdateWarmup(); break;
@@ -94,21 +83,30 @@ public class GameStateManager : MonoBehaviour
         }
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
-    // Public API — called by UI buttons / input scripts
-    // ─────────────────────────────────────────────────────────────────────────
+    private void TryFetchBaseData()
+    {
+        if (_baseQuery.HasSingleton<BaseData>())
+        {
+            var baseData = _baseQuery.GetSingleton<BaseData>();
+            BaseHP    = baseData.HP;
+            BaseMaxHP = baseData.MaxHP;
+            
+            // Only mark as fetched if MaxHP is actually set (baked)
+            if (BaseMaxHP > 0)
+            {
+                _initialDataFetched = true;
+                // Force UI update now that we have real numbers
+                OnHPChanged?.Invoke(BaseHP, BaseMaxHP);
+            }
+        }
+    }
 
-    /// <summary>Call this from your Start button or input handler.</summary>
     public void StartGame()
     {
         if (Phase != GamePhase.BeforeStart) return;
         CurrentWave = 0;
         EnterWarmup();
     }
-
-    // ─────────────────────────────────────────────────────────────────────────
-    // Phase updates
-    // ─────────────────────────────────────────────────────────────────────────
 
     private void UpdateWarmup()
     {
@@ -125,12 +123,14 @@ public class GameStateManager : MonoBehaviour
         if (_baseQuery.HasSingleton<BaseData>())
         {
             int hp = _baseQuery.GetSingleton<BaseData>().HP;
-            if (hp != BaseHP)
+            
+            // Trigger update if HP changed OR if this is our first successful read
+            if (hp != BaseHP || !_initialDataFetched)
             {
                 BaseHP = hp;
                 OnHPChanged?.Invoke(BaseHP, BaseMaxHP);
 
-                if (BaseHP <= 0)
+                if (BaseHP <= 0 && _initialDataFetched)
                 {
                     StopSpawning();
                     TransitionTo(GamePhase.GameOver);
@@ -144,7 +144,6 @@ public class GameStateManager : MonoBehaviour
 
         var tracker = _trackerQuery.GetSingleton<WaveTrackerData>();
 
-        // Fire enemy-count event only when it actually changes
         if (tracker.EnemiesDefeated != EnemiesDefeated || tracker.EnemiesTotal != EnemiesTotal)
         {
             EnemiesDefeated = tracker.EnemiesDefeated;
@@ -152,30 +151,29 @@ public class GameStateManager : MonoBehaviour
             OnEnemyCountChanged?.Invoke(EnemiesDefeated, EnemiesTotal);
         }
 
-        // Wave is only "clearable" once all enemies have been spawned AND defeated
         bool allSpawned  = tracker.EnemiesSpawned  >= tracker.EnemiesTotal;
         bool allDefeated = tracker.EnemiesDefeated >= tracker.EnemiesTotal;
-        if (!allSpawned || !allDefeated) return;
-
-        StopSpawning();
-
-        if (CurrentWave >= TotalWaves - 1)
+        
+        // Safety: Ensure we don't finish a wave of "0" enemies before things initialize
+        if (tracker.EnemiesTotal > 0 && allSpawned && allDefeated)
         {
-            TransitionTo(GamePhase.Victory);
-        }
-        else
-        {
-            CurrentWave++;
-            EnterWarmup();
+            StopSpawning();
+
+            if (CurrentWave >= TotalWaves - 1)
+            {
+                TransitionTo(GamePhase.Victory);
+            }
+            else
+            {
+                CurrentWave++;
+                EnterWarmup();
+            }
         }
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
-    // Transitions
-    // ─────────────────────────────────────────────────────────────────────────
-
     private void EnterWarmup()
     {
+        if (m_config == null) return;
         WarmupTimer = m_config.WarmupDuration;
         TransitionTo(GamePhase.Warmup);
         OnWaveChanged?.Invoke(CurrentWave, TotalWaves);
@@ -183,11 +181,10 @@ public class GameStateManager : MonoBehaviour
 
     private void BeginWave(int waveIndex)
     {
-        if (waveIndex >= m_config.Waves.Count) return;
+        if (m_config == null || waveIndex >= m_config.Waves.Count) return;
 
         var def = m_config.Waves[waveIndex];
 
-        // Reset tracker for this wave
         if (_trackerQuery.HasSingleton<WaveTrackerData>())
         {
             _trackerQuery.SetSingleton(new WaveTrackerData
@@ -195,11 +192,10 @@ public class GameStateManager : MonoBehaviour
                 EnemiesTotal    = def.EnemyCount,
                 EnemiesSpawned  = 0,
                 EnemiesDefeated = 0,
-                SpawnTimer      = 0f,   // spawn immediately on first tick
+                SpawnTimer      = 0f, 
             });
         }
 
-        // Activate spawner
         if (_requestQuery.HasSingleton<WaveSpawnRequest>())
         {
             _requestQuery.SetSingleton(new WaveSpawnRequest

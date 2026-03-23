@@ -18,8 +18,8 @@ using UnityEngine;
 public enum PlacementType
 {
     All,        // Any tower can be placed here
-    Path,       // Only path-blocking towers (placed on walkable areas)
-    Cliff,      // Only cliff/elevated towers (placed off-path)
+    Grass,       // Only path-blocking towers (placed on walkable areas)
+    Sand,      // Only cliff/elevated towers (placed off-path)
 }
 
 public class PlacementZoneAuthoring : MonoBehaviour

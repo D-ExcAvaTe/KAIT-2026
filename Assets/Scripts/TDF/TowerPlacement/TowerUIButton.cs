@@ -63,7 +63,7 @@ public class TowerUIButton : MonoBehaviour, IPointerEnterHandler, IPointerExitHa
         if (m_costText != null)
         {
             m_costText.text = config.BuildCost > 0 
-                ? $"${config.BuildCost}" 
+                ? $"{config.BuildCost}" 
                 : "FREE";
         }
         
