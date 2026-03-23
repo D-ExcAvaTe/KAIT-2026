@@ -26,7 +26,7 @@ public class TowerUIManager : MonoBehaviour
     
     [Header("Detail Panel")]
     [SerializeField] private GameObject m_detailPanel;
-    [SerializeField] private Image m_detailIcon;
+    [SerializeField] private Image m_detailIcon,m_placementIcon;
     [SerializeField] private TextMeshProUGUI m_detailName;
     [SerializeField] private TextMeshProUGUI m_detailType;
     [SerializeField] private TextMeshProUGUI m_detailCost;
@@ -42,6 +42,10 @@ public class TowerUIManager : MonoBehaviour
     
     [Header("Money Display")]
     [SerializeField] private TextMeshProUGUI m_moneyText;
+
+    [Header("References")]
+    [SerializeField] private Sprite m_spritePlacementAll;
+    [SerializeField] Sprite m_spritePlacementGrass, m_spritePlacementSand;
     
     private List<TowerUIButton> _towerButtons = new();
     
@@ -194,11 +198,18 @@ public class TowerUIManager : MonoBehaviour
     
     private string GetPlacementTypeString(PlacementType type)
     {
+        //ขอยาดแทรก logic ขี้เกียจเขียนแยก
         switch (type)
         {
-            case PlacementType.Grass: return "Grass";
-            case PlacementType.Sand: return "Sand";
-            case PlacementType.All: return "Grass/Sand";
+            case PlacementType.Grass:
+                m_placementIcon.sprite = m_spritePlacementGrass;
+                return "Grass";
+            case PlacementType.Sand:
+                m_placementIcon.sprite = m_spritePlacementSand;
+                return "Sand";
+            case PlacementType.All:
+                m_placementIcon.sprite = m_spritePlacementAll;
+                return "Grass/Sand";
             default: return "???";
         }
     }
