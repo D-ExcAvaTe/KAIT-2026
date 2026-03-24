@@ -163,11 +163,11 @@ public class TowerUIManager : MonoBehaviour
         // Combat stats
         SetText(m_detailRange, $"Range: {tower.AttackRange:F1}");
         SetText(m_detailDamage, $"Damage: {tower.Damage}");
-        SetText(m_detailInterval, $"Attack Speed: {tower.AttackInterval:F2}s");
+        SetText(m_detailInterval, $"Attack Speed: {1/tower.AttackInterval:F2}s");
         
         m_detailSliderRange.value=tower.AttackRange;
         m_detailSliderDamage.value = tower.Damage;
-        m_detailSliderInterval.value = tower.AttackInterval;
+        m_detailSliderInterval.value = 1/tower.AttackInterval;
 
         m_detailSliderCooldown.value = tower.PlacementCooldown;
         // AOE
