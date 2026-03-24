@@ -7213,6 +7213,7 @@ MonoBehaviour:
   zoomSpeed: 1
   minZoom: -18
   maxZoom: 50
+  panSpeed: 3
   boundsPadding: 2
   followLerpSpeed: 6
   followOffset: {x: 0, y: 0, z: -5}
