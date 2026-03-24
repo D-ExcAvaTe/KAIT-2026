@@ -14,6 +14,9 @@ public class CameraDrag : MonoBehaviour
     [SerializeField] private float zoomSpeed = 2f;
     [SerializeField] private float minZoom   = -25f;
     [SerializeField] private float maxZoom   = -5f;
+    
+    [Header("Panning")]
+    [SerializeField] private float panSpeed = 2f;
 
     [Header("Bounds")]
     [SerializeField] private float boundsPadding = 2f;
@@ -26,8 +29,10 @@ public class CameraDrag : MonoBehaviour
     private const float DRAG_THRESHOLD_PX = 5f;
     private Vector2 _panDownPos;
     private bool    _panHeld;
+    private bool    _panning;
     private bool    _dragActive;
     private Vector3 _dragOrigin;
+    private Vector3 _targetPosition;
 
     private Plane _groundPlane = new Plane(Vector3.up, Vector3.zero);
     private bool  _boundsReady;
@@ -114,6 +119,7 @@ public class CameraDrag : MonoBehaviour
     {
         if (!_boundsReady) TryReadGridBounds();
         if (_panHeld) HandlePan();
+        if (_panning) HandlePanVelocity();
 
         var sel = SelectionManager.Instance;
         if (sel != null && sel.HasFollowTarget)
@@ -140,7 +146,17 @@ public class CameraDrag : MonoBehaviour
             next.x = Mathf.Clamp(next.x, _minX, _maxX);
             next.z = Mathf.Clamp(next.z, _minZ, _maxZ);
         }
-        transform.position = next;
+        // transform.position = next;
+        _panning = true;
+        _targetPosition = next;
+        HandlePanVelocity();
+    }
+
+    private void HandlePanVelocity()
+    {
+        transform.position = Vector3.Lerp(transform.position, _targetPosition, Time.deltaTime * panSpeed);
+        if (Vector3.Distance(transform.position, _targetPosition) < 0.1f)
+            _panning = false;
     }
 
     private void HandleFollow(Vector3 targetWorldPos)
