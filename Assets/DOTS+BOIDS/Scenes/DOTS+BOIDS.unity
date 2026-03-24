@@ -6636,7 +6636,7 @@ Camera:
   near clip plane: 0.3
   far clip plane: 200
   field of view: 66
-  orthographic: 0
+  orthographic: 1
   orthographic size: 25
   m_Depth: -1
   m_CullingMask:
