@@ -23,8 +23,7 @@ public class FrameDataDebugger : MonoBehaviour
         timeAllButton.onClick.AddListener(async () => {
             timeAllButton.interactable = false;
 
-            await TimeBoidSystem();
-            await TimeFlowFieldSystem();
+            await Task.WhenAll(TimeBoidSystem(), TimeFlowFieldSystem());
 
             timeAllButton.interactable = true;
         });
@@ -58,7 +57,7 @@ public class FrameDataDebugger : MonoBehaviour
             frameData = em.GetComponentData<FrameData>(frameDataEntity);
             boidDataEntry.SetAvg(frameData.AverageBoidExecutionTime);
             boidDataEntry.SetSD(frameData.BoidStandardDeviation);
-            boidDataEntry.SetSampleSize(frameData.FrameCount);
+            boidDataEntry.SetSampleSize(frameData.BoidLastFrameCount);
         }
     }
 
@@ -82,7 +81,7 @@ public class FrameDataDebugger : MonoBehaviour
             await Task.Yield();
             flowFieldDataEntry.SetAvg(frameData.AverageFlowFieldExecutionTime);
             flowFieldDataEntry.SetSD(frameData.FlowFieldStandardDeviation);
-            flowFieldDataEntry.SetSampleSize(frameData.FrameCount);
+            flowFieldDataEntry.SetSampleSize(frameData.FlowFieldLastFrameCount);
             frameData = em.GetComponentData<FrameData>(frameDataEntity);
         }
     }

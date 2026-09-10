@@ -52,8 +52,8 @@ partial struct FlowFieldSystem : ISystem
                 flowFieldBuffer.Add(new FlowFieldExecutionTimeBuffer(time));
                 frameData.FlowFieldExecutionTime += time;
 
-                frameData.FrameCount++;
-                frameData.ElapsedTime += SystemAPI.Time.DeltaTime;
+                frameData.FlowFieldFrameCount++;
+                frameData.FlowFieldElapsedTime += SystemAPI.Time.DeltaTime;
 
                 SystemAPI.SetSingleton(frameData);
             }

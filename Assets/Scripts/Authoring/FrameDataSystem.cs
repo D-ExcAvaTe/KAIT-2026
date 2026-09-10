@@ -20,21 +20,21 @@ partial struct FrameDataSystem : ISystem
 
         if (frameData.ShouldRecordBoid)
         {
-            if (frameData.FrameCount == 0)
+            if (frameData.BoidFrameCount == 0)
             {
                 boidBuffer.Clear();
                 frameData.BoidExecutionTime = 0;
             }
 
-            frameData.AverageBoidExecutionTime = frameData.BoidExecutionTime / frameData.FrameCount;
+            frameData.AverageBoidExecutionTime = frameData.BoidExecutionTime / frameData.BoidFrameCount;
+            frameData.BoidLastFrameCount = frameData.BoidFrameCount;
             CalculateBoidSD(ref frameData, boidBuffer);
 
-            if (frameData.ElapsedTime >= frameData.RecordTime)
+            if (frameData.BoidElapsedTime >= frameData.RecordTime)
             {
                 frameData.ShouldRecordBoid = false;
-
-                frameData.ElapsedTime = 0f;
-                frameData.FrameCount = 0;
+                frameData.BoidElapsedTime = 0f;
+                frameData.BoidFrameCount = 0;
 
                 Debug.Log($"<color=yellow>Average Boid Execution Time: {frameData.AverageBoidExecutionTime} ms</color>");
                 Debug.Log($"<color=yellow>Boid Execution Time Standard Deviation: {frameData.BoidStandardDeviation} ms</color>");
@@ -44,7 +44,7 @@ partial struct FrameDataSystem : ISystem
 
         if (frameData.ShouldRecordFlowField)
         {
-            if (frameData.FrameCount == 0)
+            if (frameData.FlowFieldFrameCount == 0)
             {
                 flowFieldBuffer.Clear();
                 frameData.FlowFieldExecutionTime = 0;
@@ -54,15 +54,15 @@ partial struct FrameDataSystem : ISystem
                 state.EntityManager.SetComponentEnabled<FlowFieldGeneratorComponent>(generator, true);
             }
 
-            frameData.AverageFlowFieldExecutionTime = frameData.FlowFieldExecutionTime / frameData.FrameCount;
+            frameData.AverageFlowFieldExecutionTime = frameData.FlowFieldExecutionTime / frameData.FlowFieldFrameCount;
+            frameData.FlowFieldLastFrameCount = frameData.FlowFieldFrameCount;
             CalculateFlowFieldSD(ref frameData, flowFieldBuffer);
 
-            if (frameData.ElapsedTime >= frameData.RecordTime)
+            if (frameData.FlowFieldElapsedTime >= frameData.RecordTime)
             {
                 frameData.ShouldRecordFlowField = false;
-
-                frameData.ElapsedTime = 0f;
-                frameData.FrameCount = 0;
+                frameData.FlowFieldElapsedTime = 0f;
+                frameData.FlowFieldFrameCount = 0;
 
                 Debug.Log($"<color=yellow>Average FlowField Execution Time: {frameData.AverageFlowFieldExecutionTime} ms</color>");
                 Debug.Log($"<color=yellow>FlowField Execution Time Standard Deviation: {frameData.FlowFieldStandardDeviation} ms</color>");
@@ -77,12 +77,12 @@ partial struct FrameDataSystem : ISystem
         double sum = 0;
         double mean = frameData.AverageFlowFieldExecutionTime;
 
-        for (int i = 0; i < frameData.FrameCount; i++)
+        for (int i = 0; i < frameData.FlowFieldFrameCount; i++)
         {
             sum += Math.Pow(buffer[i].Value - mean, 2);
         }
 
-        double sampleVariance = sum / (frameData.FrameCount - 1); 
+        double sampleVariance = sum / (frameData.FlowFieldFrameCount - 1); 
         double standardDeviation = Math.Sqrt(sampleVariance);
 
         frameData.FlowFieldStandardDeviation = standardDeviation;
@@ -93,12 +93,12 @@ partial struct FrameDataSystem : ISystem
         double sum = 0;
         double mean = frameData.AverageBoidExecutionTime;
 
-        for (int i = 0; i < frameData.FrameCount; i++)
+        for (int i = 0; i < frameData.BoidFrameCount; i++)
         {
             sum += Math.Pow(buffer[i].Value - mean, 2);
         }
 
-        double sampleVariance = sum / (frameData.FrameCount - 1); 
+        double sampleVariance = sum / (frameData.BoidFrameCount - 1); 
         double standardDeviation = Math.Sqrt(sampleVariance);
 
         frameData.BoidStandardDeviation = standardDeviation;

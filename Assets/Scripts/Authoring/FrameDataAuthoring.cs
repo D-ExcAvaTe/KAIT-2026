@@ -44,15 +44,19 @@ public struct BoidExecutionTimeBuffer : IBufferElementData
 
 public struct FrameData : IComponentData
 {
-    public int FrameCount;
-    public float ElapsedTime;
     public float RecordTime;
 
+    public int BoidFrameCount;
+    public int BoidLastFrameCount;
+    public float BoidElapsedTime;
     public bool ShouldRecordBoid;
     public double BoidExecutionTime;
     public double AverageBoidExecutionTime;
     public double BoidStandardDeviation;
 
+    public int FlowFieldFrameCount;
+    public int FlowFieldLastFrameCount;
+    public float FlowFieldElapsedTime;
     public bool ShouldRecordFlowField;
     public double FlowFieldExecutionTime;
     public double AverageFlowFieldExecutionTime;
