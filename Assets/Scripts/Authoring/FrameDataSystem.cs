@@ -26,14 +26,12 @@ partial struct FrameDataSystem : ISystem
                 frameData.BoidExecutionTime = 0;
             }
 
-            frameData.FrameCount++;
-            frameData.ElapsedTime += SystemAPI.Time.DeltaTime;
+            frameData.AverageBoidExecutionTime = frameData.BoidExecutionTime / frameData.FrameCount;
+            CalculateBoidSD(ref frameData, boidBuffer);
 
             if (frameData.ElapsedTime >= frameData.RecordTime)
             {
                 frameData.ShouldRecordBoid = false;
-                frameData.AverageBoidExecutionTime = frameData.BoidExecutionTime / frameData.FrameCount;
-                CalculateBoidSD(ref frameData, boidBuffer);
 
                 frameData.ElapsedTime = 0f;
                 frameData.FrameCount = 0;
@@ -42,7 +40,6 @@ partial struct FrameDataSystem : ISystem
                 Debug.Log($"<color=yellow>Boid Execution Time Standard Deviation: {frameData.BoidStandardDeviation} ms</color>");
             }
 
-            SystemAPI.SetSingleton(frameData);
         }
 
         if (frameData.ShouldRecordFlowField)
@@ -57,14 +54,12 @@ partial struct FrameDataSystem : ISystem
                 state.EntityManager.SetComponentEnabled<FlowFieldGeneratorComponent>(generator, true);
             }
 
-            frameData.FrameCount++;
-            frameData.ElapsedTime += SystemAPI.Time.DeltaTime;
+            frameData.AverageFlowFieldExecutionTime = frameData.FlowFieldExecutionTime / frameData.FrameCount;
+            CalculateFlowFieldSD(ref frameData, flowFieldBuffer);
 
             if (frameData.ElapsedTime >= frameData.RecordTime)
             {
                 frameData.ShouldRecordFlowField = false;
-                frameData.AverageFlowFieldExecutionTime = frameData.FlowFieldExecutionTime / frameData.FrameCount;
-                CalculateFlowFieldSD(ref frameData, flowFieldBuffer);
 
                 frameData.ElapsedTime = 0f;
                 frameData.FrameCount = 0;
@@ -72,9 +67,9 @@ partial struct FrameDataSystem : ISystem
                 Debug.Log($"<color=yellow>Average FlowField Execution Time: {frameData.AverageFlowFieldExecutionTime} ms</color>");
                 Debug.Log($"<color=yellow>FlowField Execution Time Standard Deviation: {frameData.FlowFieldStandardDeviation} ms</color>");
             }
-
-            SystemAPI.SetSingleton(frameData);
         }
+
+        SystemAPI.SetSingleton(frameData);
     }
 
     private void CalculateFlowFieldSD(ref FrameData frameData, DynamicBuffer<FlowFieldExecutionTimeBuffer> buffer)

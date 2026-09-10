@@ -53,6 +53,9 @@ partial struct BoidSteeringSystem : ISystem
             SystemAPI.GetBuffer<BoidExecutionTimeBuffer>(frameDataEntity).Add(new BoidExecutionTimeBuffer(time));
             frameData.BoidExecutionTime += time;
 
+            frameData.FrameCount++;
+            frameData.ElapsedTime += SystemAPI.Time.DeltaTime;
+
             SystemAPI.SetSingleton(frameData);
         }
     }
