@@ -18,6 +18,8 @@ partial struct FlowFieldSystem : ISystem
         state.RequireForUpdate<GridData>();
         state.RequireForUpdate<TargetData>();
         state.RequireForUpdate<PhysicsWorldSingleton>();
+
+        state.RequireForUpdate<FrameData>();
     }
 
 
@@ -32,13 +34,26 @@ partial struct FlowFieldSystem : ISystem
         // }
         foreach (var (_, entity) in SystemAPI.Query<RefRO<FlowFieldGeneratorComponent>>().WithEntityAccess())
         {
+            FrameData frameData = SystemAPI.GetSingleton<FrameData>();
+            Entity frameDataEntity = SystemAPI.GetSingletonEntity<FrameData>();
+
+            var flowFieldBuffer = SystemAPI.GetBuffer<FlowFieldExecutionTimeBuffer>(frameDataEntity);
+
             double startTime = Time.realtimeSinceStartupAsDouble;
             
             GenerateFlowField(ref state);
-            SystemAPI.SetComponentEnabled<FlowFieldGeneratorComponent>(entity, false);
+            SystemAPI.SetComponentEnabled<FlowFieldGeneratorComponent>(entity, frameData.ShouldRecordFlowField);
             
-            double time = Time.realtimeSinceStartupAsDouble - startTime;
-            Debug.Log($"<color=cyan>FlowField Generated in {time * 1000f} ms</color>");
+            double time = (Time.realtimeSinceStartupAsDouble - startTime) * 1000f;
+            Debug.Log($"<color=cyan>FlowField Generated in {time} ms</color>");
+
+            if (frameData.ShouldRecordFlowField)
+            {
+                flowFieldBuffer.Add(new FlowFieldExecutionTimeBuffer(time));
+                frameData.FlowFieldExecutionTime += time;
+
+                SystemAPI.SetSingleton(frameData);
+            }
         }
     }
 

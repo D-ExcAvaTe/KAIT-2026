@@ -4,6 +4,7 @@ using Unity.Entities;
 using Unity.Transforms;
 using Unity.Mathematics;
 using Unity.Collections;
+using UnityEngine;
 
 [BurstCompile]
 partial struct BoidSteeringSystem : ISystem
@@ -14,6 +15,8 @@ partial struct BoidSteeringSystem : ISystem
         state.RequireForUpdate<GridData>();
         state.RequireForUpdate<FlowFieldData>();
         state.RequireForUpdate<BoidConfig>();
+
+        state.RequireForUpdate<FrameData>();
     }
     [BurstCompile]
     public void OnUpdate(ref SystemState state)
@@ -25,6 +28,11 @@ partial struct BoidSteeringSystem : ISystem
         GridData data = SystemAPI.GetSingleton<GridData>();
         FlowFieldData flowField = SystemAPI.GetSingleton<FlowFieldData>();
         BoidConfig boidConfig = SystemAPI.GetSingleton<BoidConfig>();
+
+        FrameData frameData = SystemAPI.GetSingleton<FrameData>();
+        Entity frameDataEntity = SystemAPI.GetSingletonEntity<FrameData>();
+
+        double startTime = Time.realtimeSinceStartupAsDouble;
         
         new BoidMoveJob
         {
@@ -37,6 +45,16 @@ partial struct BoidSteeringSystem : ISystem
             cellSize    = hashData.cellSize,
         }.ScheduleParallel(state.Dependency).Complete();
         
+        double time = (Time.realtimeSinceStartupAsDouble - startTime) * 1000f;
+        // Debug.Log($"<color=cyan>BoidMoveJob completed in {time} ms</color>");
+
+        if (frameData.ShouldRecordBoid)
+        {
+            SystemAPI.GetBuffer<BoidExecutionTimeBuffer>(frameDataEntity).Add(new BoidExecutionTimeBuffer(time));
+            frameData.BoidExecutionTime += time;
+
+            SystemAPI.SetSingleton(frameData);
+        }
     }
 }
 
