@@ -1,19 +1,45 @@
 using System;
-using Unity.Collections;
 using Unity.Entities;
 using UnityEngine;
 
 partial struct FrameDataSystem : ISystem
 {
+    private EntityQuery _frameDataQuery;
+    private EntityQuery _generatorQuery;
+
+    public void OnCreate(ref SystemState state)
+    {
+        _frameDataQuery = SystemAPI.QueryBuilder()
+            .WithAll<FrameData>()
+            .Build();
+        _generatorQuery = SystemAPI.QueryBuilder()
+            .WithPresent<FlowFieldGeneratorComponent>()
+            .Build();
+
+        // BoidConfig is baked into the same simulation scene as FrameData.
+        // Waiting for it prevents this fallback from racing SubScene loading
+        // and creating a second FrameData entity before baking finishes.
+        state.RequireForUpdate<BoidConfig>();
+    }
+
     public void OnUpdate(ref SystemState state)
     {
-        if (!SystemAPI.TryGetSingleton(out FrameData frameData))
+        if (_frameDataQuery.IsEmpty)
         {
-            frameData = new FrameData();
-            SystemAPI.SetSingleton(frameData);
+            Entity entity = state.EntityManager.CreateEntity();
+            state.EntityManager.AddComponentData(entity, new FrameData());
+            state.EntityManager.AddBuffer<FlowFieldExecutionTimeBuffer>(entity);
+            state.EntityManager.AddBuffer<BoidExecutionTimeBuffer>(entity);
         }
 
-        Entity frameDataEntity = SystemAPI.GetSingletonEntity<FrameData>();
+        if (_frameDataQuery.CalculateEntityCount() != 1)
+        {
+            Debug.LogError("[FrameDataSystem] Expected exactly one FrameData entity.");
+            return;
+        }
+
+        Entity frameDataEntity = _frameDataQuery.GetSingletonEntity();
+        FrameData frameData = state.EntityManager.GetComponentData<FrameData>(frameDataEntity);
 
         var flowFieldBuffer = SystemAPI.GetBuffer<FlowFieldExecutionTimeBuffer>(frameDataEntity);
         var boidBuffer = SystemAPI.GetBuffer<BoidExecutionTimeBuffer>(frameDataEntity);
@@ -26,7 +52,9 @@ partial struct FrameDataSystem : ISystem
                 frameData.BoidExecutionTime = 0;
             }
 
-            frameData.AverageBoidExecutionTime = frameData.BoidExecutionTime / frameData.BoidFrameCount;
+            frameData.AverageBoidExecutionTime = frameData.BoidFrameCount > 0
+                ? frameData.BoidExecutionTime / frameData.BoidFrameCount
+                : 0d;
             frameData.BoidLastFrameCount = frameData.BoidFrameCount;
             CalculateBoidSD(ref frameData, boidBuffer);
 
@@ -49,12 +77,22 @@ partial struct FrameDataSystem : ISystem
                 flowFieldBuffer.Clear();
                 frameData.FlowFieldExecutionTime = 0;
 
-                // kick start the flow field system
-                var generator = FindGenerator(ref state);
-                state.EntityManager.SetComponentEnabled<FlowFieldGeneratorComponent>(generator, true);
+                // Kick-start the flow field system only when its singleton is valid.
+                if (_generatorQuery.CalculateEntityCount() == 1)
+                {
+                    Entity generator = _generatorQuery.GetSingletonEntity();
+                    state.EntityManager.SetComponentEnabled<FlowFieldGeneratorComponent>(generator, true);
+                }
+                else
+                {
+                    frameData.ShouldRecordFlowField = false;
+                    Debug.LogError("[FrameDataSystem] Expected exactly one FlowFieldGenerator entity.");
+                }
             }
 
-            frameData.AverageFlowFieldExecutionTime = frameData.FlowFieldExecutionTime / frameData.FlowFieldFrameCount;
+            frameData.AverageFlowFieldExecutionTime = frameData.FlowFieldFrameCount > 0
+                ? frameData.FlowFieldExecutionTime / frameData.FlowFieldFrameCount
+                : 0d;
             frameData.FlowFieldLastFrameCount = frameData.FlowFieldFrameCount;
             CalculateFlowFieldSD(ref frameData, flowFieldBuffer);
 
@@ -74,15 +112,22 @@ partial struct FrameDataSystem : ISystem
 
     private void CalculateFlowFieldSD(ref FrameData frameData, DynamicBuffer<FlowFieldExecutionTimeBuffer> buffer)
     {
+        int sampleCount = Math.Min(frameData.FlowFieldFrameCount, buffer.Length);
+        if (sampleCount < 2)
+        {
+            frameData.FlowFieldStandardDeviation = 0d;
+            return;
+        }
+
         double sum = 0;
         double mean = frameData.AverageFlowFieldExecutionTime;
 
-        for (int i = 0; i < frameData.FlowFieldFrameCount; i++)
+        for (int i = 0; i < sampleCount; i++)
         {
             sum += Math.Pow(buffer[i].Value - mean, 2);
         }
 
-        double sampleVariance = sum / (frameData.FlowFieldFrameCount - 1); 
+        double sampleVariance = sum / (sampleCount - 1);
         double standardDeviation = Math.Sqrt(sampleVariance);
 
         frameData.FlowFieldStandardDeviation = standardDeviation;
@@ -90,15 +135,22 @@ partial struct FrameDataSystem : ISystem
 
     private void CalculateBoidSD(ref FrameData frameData, DynamicBuffer<BoidExecutionTimeBuffer> buffer)
     {
+        int sampleCount = Math.Min(frameData.BoidFrameCount, buffer.Length);
+        if (sampleCount < 2)
+        {
+            frameData.BoidStandardDeviation = 0d;
+            return;
+        }
+
         double sum = 0;
         double mean = frameData.AverageBoidExecutionTime;
 
-        for (int i = 0; i < frameData.BoidFrameCount; i++)
+        for (int i = 0; i < sampleCount; i++)
         {
             sum += Math.Pow(buffer[i].Value - mean, 2);
         }
 
-        double sampleVariance = sum / (frameData.BoidFrameCount - 1); 
+        double sampleVariance = sum / (sampleCount - 1);
         double standardDeviation = Math.Sqrt(sampleVariance);
 
         frameData.BoidStandardDeviation = standardDeviation;
@@ -106,16 +158,5 @@ partial struct FrameDataSystem : ISystem
         // Debug.Log($"<color=yellow>Boid Standard Deviation Calculation: sum={sum}, mean={mean}, frameCount={frameData.FrameCount}</color>");
         // Debug.Log($"<color=yellow>Boid Standard Deviation Calculation: sum/frameCount-1={sampleVariance}</color>");
         // Debug.Log($"<color=yellow>Boid Standard Deviation Calculation: sqrt({sampleVariance})={standardDeviation}</color>");
-    }
-
-    private Entity FindGenerator(ref SystemState state)
-    {
-        var genQuery = new EntityQueryBuilder(Allocator.Temp)
-            .WithPresent<FlowFieldGeneratorComponent>()
-            .Build(ref state);
-        
-        return genQuery.IsEmpty 
-            ? Entity.Null 
-            : genQuery.ToEntityArray(Allocator.Temp)[0];
     }
 }

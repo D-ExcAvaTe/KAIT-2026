@@ -22,6 +22,7 @@ public class BoidSpawnerAuthoring : MonoBehaviour
                 fixedYaw    = authoring.settings.fixedYaw,
                 yawMin      = authoring.settings.yawMin,
                 yawMax      = authoring.settings.yawMax,
+                randomSeed  = 12345u,
                 hasSpawned  = false
             });
         }
@@ -36,5 +37,6 @@ public struct BoidSpawner : IComponentData
     public bool   fixedYaw;
     public float  yawMin;
     public float  yawMax;
+    public uint   randomSeed;
     public bool   hasSpawned;  // flips to true after first frame, never spawns again
 }

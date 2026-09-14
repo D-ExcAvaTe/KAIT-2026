@@ -1,10 +1,12 @@
 using Unity.Burst;
+using Unity.Collections;
 using Unity.Entities;
 using Unity.Transforms;
 using Unity.Mathematics;
 
 // Runs once per spawner: spawns all boids in one frame then never runs again.
 [BurstCompile]
+[UpdateAfter(typeof(BoidsExperimentRunnerSystem))]
 partial struct BoidSpawnerSystem : ISystem
 {
     private Random _random;
@@ -15,35 +17,26 @@ partial struct BoidSpawnerSystem : ISystem
         _random = Random.CreateFromIndex(12345u);
         state.RequireForUpdate<BoidSpawner>();
         state.RequireForUpdate<BoidConfig>();
-
-        CreateConfigSingleton(ref state);
-    }
-
-    [BurstCompile]
-    private void CreateConfigSingleton(ref SystemState state)
-    {
-        var ecb = new EntityCommandBuffer();
-        foreach (var (config, entity) in SystemAPI.Query<RefRO<BoidConfig>>().WithEntityAccess())
-        {
-            if (SystemAPI.HasSingleton<BoidConfig>())
-            {
-                ecb.DestroyEntity(entity);
-                continue;
-            }
-            
-            state.EntityManager.CreateSingleton(config.ValueRO);
-        }
     }
 
     [BurstCompile]
     public void OnUpdate(ref SystemState state)
     {
+        bool experimentWorld = SystemAPI.HasSingleton<BoidsExperimentRunState>();
+        EntityCommandBuffer ecb = new EntityCommandBuffer(Allocator.Temp);
         foreach (var (spawner, transform)
             in SystemAPI.Query<RefRW<BoidSpawner>, RefRO<LocalTransform>>())
         {
             // One-shot: skip if already spawned
             if (spawner.ValueRO.hasSpawned) continue;
             spawner.ValueRW.hasSpawned = true;
+
+            // The experiment runner replaces this seed before every trial.
+            // Resetting the local PRNG here makes spawn positions and yaw values
+            // identical for every configuration sharing a run index.
+            _random = Random.CreateFromIndex(spawner.ValueRO.randomSeed == 0
+                ? 12345u
+                : spawner.ValueRO.randomSeed);
 
             float3 origin = transform.ValueRO.Position;
 
@@ -64,12 +57,20 @@ partial struct BoidSpawnerSystem : ISystem
                     ? spawner.ValueRO.yawMin  // yawMin doubles as the fixed angle
                     : _random.NextFloat(spawner.ValueRO.yawMin, spawner.ValueRO.yawMax);
 
-                Entity boid = state.EntityManager.Instantiate(spawner.ValueRO.prefab);
-                SystemAPI.GetComponentRW<LocalTransform>(boid).ValueRW = LocalTransform.FromPositionRotation(
+                Entity boid = ecb.Instantiate(spawner.ValueRO.prefab);
+                ecb.SetComponent(boid, LocalTransform.FromPositionRotation(
                     spawnPos,
                     quaternion.RotateY(math.radians(yaw))
-                );
+                ));
+
+                // This tag is inert during normal gameplay and gives the
+                // experiment reset system an exact ownership boundary.
+                if (experimentWorld)
+                    ecb.AddComponent<BoidsExperimentAgentTag>(boid);
             }
         }
+
+        ecb.Playback(state.EntityManager);
+        ecb.Dispose();
     }
 }
