@@ -92,6 +92,7 @@ public static class BoidsSensitivitySceneBuilder
 
         GameObject goalObject = new GameObject("Goal");
         MoveToScene(goalObject, simulationScene);
+        goalObject.transform.position = config.goalPosition;
         BoidsExperimentGoalAuthoring goal = goalObject.AddComponent<BoidsExperimentGoalAuthoring>();
         goal.config = config;
         goal.goalPosition = config.goalPosition;

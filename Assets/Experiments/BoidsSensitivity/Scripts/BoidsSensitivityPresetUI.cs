@@ -16,7 +16,7 @@ public sealed class BoidsSensitivityPresetUI : MonoBehaviour
     // Each steering force is individually clamped before its weight is applied.
     // A value of 32 makes the selected force decisively stronger than all of
     // the remaining baseline forces combined, producing a clear visual failure mode.
-    private const float ExtremeWeight = 32f;
+    private const float ExtremeWeight = 0f;
 
     private readonly struct PresetDefinition
     {
@@ -40,12 +40,13 @@ public sealed class BoidsSensitivityPresetUI : MonoBehaviour
 
     private static readonly PresetDefinition[] Presets =
     {
-        new PresetDefinition("Baseline", 8f, 5f, 2f, 4.5f, 5f),
-        new PresetDefinition("Too Much Separation", ExtremeWeight, 5f, 2f, 4.5f, 5f),
-        new PresetDefinition("Too Much Alignment", 8f, ExtremeWeight, 2f, 4.5f, 5f),
-        new PresetDefinition("Too Much Cohesion", 8f, 5f, ExtremeWeight, 4.5f, 5f),
-        new PresetDefinition("Too Much Flow Field", 8f, 5f, 2f, ExtremeWeight, 5f),
-        new PresetDefinition("Too Much Avoidance", 8f, 5f, 2f, 4.5f, ExtremeWeight)
+        new PresetDefinition("Our thing", 8f, 5f, 2f, 4.5f, 5f),
+        new PresetDefinition("Baseline", 5f, 5f, 5f, 5f, 5f),
+        new PresetDefinition("No Separation", ExtremeWeight, 5f, 5f, 5f, 5f),
+        new PresetDefinition("No Alignment", 5f, ExtremeWeight, 5f, 5f, 5f),
+        new PresetDefinition("No Cohesion", 5f, 5f, ExtremeWeight, 5f, 5f),
+        new PresetDefinition("No Flow Field", 8f, 5f, 2f, ExtremeWeight, 5f),
+        new PresetDefinition("No Avoidance", 5f, 5f, 5f, 5f, ExtremeWeight)
     };
 
     private static BoidsSensitivityPresetUI _instance;
@@ -154,7 +155,7 @@ public sealed class BoidsSensitivityPresetUI : MonoBehaviour
         panelRect.anchorMax = new Vector2(0f, 1f);
         panelRect.pivot = new Vector2(0f, 1f);
         panelRect.anchoredPosition = new Vector2(24f, -24f);
-        panelRect.sizeDelta = new Vector2(360f, 470f);
+        panelRect.sizeDelta = new Vector2(360f, 520f);
 
         Image panelImage = panelObject.GetComponent<Image>();
         panelImage.sprite = GetUiSprite();
@@ -173,6 +174,8 @@ public sealed class BoidsSensitivityPresetUI : MonoBehaviour
         AddText(panelObject.transform, "Boid behavior presets", 23, Color.white, 40f, FontStyle.Bold);
         AddText(panelObject.transform, "Press a button to reset the flock with exaggerated weights.", 14,
             new Color(0.72f, 0.78f, 0.86f), 38f, FontStyle.Normal);
+        AddText(panelObject.transform, "Drag the orange goal marker or click the ground to move it.", 13,
+            new Color(1f, 0.65f, 0.25f), 34f, FontStyle.Normal);
 
         foreach (PresetDefinition preset in Presets)
             AddPresetButton(panelObject.transform, preset);

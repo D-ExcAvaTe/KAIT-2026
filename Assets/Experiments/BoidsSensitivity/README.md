@@ -26,6 +26,10 @@ runner, apply the selected weights, destroy the current tagged flock, and
 respawn the configured agent count with the same seed. This is an interactive
 behavior demo; preset clicks are not appended to the ablation CSV.
 
+The orange runtime goal marker can be clicked or dragged across the ground.
+Its ECS goal position and flow-field target update immediately, and the flow
+field is regenerated for the new destination.
+
 ## What is controlled
 
 The runner resets only tagged experiment agents, applies one weight change,
