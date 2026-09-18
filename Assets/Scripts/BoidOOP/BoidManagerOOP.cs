@@ -33,6 +33,8 @@ public class BoidManagerOOP : MonoBehaviour
     private Dictionary<long, List<BoidOOP>> _spatialHash = new Dictionary<long, List<BoidOOP>>();
     
     // ─────────────────────────────────────────────────────────────────────────
+
+    public int BoidCount => m_spawnCount;
     
     private void Start()
     {
@@ -71,6 +73,26 @@ public class BoidManagerOOP : MonoBehaviour
     // ─────────────────────────────────────────────────────────────────────────
     // Spawning
     // ─────────────────────────────────────────────────────────────────────────
+
+    public void SetSpawnCount(int count)
+    {
+        m_spawnCount = count;
+        ResetBoids();
+    }
+
+    private void ResetBoids()
+    {
+        // Destroy existing boids
+        foreach (var boid in _boids)
+        {
+            if (boid != null)
+                Destroy(boid.gameObject);
+        }
+        _boids.Clear();
+        
+        // Spawn new boids
+        SpawnBoids();
+    }
     
     private void SpawnBoids()
     {
