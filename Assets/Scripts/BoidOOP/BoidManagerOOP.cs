@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.Entities;
 using UnityEngine;
 
 // ═════════════════════════════════════════════════════════════════════════════
@@ -47,6 +48,8 @@ public class BoidManagerOOP : MonoBehaviour
     
     private void Update()
     {
+        double startTime = Time.realtimeSinceStartupAsDouble;
+
         float deltaTime = Time.deltaTime;
         
         // Update spatial hash
@@ -58,6 +61,11 @@ public class BoidManagerOOP : MonoBehaviour
             if (boid != null)
                 boid.UpdateBoid(deltaTime);
         }
+
+
+        double endTime = Time.realtimeSinceStartupAsDouble;
+        double executionTime = (endTime - startTime) * 1000.0; // Convert to milliseconds
+        RecordTime(executionTime, deltaTime);
     }
     
     // ─────────────────────────────────────────────────────────────────────────
@@ -196,6 +204,24 @@ public class BoidManagerOOP : MonoBehaviour
                 Gizmos.DrawWireCube(center, new Vector3(m_cellSize, 0.1f, m_cellSize));
             }
         }
+    }
+
+    private void RecordTime(double executionTime, float deltaTime)
+    {
+        var em = World.DefaultGameObjectInjectionWorld.EntityManager;
+        if (em == null) return;
+        
+        var query = em.CreateEntityQuery(typeof(FrameData));
+        var frameData = query.GetSingletonRW<FrameData>();
+        var entity = query.GetSingletonEntity();
+        if (entity == Entity.Null || !frameData.ValueRO.ShouldRecordBoid) return;
+
+        var buffer = em.GetBuffer<BoidExecutionTimeBuffer>(entity);
+
+        buffer.Add(new BoidExecutionTimeBuffer { Value = executionTime });
+        frameData.ValueRW.BoidExecutionTime += executionTime;
+        frameData.ValueRW.BoidElapsedTime += deltaTime;
+        frameData.ValueRW.BoidSampleCount++;
     }
     
     // ─────────────────────────────────────────────────────────────────────────

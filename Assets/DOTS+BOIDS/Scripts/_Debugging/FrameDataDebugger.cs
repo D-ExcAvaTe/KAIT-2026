@@ -12,15 +12,15 @@ public class FrameDataDebugger : MonoBehaviour
 
     private void OnEnable()
     {
-        boidDataEntry.OnTimeButtonClick(async () => {
+        boidDataEntry?.OnTimeButtonClick(async () => {
             await TimeBoidSystem();
         });
 
-        flowFieldDataEntry.OnTimeButtonClick(async () => {
+        flowFieldDataEntry?.OnTimeButtonClick(async () => {
             await TimeFlowFieldSystem();
         });
 
-        timeAllButton.onClick.AddListener(async () => {
+        timeAllButton?.onClick.AddListener(async () => {
             timeAllButton.interactable = false;
 
             await Task.WhenAll(TimeBoidSystem(), TimeFlowFieldSystem());

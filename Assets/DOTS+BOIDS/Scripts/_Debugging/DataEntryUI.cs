@@ -14,7 +14,7 @@ public class DataEntryUI : MonoBehaviour
 
     public void OnTimeButtonClick(Func<Task> callback)
     {
-        timeButton.onClick.AddListener(async () => {
+        timeButton?.onClick.AddListener(async () => {
             string startingText = title?.text;
             title?.SetText($"<color=yellow>{title.text} (Timing)</color>");
             timeButton.interactable = false;

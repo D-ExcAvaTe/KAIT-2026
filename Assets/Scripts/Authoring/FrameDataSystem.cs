@@ -19,22 +19,15 @@ partial struct FrameDataSystem : ISystem
         // BoidConfig is baked into the same simulation scene as FrameData.
         // Waiting for it prevents this fallback from racing SubScene loading
         // and creating a second FrameData entity before baking finishes.
-        state.RequireForUpdate<BoidConfig>();
+        // state.RequireForUpdate<BoidConfig>();
     }
 
     public void OnUpdate(ref SystemState state)
     {
-        if (_frameDataQuery.IsEmpty)
-        {
-            Entity entity = state.EntityManager.CreateEntity();
-            state.EntityManager.AddComponentData(entity, new FrameData());
-            state.EntityManager.AddBuffer<FlowFieldExecutionTimeBuffer>(entity);
-            state.EntityManager.AddBuffer<BoidExecutionTimeBuffer>(entity);
-        }
 
-        if (_frameDataQuery.CalculateEntityCount() != 1)
+        if (_frameDataQuery.CalculateEntityCount() > 1)
         {
-            Debug.LogError("[FrameDataSystem] Expected exactly one FrameData entity.");
+            Debug.LogError($"[FrameDataSystem] Expected exactly one FrameData entity. Found {_frameDataQuery.CalculateEntityCount()}.");
             return;
         }
 
