@@ -25,7 +25,14 @@ partial struct GridSystem : ISystem
         GridSettings settings = SystemAPI.GetSingleton<GridSettings>();
         GridData gridData = GenerateGrid(in settings);
 
-        state.EntityManager.CreateSingleton(gridData);
+        if (!SystemAPI.HasSingleton<GridData>())
+        {
+            state.EntityManager.CreateSingleton(gridData);
+        }
+        else
+        {
+            SystemAPI.SetSingleton(gridData);
+        }
         
         grid.ValueRW.IsGenerated = true;
     }

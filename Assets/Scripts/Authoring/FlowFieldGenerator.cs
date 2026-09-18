@@ -9,8 +9,10 @@ public class FlowFieldGenerator : MonoBehaviour
         {
             Entity e = GetEntity(TransformUsageFlags.None);
             AddComponent(e, new FlowFieldGeneratorComponent());
+            AddComponent(e, new GeneratorMarker());
         }
     }
 }
 
 public struct FlowFieldGeneratorComponent : IComponentData, IEnableableComponent { }
+public struct GeneratorMarker : IComponentData { }
