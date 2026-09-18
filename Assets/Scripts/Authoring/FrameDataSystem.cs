@@ -51,7 +51,7 @@ partial struct FrameDataSystem : ISystem
                 : 0d;
             CalculateBoidSD(ref frameData, boidBuffer);
 
-            if (frameData.BoidElapsedTime >= frameData.RecordTime)
+            if (frameData.BoidSampleCount >= 500)
             {
                 frameData.ShouldRecordBoid = false;
                 frameData.BoidElapsedTime = 0f;
@@ -92,7 +92,9 @@ partial struct FrameDataSystem : ISystem
                 : 0d;
             CalculateFlowFieldSD(ref frameData, flowFieldBuffer);
 
-            if (frameData.FlowFieldElapsedTime >= frameData.RecordTime)
+            // for some reason flowfield system runs up until 499 samples then stops
+            // so i changed this one to 501 to get consistent sample count with boid system
+            if (frameData.FlowFieldSampleCount >= 501)
             {
                 frameData.ShouldRecordFlowField = false;
                 frameData.FlowFieldElapsedTime = 0f;
