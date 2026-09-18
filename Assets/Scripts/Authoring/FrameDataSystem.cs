@@ -50,12 +50,12 @@ partial struct FrameDataSystem : ISystem
             {
                 boidBuffer.Clear();
                 frameData.BoidExecutionTime = 0;
+                frameData.BoidSampleCount = 0;
             }
 
-            frameData.AverageBoidExecutionTime = frameData.BoidFrameCount > 0
-                ? frameData.BoidExecutionTime / frameData.BoidFrameCount
+            frameData.AverageBoidExecutionTime = boidBuffer.Length > 0
+                ? frameData.BoidExecutionTime / boidBuffer.Length
                 : 0d;
-            frameData.BoidLastFrameCount = frameData.BoidFrameCount;
             CalculateBoidSD(ref frameData, boidBuffer);
 
             if (frameData.BoidElapsedTime >= frameData.RecordTime)
@@ -67,7 +67,10 @@ partial struct FrameDataSystem : ISystem
                 Debug.Log($"<color=yellow>Average Boid Execution Time: {frameData.AverageBoidExecutionTime} ms</color>");
                 Debug.Log($"<color=yellow>Boid Execution Time Standard Deviation: {frameData.BoidStandardDeviation} ms</color>");
             }
-
+            else
+            {
+                frameData.BoidFrameCount++;
+            }
         }
 
         if (frameData.ShouldRecordFlowField)
@@ -76,6 +79,7 @@ partial struct FrameDataSystem : ISystem
             {
                 flowFieldBuffer.Clear();
                 frameData.FlowFieldExecutionTime = 0;
+                frameData.FlowFieldSampleCount = 0;
 
                 // Kick-start the flow field system only when its singleton is valid.
                 if (_generatorQuery.CalculateEntityCount() == 1)
@@ -90,10 +94,9 @@ partial struct FrameDataSystem : ISystem
                 }
             }
 
-            frameData.AverageFlowFieldExecutionTime = frameData.FlowFieldFrameCount > 0
-                ? frameData.FlowFieldExecutionTime / frameData.FlowFieldFrameCount
+            frameData.AverageFlowFieldExecutionTime = flowFieldBuffer.Length > 0
+                ? frameData.FlowFieldExecutionTime / flowFieldBuffer.Length
                 : 0d;
-            frameData.FlowFieldLastFrameCount = frameData.FlowFieldFrameCount;
             CalculateFlowFieldSD(ref frameData, flowFieldBuffer);
 
             if (frameData.FlowFieldElapsedTime >= frameData.RecordTime)
@@ -104,6 +107,11 @@ partial struct FrameDataSystem : ISystem
 
                 Debug.Log($"<color=yellow>Average FlowField Execution Time: {frameData.AverageFlowFieldExecutionTime} ms</color>");
                 Debug.Log($"<color=yellow>FlowField Execution Time Standard Deviation: {frameData.FlowFieldStandardDeviation} ms</color>");
+
+            }
+            else
+            {
+                frameData.FlowFieldFrameCount++;
             }
         }
 

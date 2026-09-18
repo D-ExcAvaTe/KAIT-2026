@@ -47,7 +47,7 @@ public struct FrameData : IComponentData
     public float RecordTime;
 
     public int BoidFrameCount;
-    public int BoidLastFrameCount;
+    public int BoidSampleCount;
     public float BoidElapsedTime;
     public bool ShouldRecordBoid;
     public double BoidExecutionTime;
@@ -55,7 +55,7 @@ public struct FrameData : IComponentData
     public double BoidStandardDeviation;
 
     public int FlowFieldFrameCount;
-    public int FlowFieldLastFrameCount;
+    public int FlowFieldSampleCount;
     public float FlowFieldElapsedTime;
     public bool ShouldRecordFlowField;
     public double FlowFieldExecutionTime;

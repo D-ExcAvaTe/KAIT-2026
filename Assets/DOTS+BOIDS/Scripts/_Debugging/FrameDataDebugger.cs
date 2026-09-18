@@ -57,7 +57,7 @@ public class FrameDataDebugger : MonoBehaviour
             frameData = em.GetComponentData<FrameData>(frameDataEntity);
             boidDataEntry.SetAvg(frameData.AverageBoidExecutionTime);
             boidDataEntry.SetSD(frameData.BoidStandardDeviation);
-            boidDataEntry.SetSampleSize(frameData.BoidLastFrameCount);
+            boidDataEntry.SetSampleSize(frameData.BoidSampleCount);
         }
     }
 
@@ -81,7 +81,7 @@ public class FrameDataDebugger : MonoBehaviour
             await Task.Yield();
             flowFieldDataEntry.SetAvg(frameData.AverageFlowFieldExecutionTime);
             flowFieldDataEntry.SetSD(frameData.FlowFieldStandardDeviation);
-            flowFieldDataEntry.SetSampleSize(frameData.FlowFieldLastFrameCount);
+            flowFieldDataEntry.SetSampleSize(frameData.FlowFieldSampleCount);
             frameData = em.GetComponentData<FrameData>(frameDataEntity);
         }
     }
