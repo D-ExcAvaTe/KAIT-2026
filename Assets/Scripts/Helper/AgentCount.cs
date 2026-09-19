@@ -20,6 +20,13 @@ public class AgentCount : MonoBehaviour
 
     private void Update()
     {
+        if (m_ffAgentQuery.IsEmptyIgnoreFilter && m_aStarAgentQuery.IsEmptyIgnoreFilter)
+        {
+            m_agentCount = 0;
+            m_textBox.text = $"Agent: {m_agentCount}";
+            return;
+        }
+
         NativeArray<FFAgent> ffAgents = m_ffAgentQuery.ToComponentDataArray<FFAgent>(Allocator.Temp);
         NativeArray<AStarAgent> aStarAgents = m_aStarAgentQuery.ToComponentDataArray<AStarAgent>(Allocator.Temp);
         m_agentCount = ffAgents.Length + aStarAgents.Length;
